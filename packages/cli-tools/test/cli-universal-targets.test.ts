@@ -9,6 +9,7 @@ import {
 } from "@blockml/compiler";
 import {
   bootstrapTargets,
+  getTargetCliHints,
   registerTargetFactory,
   resetBootstrapTargets,
 } from "../src/bootstrap-targets.js";
@@ -36,6 +37,22 @@ describe("universal targets", () => {
     rmSync(tmpProject, { recursive: true, force: true });
     clearTargets();
     resetBootstrapTargets();
+  });
+
+  it("reads builtin host options from each target package", () => {
+    expect(getTargetCliHints("blockdoc")).toMatchObject({
+      outputDir: "blockdoc",
+      projectLibraryScan: true,
+    });
+    expect(getTargetCliHints("xsd")).toMatchObject({ outputDir: "schemas" });
+    expect(getTargetCliHints("fatblock")).toMatchObject({
+      outputDir: ".",
+      requiresHostFile: true,
+      requiresSrcDir: true,
+      documentBootstrap: "workspace-core",
+      defaultHostFromPackageLibrary: true,
+      defaultSrcFromHostDir: true,
+    });
   });
 
   it("registerTargetFactory makes a custom target compilable", async () => {

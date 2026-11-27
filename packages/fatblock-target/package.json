@@ -14,7 +14,19 @@
   "type": "module",
   "sideEffects": false,
   "blockml": {
-    "library": "./blocks/org/blockml/bml/target/fatblock/Library.bml"
+    "library": "./blocks/org/blockml/bml/target/fatblock/Library.bml",
+    "target": {
+      "name": "fatblock",
+      "entry": "./dist/index.js",
+      "options": {
+        "outputDir": ".",
+        "requiresHostFile": true,
+        "requiresSrcDir": true,
+        "documentBootstrap": "workspace-core",
+        "defaultHostFromPackageLibrary": true,
+        "defaultSrcFromHostDir": true
+      }
+    }
   },
   "exports": {
     ".": {

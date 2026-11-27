@@ -21,7 +21,7 @@
   <properties>
     <outDir type="type:Text">
       <documentation>
-        Output root. Default "blockdoc". (optional)
+        Fallback output root when the target omits options.outputDir. Default "blockdoc". (optional)
       </documentation>
     </outDir>
     <srcDir type="type:Text">

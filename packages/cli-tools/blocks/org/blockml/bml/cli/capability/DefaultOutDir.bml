@@ -13,7 +13,7 @@
     Resolve default output directory for a target
   </is>
   <documentation>
-    CLI13: xsd returns schemas; blockdoc returns config.outDir or blockdoc; fatblock returns . (invocation directory).
+    CLI13: the target package blockml.target.options.outputDir. blockdoc is blockdoc, xsd is schemas, fatblock is . (invocation directory). --out replaces it for one run. config.outDir applies only when outputDir is absent.
   </documentation>
   <properties>
     <target type="type:Text">

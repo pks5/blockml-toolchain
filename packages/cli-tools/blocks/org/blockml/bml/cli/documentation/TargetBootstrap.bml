@@ -13,8 +13,11 @@
   <documentation>
     CLI3: bootstrapTargets is async idempotent (bootstrapped flag).
     CLI4: V1 built-ins — blockdoc → BlockDocTarget, xsd → XsdTarget, fatblock → FatBlockTarget.
+    Each target package declares blockml.target with exactly three properties: name, entry, options.
+    options holds the host defaults the CLI reads, including outputDir. A consumer override uses these same keys. --out replaces outputDir for one run.
+    Built-in classes stay imported by the CLI. Their options are read from that package.json object.
     CLI5: unknown name in targets[] throws configuration error.
-    Custom targets: registerTargetFactory (host API) or targetPackages plugin load.
+    Custom targets: registerTargetFactory (host API) or targetPackages plugin load. The plugin package uses the same blockml.target object; entry is the module path.
     
     config.targets[] defines available targets; CLI target argument selects which to compile.
     Default targets when omitted: ["blockdoc"].

@@ -14,7 +14,15 @@
   "type": "module",
   "sideEffects": false,
   "blockml": {
-    "library": "./blocks/org/blockml/bml/target/blockdoc/Library.bml"
+    "library": "./blocks/org/blockml/bml/target/blockdoc/Library.bml",
+    "target": {
+      "name": "blockdoc",
+      "entry": "./dist/index.js",
+      "options": {
+        "outputDir": "blockdoc",
+        "projectLibraryScan": true
+      }
+    }
   },
   "exports": {
     ".": {

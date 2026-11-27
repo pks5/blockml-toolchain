@@ -14,8 +14,9 @@
   <documentation>
     Owns: registry name xsd, accepts, Options, emit of bml.xsd/types.xsd/service.xsd/catalog.xml,
     D1 hardcoded lists + registry extras, MemberPrefersElement, NS/FQN constants.
+    package.json blockml.target is name xsd, entry, and options.outputDir schemas.
     
-    Does not own: CLI default outDir=schemas, rootFiles write, exit codes (cli);
+    Does not own: CLI file write, rootFiles placement, exit codes (cli);
     D1/bml:xml grammar SSOT (Definition / docs 19);
     authoring validity (parser + validator; CLI validate);
     MachineBlocks domain XSDs.

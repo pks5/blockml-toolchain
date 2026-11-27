@@ -14,7 +14,14 @@
   "type": "module",
   "sideEffects": false,
   "blockml": {
-    "library": "./blocks/org/blockml/bml/target/xsd/Library.bml"
+    "library": "./blocks/org/blockml/bml/target/xsd/Library.bml",
+    "target": {
+      "name": "xsd",
+      "entry": "./dist/index.js",
+      "options": {
+        "outputDir": "schemas"
+      }
+    }
   },
   "exports": {
     ".": {

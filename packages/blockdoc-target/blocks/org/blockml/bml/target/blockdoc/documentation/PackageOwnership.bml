@@ -13,12 +13,14 @@
   <documentation>
     @blockml/blockdoc-target owns: this BML library; TypeScript implementation; behavioral tests;
     BlockDocOptions; HTML layout and link algorithms; registry identity blockdoc.
+    package.json blockml.target is name blockdoc, entry, and options (outputDir blockdoc,
+    projectLibraryScan).
     
     @blockml/compiler owns: RenderTarget contract; CompileRequest/CompileOptions; Target Registry;
     compileToOutput; scope kind resolution for auto.
     
-    @blockml/cli owns: bootstrapTargets / targets[] default ["blockdoc"]; writing files under
-    outDir (default blockdoc/); CLI usage strings and exit codes.
+    @blockml/cli owns: bootstrapTargets / targets[] default ["blockdoc"]; reading target options;
+    writing files; --out; CLI usage strings and exit codes.
     
     @blockml/bom owns: Urmodell types consumed by render helpers.
     

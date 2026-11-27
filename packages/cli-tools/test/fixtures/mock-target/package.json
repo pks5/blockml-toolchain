@@ -4,8 +4,11 @@
   "private": true,
   "type": "module",
   "blockml": {
-    "target": "./index.js",
-    "targetName": "mock-plugin"
+    "target": {
+      "name": "mock-plugin",
+      "entry": "./index.js",
+      "options": {}
+    }
   },
   "main": "./index.js"
 }

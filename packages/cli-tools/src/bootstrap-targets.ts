@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { clearTargets, registerTarget, type RenderTarget } from "@blockml/compiler";
 import { BlockDocTarget } from "@blockml/blockdoc-target";
 import { FatBlockTarget } from "@blockml/fatblock-target";
@@ -6,7 +7,10 @@ import type { BomConfig } from "./load-config.js";
 import {
   isBuiltinTarget,
   loadTargetFromPackage,
+  readTargetDefinition,
+  resolveInstalledPackageJson,
   resolveTargetPackage,
+  targetOptionsToCliHints,
   type TargetCliHints,
 } from "./load-target-plugin.js";
 
@@ -23,22 +27,31 @@ const BUILTIN_FACTORIES: Record<string, () => RenderTarget> = {
 
 export type { TargetCliHints } from "./load-target-plugin.js";
 
-const BUILTIN_HINTS: Record<string, TargetCliHints> = {
-  blockdoc: {
-    defaultOutDir: (config) => config.outDir ?? "blockdoc",
-  },
-  xsd: {
-    defaultOutDir: "schemas",
-  },
-  fatblock: {
-    requiresHostFile: true,
-    requiresSrcDir: true,
-    defaultOutDir: ".",
-    defaultHostFromPackageLibrary: true,
-    defaultSrcFromHostDir: true,
-    documentBootstrap: "workspace-core",
-  },
+const BUILTIN_PACKAGES: Record<string, string> = {
+  blockdoc: "@blockml/blockdoc-target",
+  xsd: "@blockml/xsd-target",
+  fatblock: "@blockml/fatblock-target",
 };
+
+function loadBuiltinHints(): Record<string, TargetCliHints> {
+  const hints: Record<string, TargetCliHints> = {};
+  for (const [name, packageName] of Object.entries(BUILTIN_PACKAGES)) {
+    const pkgPath = resolveInstalledPackageJson(packageName, import.meta.url);
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as {
+      blockml?: { target?: unknown };
+    };
+    const target = readTargetDefinition(pkg.blockml?.target);
+    if (target.name !== name) {
+      throw new Error(
+        `${packageName} blockml.target.name is "${target.name}", expected "${name}"`,
+      );
+    }
+    hints[name] = targetOptionsToCliHints(target.options);
+  }
+  return hints;
+}
+
+const BUILTIN_HINTS: Record<string, TargetCliHints> = loadBuiltinHints();
 
 const customFactories = new Map<string, () => RenderTarget>();
 const customHints = new Map<string, TargetCliHints>();

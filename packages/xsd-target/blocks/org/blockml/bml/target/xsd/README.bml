@@ -27,7 +27,7 @@
     Layer separation:
     • Definition / docs 19 — bml:xml particle grammar
     • org.blockml.bml.target.xsd.* (this library) — schema and catalog emit
-    • org.blockml.bml.cli.* — outDir, write, validation escape hatch
+    • org.blockml.bml.cli.* — reads options.outputDir, write, validation escape hatch
     
     Modules: documentation, api/config, capability.
   </documentation>

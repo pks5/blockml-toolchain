@@ -441,11 +441,8 @@ function isDocumentOnlyTarget(target: RenderTarget): boolean {
 
 function resolveDefaultOutDir(target: string, config: BomConfig): string {
   const hints = getTargetCliHints(target);
-  if (hints?.defaultOutDir) {
-    if (typeof hints.defaultOutDir === "function") {
-      return hints.defaultOutDir(config);
-    }
-    return hints.defaultOutDir;
+  if (hints?.outputDir) {
+    return hints.outputDir;
   }
   return config.outDir ?? "blockdoc";
 }
@@ -453,7 +450,6 @@ function resolveDefaultOutDir(target: string, config: BomConfig): string {
 function resolveDocumentOutDir(
   target: string,
   parsed: ParsedArgs,
-  config: BomConfig,
   rootDir: string,
   hostPath: string,
 ): string {
@@ -461,11 +457,8 @@ function resolveDocumentOutDir(
     return parsed.outDir;
   }
   const hints = getTargetCliHints(target);
-  if (hints?.defaultOutDir) {
-    if (typeof hints.defaultOutDir === "function") {
-      return hints.defaultOutDir(config);
-    }
-    return hints.defaultOutDir;
+  if (hints?.outputDir) {
+    return hints.outputDir;
   }
   const hostDir = dirname(hostPath);
   const rel = relative(rootDir, hostDir);
@@ -668,7 +661,7 @@ async function compileDocumentOnce(
   );
 
   const source = readFileSync(hostPath, "utf8");
-  const outDir = resolveDocumentOutDir(target, parsed, config, rootDir, hostPath);
+  const outDir = resolveDocumentOutDir(target, parsed, rootDir, hostPath);
   const targetOptions = buildDocumentTargetOptions(
     target,
     parsed,
@@ -799,13 +792,14 @@ async function runCompilePerPackage(
   return worst;
 }
 
-function isBlockdocProjectLibraryScan(
+function isProjectLibraryScan(
   target: string,
   parsed: ParsedArgs,
   config: BomConfig,
 ): boolean {
+  const hints = getTargetCliHints(target);
   return (
-    target === "blockdoc" &&
+    hints?.projectLibraryScan === true &&
     parsed.srcDir === undefined &&
     parsed.libraries === undefined &&
     !(config.libraries && config.libraries.length > 0)
@@ -825,7 +819,7 @@ async function runCompileCorpus(
     rootDir,
     ...(parsed.libraries !== undefined ? { librariesOverride: parsed.libraries } : {}),
   });
-  const projectRoots = isBlockdocProjectLibraryScan(target, parsed, config)
+  const projectRoots = isProjectLibraryScan(target, parsed, config)
     ? projectLibraryPackageRoots(rootDir)
     : undefined;
 

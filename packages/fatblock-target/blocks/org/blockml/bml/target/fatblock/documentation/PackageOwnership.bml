@@ -14,9 +14,12 @@
     @blockml/fatblock-target owns: this BML library; TypeScript assemble/filter/merge/emit;
     FatBlockOptions; BML_FATBLOCK_* diagnostics; output basename algorithm.
     
-    @blockml/cli owns: --src / --include / --out; default host from package.json
-    blockml.library; TypeRegistry from the package library graph plus core; writing
-    {hostFqn}.fat.bml at the invocation directory; exit codes.
+    package.json blockml.target.options declares outputDir ".", host-file defaults,
+    and documentBootstrap workspace-core.
+    
+    @blockml/cli owns: --src / --include / --out; applying those options (default host
+    from package.json blockml.library); TypeRegistry from the package library graph
+    plus core; writing {hostFqn}.fat.bml; exit codes.
     See org.blockml.bml.cli.documentation.CompileCommand.
     
     @blockml/bom owns: embeddedBlocks shape and language invariants.

@@ -51,11 +51,8 @@ describe("runCli compile blockdoc", () => {
     const config = loadConfig(tmpProject);
     expect(config.outDir).toBe("blockdoc");
     const hints = getTargetCliHints("blockdoc");
-    const resolved =
-      typeof hints?.defaultOutDir === "function"
-        ? hints.defaultOutDir(config)
-        : hints?.defaultOutDir;
-    expect(resolved).toBe("blockdoc");
+    expect(hints?.outputDir).toBe("blockdoc");
+    expect(hints?.projectLibraryScan).toBe(true);
   });
 
   it("writes to blockdoc/ when --out is omitted", async () => {
