@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 export const CONFIG_FILE = "blockml.config.json";
 export const DEFAULT_SRC_DIR = "blocks";
@@ -26,27 +26,38 @@ export function canonicalPath(path) {
         return abs;
     }
 }
-/** srcDir for a package: blockml.config.json override, else default "blocks". */
-export function packageSrcDir(packageDir) {
-    const configPath = join(packageDir, CONFIG_FILE);
-    if (existsSync(configPath)) {
-        const cfg = readJson(configPath);
-        if (typeof cfg?.srcDir === "string" && cfg.srcDir.length > 0) {
-            return resolve(packageDir, cfg.srcDir);
-        }
+/** package.json blockml object, when it is an object. */
+export function readPackageBlockml(packageDir) {
+    const pkg = readJson(join(packageDir, "package.json"));
+    const blockml = pkg?.blockml;
+    if (!blockml || typeof blockml !== "object" || Array.isArray(blockml)) {
+        return undefined;
     }
-    return resolve(packageDir, DEFAULT_SRC_DIR);
+    return blockml;
+}
+/** True when package.json has a blockml key. That key marks a BlockML package. */
+export function packageDeclaresBlockml(packageDir) {
+    return readPackageBlockml(packageDir) !== undefined;
+}
+/** Relative source folder: package.json blockml.srcDir, else "blocks". */
+export function packageSrcDirName(packageDir) {
+    const srcDir = readPackageBlockml(packageDir)?.srcDir;
+    if (typeof srcDir === "string" && srcDir.trim().length > 0) {
+        return srcDir.trim();
+    }
+    return DEFAULT_SRC_DIR;
+}
+/** Absolute source root for a package. */
+export function packageSrcDir(packageDir) {
+    return resolve(packageDir, packageSrcDirName(packageDir));
 }
 export function packageDeclaresLibrary(packageDir) {
-    const pkg = readJson(join(packageDir, "package.json"));
-    const library = pkg?.blockml?.library;
+    const library = readPackageBlockml(packageDir)?.library;
     return typeof library === "string" && library.length > 0;
 }
 /** Blocks/srcDir root when the package is a BlockML module; otherwise undefined. */
 export function blockmlPackageBlocksRoot(packageDir) {
-    const hasLibrary = packageDeclaresLibrary(packageDir);
-    const hasConfig = existsSync(join(packageDir, CONFIG_FILE));
-    if (!hasLibrary && !hasConfig) {
+    if (!packageDeclaresBlockml(packageDir)) {
         return undefined;
     }
     return packageSrcDir(packageDir);

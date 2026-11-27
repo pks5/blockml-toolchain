@@ -1,7 +1,13 @@
 import { readFileSync, existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { BomDocument, Diagnostic } from "@blockml/bom";
-import { bootstrapTypeRegistry, defaultBootstrapPaths, resolveLibrarySeeds, TypeRegistry } from "@blockml/framework";
+import {
+  bootstrapTypeRegistry,
+  defaultBootstrapPaths,
+  packageSrcDirName,
+  resolveLibrarySeeds,
+  TypeRegistry,
+} from "@blockml/framework";
 import { parse } from "@blockml/parser";
 
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
@@ -27,15 +33,18 @@ const DEFAULT_CONFIG: Required<Pick<BomConfig, "srcDir">> = {
 };
 
 export function loadBomConfig(rootDir: string): BomConfig {
+  const srcDir = packageSrcDirName(rootDir);
   const configPath = resolve(rootDir, "blockml.config.json");
   if (!existsSync(configPath)) {
-    return { ...DEFAULT_CONFIG };
+    return { ...DEFAULT_CONFIG, srcDir };
   }
   const raw = readFileSync(configPath, "utf8");
   const parsed = JSON.parse(raw) as BomConfig;
+  const { srcDir: _fromFile, ...rest } = parsed;
   return {
     ...DEFAULT_CONFIG,
-    ...parsed,
+    ...rest,
+    srcDir,
   };
 }
 

@@ -8,8 +8,8 @@ import { CONFIG_FILE, DEFAULT_SRC_DIR } from "./package-paths.js";
 export declare function projectSourceRoots(rootDir: string, srcDir?: string): string[];
 /**
  * Blocks/srcDir roots of this package and local packages/* that declare
- * package.json blockml.library. Stricter than projectSourceRoots: config-only
- * packages are omitted. Does not walk parent workspaces or node_modules.
+ * package.json blockml.library. Stricter than projectSourceRoots: packages
+ * without blockml.library are omitted. Does not walk parent workspaces or node_modules.
  */
 export declare function projectLibraryPackageRoots(rootDir: string): string[];
 /**

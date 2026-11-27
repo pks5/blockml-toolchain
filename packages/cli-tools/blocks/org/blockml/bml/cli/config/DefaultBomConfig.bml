@@ -22,7 +22,7 @@
     </outDir>
     <srcDir type="type:Text">
       <documentation>
-        "blocks"
+        "blocks" when package.json omits blockml.srcDir.
       </documentation>
     </srcDir>
     <targets type="type:Text">

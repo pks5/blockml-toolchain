@@ -1,0 +1,29 @@
+<!--Framework Capability — PackageDeclaresBlockml
+  FQN: org.blockml.bml.framework.capability.PackageDeclaresBlockml-->
+<fwcap:PackageDeclaresBlockml xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Whether package.json has a blockml key
+  </is>
+  <documentation>
+    A blockml key marks a BlockML package. blockml.config.json does not.
+  </documentation>
+  <properties>
+    <packageDir type="type:Text">
+      <documentation>
+        Package directory. (required)
+      </documentation>
+    </packageDir>
+    <result type="type:Boolean">
+      <documentation>
+        result. TS type: type:Boolean. (required)
+      </documentation>
+    </result>
+  </properties>
+</fwcap:PackageDeclaresBlockml>

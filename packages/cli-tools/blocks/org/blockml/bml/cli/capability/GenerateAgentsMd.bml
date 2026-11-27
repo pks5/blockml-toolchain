@@ -28,7 +28,7 @@
 
     Corpus is the project source folder plus the blocks roots of direct
     dependencies and devDependencies. A dependency counts when its package.json
-    declares blockml.library or it has blockml.config.json. Resolution is
+    has a blockml key. Its blocks root is blockml.srcDir (default blocks). Resolution is
     node_modules/<name> from the project root upward. optionalDependencies
     and transitive dependencies are not searched. This is not the validate --all
     corpus and does not follow Library dependencies.

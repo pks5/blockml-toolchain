@@ -1,0 +1,29 @@
+<!--Framework Capability — PackageSrcDirName
+  FQN: org.blockml.bml.framework.capability.PackageSrcDirName-->
+<fwcap:PackageSrcDirName xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Relative source folder from package.json blockml.srcDir
+  </is>
+  <documentation>
+    package.json blockml.srcDir, trimmed. Default blocks when omitted or blank.
+  </documentation>
+  <properties>
+    <packageDir type="type:Text">
+      <documentation>
+        Package directory. (required)
+      </documentation>
+    </packageDir>
+    <srcDir type="type:Text">
+      <documentation>
+        Relative source folder. (required)
+      </documentation>
+    </srcDir>
+  </properties>
+</fwcap:PackageSrcDirName>

@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { bootstrapTypeRegistry, defaultBootstrapPaths, resolveLibrarySeeds, TypeRegistry } from "@blockml/framework";
+import { bootstrapTypeRegistry, defaultBootstrapPaths, packageSrcDirName, resolveLibrarySeeds, TypeRegistry, } from "@blockml/framework";
 import { parse } from "@blockml/parser";
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
 export const WATCH_GLOBS = ["**/*.bml", "**/blockml.config.json", "**/package.json"];
@@ -17,15 +17,18 @@ const DEFAULT_CONFIG = {
     srcDir: "blocks",
 };
 export function loadBomConfig(rootDir) {
+    const srcDir = packageSrcDirName(rootDir);
     const configPath = resolve(rootDir, "blockml.config.json");
     if (!existsSync(configPath)) {
-        return { ...DEFAULT_CONFIG };
+        return { ...DEFAULT_CONFIG, srcDir };
     }
     const raw = readFileSync(configPath, "utf8");
     const parsed = JSON.parse(raw);
+    const { srcDir: _fromFile, ...rest } = parsed;
     return {
         ...DEFAULT_CONFIG,
-        ...parsed,
+        ...rest,
+        srcDir,
     };
 }
 /** Walk up from workspace root until node_modules is found (CLI/framework discovery). */

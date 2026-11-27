@@ -12,7 +12,7 @@
     Corpus fallback paths from production BlockML npm dependencies
   </is>
   <documentation>
-    Nearest package.json dependencies + optionalDependencies that have blockml.library or blockml.config.json. Resolve via node_modules walk-up. Package source root is srcDir (default blocks; foreign blockml.config.json may override srcDir only).
+    Nearest package.json dependencies + optionalDependencies that have a blockml key. Resolve via node_modules walk-up. Package source root is that package's blockml.srcDir (default blocks).
   </documentation>
   <properties>
     <rootDir type="type:Text">

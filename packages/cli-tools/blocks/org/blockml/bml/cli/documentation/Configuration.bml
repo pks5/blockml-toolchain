@@ -14,12 +14,14 @@
     V1 CLI reads blockml.config.json from project root:
     
     • outDir — default "blockdoc" (CLI DefaultBomConfig)
-    • srcDir — default "blocks" (recommended BlockML source folder)
     • libraries — extra Library.bml seeds (appended to package.json blockml.library)
     • targets — bootstrap list; default ["blockdoc"] (CLI2)
     • targetPackages — registry name → npm package for plugin load
     • targetOptions — opaque per-target; keys = registry names
     • defaultTarget — compile default when target omitted; default blockdoc
+    
+    srcDir is package.json blockml.srcDir for that package. Default "blocks".
+    A blockml key marks the package. blockml.config.json does not.
   </documentation>
   <references>
     <see type="clidocumentation:TargetBootstrap" relation="ReadNext" />

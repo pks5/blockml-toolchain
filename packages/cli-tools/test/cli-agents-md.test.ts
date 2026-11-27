@@ -195,9 +195,11 @@ describe("blockml agents-md generate", () => {
     expect(existsSync(join(TMP, "AGENTS.md"))).toBe(true);
   });
 
-  it("uses --src and blockml.config.json srcDir for the project folder only", async () => {
-    writeFileSync(join(TMP, "package.json"), JSON.stringify({ name: "fixture" }));
-    writeFileSync(join(TMP, "blockml.config.json"), JSON.stringify({ srcDir: "sources" }));
+  it("uses --src and package.json blockml.srcDir for the project folder only", async () => {
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({ name: "fixture", blockml: { srcDir: "sources" } }),
+    );
     writeBml(TMP, "blocks/org/blockml/bml/core/AgentInstructions.bml", AGENT_BASE);
     writeInstructions(TMP, "blocks/com/example/bml/Decoy.bml", "com.example.bml", "Decoy", 1, [
       ["Decoy", "blocks"],

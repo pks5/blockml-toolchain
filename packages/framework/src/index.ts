@@ -14,6 +14,11 @@ export {
   projectLibraryPackageDirs,
   registryFilesUnderRoots,
 } from "./registry/project-sources.js";
+export {
+  packageDeclaresBlockml,
+  packageSrcDir,
+  packageSrcDirName,
+} from "./registry/package-paths.js";
 export { rootFqnByFilePath, rootFqns } from "./registry/root-fqn.js";
 export { getExportedFqns } from "./registry/library-exports.js";
 export { peekLibraryTypeFqn } from "./registry/library-bootstrap.js";

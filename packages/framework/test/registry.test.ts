@@ -165,7 +165,7 @@ describe("defaultBootstrapPaths discovery fixtures", () => {
     expect(paths.some((p) => p.endsWith("node_modules/@acme/types/blocks"))).toBe(true);
   });
 
-  it("indexes a node_modules package with blockml.config.json", () => {
+  it("indexes a node_modules package with a blockml key and no library", () => {
     const pkg = join(TMP, "node_modules/plain-bml");
     mkdirSync(join(pkg, "blocks"), { recursive: true });
     writeFileSync(
@@ -176,10 +176,9 @@ describe("defaultBootstrapPaths discovery fixtures", () => {
       }),
       "utf8",
     );
-    writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "plain-bml" }), "utf8");
     writeFileSync(
-      join(pkg, "blockml.config.json"),
-      JSON.stringify({ srcDir: "blocks" }),
+      join(pkg, "package.json"),
+      JSON.stringify({ name: "plain-bml", blockml: { srcDir: "blocks" } }),
       "utf8",
     );
     const paths = defaultBootstrapPaths(TMP).map((p) => p.replaceAll("\\", "/"));
@@ -271,7 +270,7 @@ describe("defaultBootstrapPaths discovery fixtures", () => {
     );
   });
 
-  it("uses foreign blockml.config.json srcDir over the default", () => {
+  it("uses foreign package.json blockml.srcDir over the default", () => {
     const pkg = join(TMP, "node_modules/@acme/alt");
     mkdirSync(join(pkg, "src"), { recursive: true });
     writeFileSync(
@@ -286,13 +285,8 @@ describe("defaultBootstrapPaths discovery fixtures", () => {
       join(pkg, "package.json"),
       JSON.stringify({
         name: "@acme/alt",
-        blockml: { library: "./src/Library.bml" },
+        blockml: { library: "./src/Library.bml", srcDir: "src" },
       }),
-      "utf8",
-    );
-    writeFileSync(
-      join(pkg, "blockml.config.json"),
-      JSON.stringify({ srcDir: "src" }),
       "utf8",
     );
     const paths = defaultBootstrapPaths(TMP).map((p) => p.replaceAll("\\", "/"));

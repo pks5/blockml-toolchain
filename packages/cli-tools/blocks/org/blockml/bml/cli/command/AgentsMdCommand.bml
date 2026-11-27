@@ -28,7 +28,7 @@
     </subcommand>
     <srcDir type="type:Text">
       <documentation>
-        --src: project source folder. Default is blockml.config.json srcDir, else blocks. (optional)
+        --src: project source folder. Default is package.json blockml.srcDir, else blocks. (optional)
       </documentation>
     </srcDir>
   </properties>

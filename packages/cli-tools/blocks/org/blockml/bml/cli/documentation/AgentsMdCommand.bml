@@ -20,10 +20,10 @@
         The command parses flags, calls clicap:GenerateAgentsMd, and prints its lines.
         A missing or unknown subcommand prints the short USAGE and exits 2.
 
-        Corpus: the project source folder (--src, else blockml.config.json srcDir,
+        Corpus: the project source folder (--src, else package.json blockml.srcDir,
         else blocks) plus blocks roots of direct dependencies and devDependencies.
-        A dependency is included when package.json declares blockml.library or
-        the package has blockml.config.json. Packages are resolved as
+        A dependency is included when its package.json has a blockml key.
+        Its blocks root is that package's blockml.srcDir (default blocks). Packages are resolved as
         node_modules/<name> from the project root upward. optionalDependencies
         and transitive dependencies are skipped. Library dependencies are not
         followed. This is not the validate --all corpus.
@@ -47,15 +47,15 @@
     When: rewrite AGENTS.md from AgentInstructions blocks.
 
     Searches the project source folder and the blocks roots of direct
-    dependencies and devDependencies. A dependency counts when it declares
-    blockml.library or has blockml.config.json. Does not follow transitive
+    dependencies and devDependencies. A dependency counts when its package.json
+    has a blockml key. Does not follow transitive
     or optional dependencies. Does not use the validate --all corpus.
 
     Sorts AgentInstructions by order ascending, then FQN, once for sections
     and again for rules. Sections come first. Children of one block stay in
     document order. Every heading is level 1. Rules are a list under # Rules.
 
-    --src dir     project source folder (default: blockml.config.json srcDir, else blocks)
+    --src dir     project source folder (default: package.json blockml.srcDir, else blocks)
 
     Overwrites AGENTS.md when at least one section or rule is found.
     No AgentInstructions content → exit 1; an existing AGENTS.md is left unchanged.

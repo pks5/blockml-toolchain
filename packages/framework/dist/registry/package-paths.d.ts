@@ -4,7 +4,17 @@ export declare function readJson(path: string): unknown | undefined;
 /** True when a disk path is inside a node_modules tree (npm / dependency copy). */
 export declare function isNodeModulesPath(filePath: string | undefined): boolean;
 export declare function canonicalPath(path: string): string;
-/** srcDir for a package: blockml.config.json override, else default "blocks". */
+export interface PackageBlockml {
+    library?: string;
+    srcDir?: string;
+}
+/** package.json blockml object, when it is an object. */
+export declare function readPackageBlockml(packageDir: string): PackageBlockml | undefined;
+/** True when package.json has a blockml key. That key marks a BlockML package. */
+export declare function packageDeclaresBlockml(packageDir: string): boolean;
+/** Relative source folder: package.json blockml.srcDir, else "blocks". */
+export declare function packageSrcDirName(packageDir: string): string;
+/** Absolute source root for a package. */
 export declare function packageSrcDir(packageDir: string): string;
 export declare function packageDeclaresLibrary(packageDir: string): boolean;
 /** Blocks/srcDir root when the package is a BlockML module; otherwise undefined. */

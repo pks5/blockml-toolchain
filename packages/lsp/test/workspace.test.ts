@@ -49,7 +49,7 @@ describe("library seeds", () => {
 });
 
 describe("createWorkspace", () => {
-  it("defaults srcDir to blocks when blockml.config.json is absent", () => {
+  it("defaults srcDir to blocks when package.json omits blockml.srcDir", () => {
     const workspace = createWorkspace(BOM_PACKAGE);
     expect(workspace.config.srcDir).toBe("blocks");
   });

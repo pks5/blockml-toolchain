@@ -26,7 +26,7 @@
     </outDir>
     <srcDir type="type:Text">
       <documentation>
-        Source root. Default "blocks" (recommended BlockML source folder). (optional)
+        Source root from package.json blockml.srcDir. Default "blocks". (optional)
       </documentation>
     </srcDir>
     <libraries type="type:Text">

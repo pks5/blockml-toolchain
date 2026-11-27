@@ -1,12 +1,10 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { bootstrapTypeRegistry } from "@blockml/framework";
+import { bootstrapTypeRegistry, packageDeclaresBlockml, packageSrcDir, packageSrcDirName, } from "@blockml/framework";
 import { pushLines } from "./cli-style.js";
 const AGENT_INSTRUCTIONS_FQN = "org.blockml.bml.core.AgentInstructions";
 const RULES_AGGREGATION = "rules";
 const DEFAULT_ORDER = 1000;
-const CONFIG_FILE = "blockml.config.json";
-const DEFAULT_SRC_DIR = "blocks";
 export function renderAgentsMarkdown(sections, rules = []) {
     const parts = sections.map((section) => {
         const heading = `# ${section.title}`.trimEnd();
@@ -41,7 +39,7 @@ function ruleItem(content) {
 export function generateAgentsMd(options) {
     const lines = [];
     const rootDir = options.rootDir;
-    const srcDir = options.srcDir?.trim() || DEFAULT_SRC_DIR;
+    const srcDir = options.srcDir?.trim() || packageSrcDirName(rootDir);
     const agentsPath = join(rootDir, "AGENTS.md");
     const fragments = collectInstructionFragments(rootDir, srcDir);
     const sections = fragments.flatMap((fragment) => fragment.sections);
@@ -249,28 +247,10 @@ function ancestorDirs(fromDir) {
     }
 }
 function blockmlPackageBlocksRoot(packageDir) {
-    if (!isBlockmlPackage(packageDir)) {
+    if (!packageDeclaresBlockml(packageDir)) {
         return undefined;
     }
     return packageSrcDir(packageDir);
-}
-function isBlockmlPackage(packageDir) {
-    const pkg = readJson(join(packageDir, "package.json"));
-    const library = pkg?.blockml?.library;
-    if (typeof library === "string" && library.length > 0) {
-        return true;
-    }
-    return existsSync(join(packageDir, CONFIG_FILE));
-}
-function packageSrcDir(packageDir) {
-    const configPath = join(packageDir, CONFIG_FILE);
-    if (existsSync(configPath)) {
-        const cfg = readJson(configPath);
-        if (typeof cfg?.srcDir === "string" && cfg.srcDir.length > 0) {
-            return resolve(packageDir, cfg.srcDir);
-        }
-    }
-    return resolve(packageDir, DEFAULT_SRC_DIR);
 }
 function readJson(path) {
     try {

@@ -643,7 +643,7 @@ SCAD parameter:  baseCutoutType
 ## Project File Structure
 
 ```text
-src/                          — BML source files (configurable via srcDir)
+src/                          — BML source files (package.json blockml.srcDir)
   com/martianmicro/anyclosure/
     Wall.bml                    — block definition (.bml = standard)
     WallPresets.bml             — block presets
@@ -699,10 +699,11 @@ Project-level configuration:
 
 ```json
 {
-  "srcDir":       "src",
   "outDir":       "scad"
 }
 ```
+
+The source folder is `package.json` → `blockml.srcDir` (default `blocks`), per package.
 
 ---
 

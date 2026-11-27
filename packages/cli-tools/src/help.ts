@@ -332,15 +332,15 @@ export const AGENTS_MD_HELP = `Usage: blockml agents-md generate [--src dir]
 When: rewrite AGENTS.md from AgentInstructions blocks.
 
 Searches the project source folder and the blocks roots of direct
-dependencies and devDependencies. A dependency counts when it declares
-blockml.library or has blockml.config.json. Does not follow transitive
+dependencies and devDependencies. A dependency counts when its package.json
+has a blockml key. Does not follow transitive
 or optional dependencies. Does not use the validate --all corpus.
 
 Sorts AgentInstructions by order ascending, then FQN, once for sections
 and again for rules. Sections come first. Children of one block stay in
 document order. Every heading is level 1. Rules are a list under # Rules.
 
---src dir     project source folder (default: blockml.config.json srcDir, else blocks)
+--src dir     project source folder (default: package.json blockml.srcDir, else blocks)
 
 Overwrites AGENTS.md when at least one section or rule is found.
 No AgentInstructions content → exit 1; an existing AGENTS.md is left unchanged.

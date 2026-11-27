@@ -12,7 +12,7 @@
     srcDir roots of local packages that declare blockml.library
   </is>
   <documentation>
-    Stricter than projectSourceRoots: config-only packages are omitted. Does not walk parent workspaces or node_modules.
+    Stricter than projectSourceRoots: packages without blockml.library are omitted. Does not walk parent workspaces or node_modules.
   </documentation>
   <properties>
     <rootDir type="type:Text">

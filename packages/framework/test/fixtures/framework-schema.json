@@ -397,6 +397,57 @@
       }
     },
     {
+      "name": "PackageDeclaresBlockml",
+      "tsExport": "packageDeclaresBlockml",
+      "fqn": "org.blockml.bml.framework.capability.PackageDeclaresBlockml",
+      "inputs": [
+        {
+          "name": "packageDir",
+          "type": "type:Text",
+          "required": true
+        }
+      ],
+      "output": {
+        "name": "result",
+        "type": "type:Boolean",
+        "required": true
+      }
+    },
+    {
+      "name": "PackageSrcDir",
+      "tsExport": "packageSrcDir",
+      "fqn": "org.blockml.bml.framework.capability.PackageSrcDir",
+      "inputs": [
+        {
+          "name": "packageDir",
+          "type": "type:Text",
+          "required": true
+        }
+      ],
+      "output": {
+        "name": "srcDir",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
+      "name": "PackageSrcDirName",
+      "tsExport": "packageSrcDirName",
+      "fqn": "org.blockml.bml.framework.capability.PackageSrcDirName",
+      "inputs": [
+        {
+          "name": "packageDir",
+          "type": "type:Text",
+          "required": true
+        }
+      ],
+      "output": {
+        "name": "srcDir",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
       "name": "ResolveLibrarySeeds",
       "tsExport": "resolveLibrarySeeds",
       "fqn": "org.blockml.bml.framework.capability.ResolveLibrarySeeds",

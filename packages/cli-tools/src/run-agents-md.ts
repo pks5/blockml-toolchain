@@ -1,7 +1,13 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { BlockDefinition, MemberValue, PropertyDefinition } from "@blockml/bom";
-import { bootstrapTypeRegistry, type TypeRegistry } from "@blockml/framework";
+import {
+  bootstrapTypeRegistry,
+  packageDeclaresBlockml,
+  packageSrcDir,
+  packageSrcDirName,
+  type TypeRegistry,
+} from "@blockml/framework";
 import { pushLines, type CliOutputLine } from "./cli-style.js";
 
 export interface GenerateAgentsMdOptions {
@@ -31,8 +37,6 @@ interface InstructionFragment {
 const AGENT_INSTRUCTIONS_FQN = "org.blockml.bml.core.AgentInstructions";
 const RULES_AGGREGATION = "rules";
 const DEFAULT_ORDER = 1000;
-const CONFIG_FILE = "blockml.config.json";
-const DEFAULT_SRC_DIR = "blocks";
 
 export function renderAgentsMarkdown(sections: AgentsSection[], rules: string[] = []): string {
   const parts: string[] = sections.map((section) => {
@@ -71,7 +75,7 @@ function ruleItem(content: string): string {
 export function generateAgentsMd(options: GenerateAgentsMdOptions): GenerateAgentsMdResult {
   const lines: CliOutputLine[] = [];
   const rootDir = options.rootDir;
-  const srcDir = options.srcDir?.trim() || DEFAULT_SRC_DIR;
+  const srcDir = options.srcDir?.trim() || packageSrcDirName(rootDir);
   const agentsPath = join(rootDir, "AGENTS.md");
   const fragments = collectInstructionFragments(rootDir, srcDir);
   const sections = fragments.flatMap((fragment) => fragment.sections);
@@ -302,32 +306,10 @@ function ancestorDirs(fromDir: string): string[] {
 }
 
 function blockmlPackageBlocksRoot(packageDir: string): string | undefined {
-  if (!isBlockmlPackage(packageDir)) {
+  if (!packageDeclaresBlockml(packageDir)) {
     return undefined;
   }
   return packageSrcDir(packageDir);
-}
-
-function isBlockmlPackage(packageDir: string): boolean {
-  const pkg = readJson(join(packageDir, "package.json")) as
-    | { blockml?: { library?: string } }
-    | undefined;
-  const library = pkg?.blockml?.library;
-  if (typeof library === "string" && library.length > 0) {
-    return true;
-  }
-  return existsSync(join(packageDir, CONFIG_FILE));
-}
-
-function packageSrcDir(packageDir: string): string {
-  const configPath = join(packageDir, CONFIG_FILE);
-  if (existsSync(configPath)) {
-    const cfg = readJson(configPath) as { srcDir?: string } | undefined;
-    if (typeof cfg?.srcDir === "string" && cfg.srcDir.length > 0) {
-      return resolve(packageDir, cfg.srcDir);
-    }
-  }
-  return resolve(packageDir, DEFAULT_SRC_DIR);
 }
 
 function readJson(path: string): unknown | undefined {

@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { packageSrcDirName } from "@blockml/framework";
 
 export interface BomConfig {
   outDir?: string;
@@ -21,15 +22,18 @@ const DEFAULT_CONFIG: Required<Pick<BomConfig, "outDir" | "srcDir" | "targets" |
 };
 
 export function loadConfig(cwd = process.cwd()): BomConfig {
+  const srcDir = packageSrcDirName(cwd);
   const configPath = resolve(cwd, "blockml.config.json");
   if (!existsSync(configPath)) {
-    return { ...DEFAULT_CONFIG };
+    return { ...DEFAULT_CONFIG, srcDir };
   }
   const raw = readFileSync(configPath, "utf8");
   const parsed = JSON.parse(raw) as BomConfig;
+  const { srcDir: _fromFile, ...rest } = parsed;
   return {
     ...DEFAULT_CONFIG,
-    ...parsed,
+    ...rest,
+    srcDir,
     targets: parsed.targets?.length ? parsed.targets : DEFAULT_CONFIG.targets,
     defaultTarget: parsed.defaultTarget ?? DEFAULT_CONFIG.defaultTarget,
   };

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import type { BlockDefinition, BlockInstance, BomDocument, Diagnostic } from "@blockml/bom";
 import { parse } from "@blockml/parser";
-import { isNodeModulesPath } from "./package-paths.js";
+import { DEFAULT_SRC_DIR, isNodeModulesPath, packageSrcDir } from "./package-paths.js";
 import { collectLocationExports } from "./library-membership.js";
 import { rootFqnByFilePath } from "./root-fqn.js";
 import { TypeRegistry } from "./type-registry.js";
@@ -33,24 +33,6 @@ function collectBmlFiles(dir: string, out: string[] = []): string[] {
     }
   }
   return out;
-}
-
-const CONFIG_FILE = "blockml.config.json";
-const DEFAULT_SRC_DIR = "blocks";
-
-function packageSrcDir(packageDir: string): string {
-  const configPath = join(packageDir, CONFIG_FILE);
-  if (existsSync(configPath)) {
-    try {
-      const cfg = JSON.parse(readFileSync(configPath, "utf8")) as { srcDir?: string };
-      if (typeof cfg.srcDir === "string" && cfg.srcDir.length > 0) {
-        return resolve(packageDir, cfg.srcDir);
-      }
-    } catch {
-      // fall through to default
-    }
-  }
-  return resolve(packageDir, DEFAULT_SRC_DIR);
 }
 
 function blocksRootFromLibraryPath(libraryPath: string): string {
