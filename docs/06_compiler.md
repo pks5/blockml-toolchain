@@ -448,8 +448,6 @@ interface RenderSession {
   outputBasePath: string
   targetName: string
   documentKind: BomDocumentKind
-  activeConfig?: string
-  mbLibPath?: string
 }
 
 interface RenderContext {
@@ -536,9 +534,7 @@ interface CompileRequest {
 
 interface CompileOptions {
   typeRegistry?:    TypeRegistry
-  activeConfig?:    string
   outputBasePath?:  string
-  mbLibPath?:       string
 }
 
 compileBmlToBom(input: CompileInput, options?: CompileOptions): CompilerResult<BomDocument>
@@ -917,13 +913,12 @@ Cache key is the **output path** — implicit and direct compiles of the same bl
 Wall.scad
   - Wall.bml content hash
   - external BlockInstance refs (typeFqn + version), sorted
-  - activeConfig profile hash (or null)
   - target + compiler package versions
 
 Wall.json
   - WallPresets.bml content hash
   - stored Wall.scad hash (cascade)
-  - activeConfig, target, compiler versions
+  - target, compiler versions
 
 Wall__brick-2x4.webp
   - stored Wall.json + Wall.scad hashes

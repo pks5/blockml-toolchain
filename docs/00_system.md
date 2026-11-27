@@ -298,7 +298,7 @@ Engines are always independent packages implementing the CompilerEngine contract
 
 ## XSD Schema Structure
 
-> **Architecture decision:** **XSD files are Render Target output**, not a Stage-1 parser dependency. The **XSD Render Target** (Phase C; package `@blockml/xsd-target`, registry name `"xsd"`) generates `.xsd` from BML / Definition meta-model. **SSOT:** `org.blockml.bml.target.xsd.documentation.Introduction`. **Validating** authored BML against those schemas is enabled only after that target exists — and must remain **always disableable** via CLI `--no-xsd` **and** `blockml.config.json` → `xsdValidation: false` (see `07_cli.md` — XSD validation escape hatch / CLI ScopeExclusion), so intentional language/meta changes can still regenerate schemas when they no longer match the previous `.xsd`.
+> **Architecture decision:** **XSD files are Render Target output**, not a Stage-1 parser dependency. The **XSD Render Target** (Phase C; package `@blockml/xsd-target`, registry name `"xsd"`) generates `.xsd` from BML / Definition meta-model. **SSOT:** `org.blockml.bml.target.xsd.documentation.Introduction`.
 
 ### Planned toolchain Render Targets (BlockDoc-first)
 
@@ -664,7 +664,7 @@ scad/                         — SCAD output files (configurable via outDir)
     StandardBrickSet.scad     — compiled set
 ```
 
-Thumbnail files are placed alongside the SCAD output by default. The output directory for thumbnails is configurable via `thumbsDir` in `blockml.config.json`.
+Thumbnail files are placed alongside the SCAD output by default.
 
 The root element of the BML file determines the document type — not the filename or path.
 
@@ -700,13 +700,9 @@ Project-level configuration:
 ```json
 {
   "srcDir":       "src",
-  "outDir":       "scad",
-  "thumbsDir":    null,
-  "activeConfig": "prusa_pla"
+  "outDir":       "scad"
 }
 ```
-
-`mbLibPath` is optional. When absent, the CLI resolves the MachineBlocks V3 SCAD Library relative to its own executable location (see Library Resolution below).
 
 ---
 
@@ -719,9 +715,8 @@ The MachineBlocks V3 SCAD Library is part of the MachineBlocks product distribut
 Resolution order for the library path (domain host / config):
 
 ```text
-1. blockml.config.json → "mbLibPath"         (explicit override, highest priority)
-2. Environment variable MACHINEBLOCKS_LIB_PATH
-3. Resolved relative to the bom executable:
+1. Environment variable MACHINEBLOCKS_LIB_PATH
+2. Resolved relative to the bom executable:
      path.join(dirname(bom_executable), "../machineblocks-lib")
 ```
 
@@ -729,7 +724,7 @@ If none of the above yields a valid library path, the CLI reports a clear error:
 
 ```text
 ERROR: MachineBlocks V3 SCAD Library not found.
-  Set "mbLibPath" in blockml.config.json or MACHINEBLOCKS_LIB_PATH to the library root.
+  Set MACHINEBLOCKS_LIB_PATH to the library root.
 ```
 
 This resolution is implemented in `@blockml/cli` as `resolveMbLib.ts`.

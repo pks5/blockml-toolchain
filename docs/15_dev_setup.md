@@ -616,7 +616,7 @@ Content projects (outside this repo) also ignore `scad/` output and `.bom-cache/
 
 | Variable | Used by | Purpose |
 |---|---|---|
-| `MACHINEBLOCKS_LIB_PATH` | CLI | Override `@machineblocks/core` root (`mbLibPath`) |
+| `MACHINEBLOCKS_LIB_PATH` | CLI | Override `@machineblocks/core` root |
 | `OPENSCAD_PATH` | CLI | OpenSCAD executable for thumbnails |
 | `NODE_ENV` | Vitest | `test` in test runs |
 
@@ -736,7 +736,7 @@ Phase C — Compile pipeline (BlockDoc-first)
      b. FatBlock target — @blockml/fatblock-target / `fatblock`
         — SSOT: org.blockml.bml.target.fatblock.documentation.Introduction (V1 folder pool)
      — XSD *validation* of authoring only after (a) can generate schemas (CLI-owned)
-     — XSD validation must stay **disableable** (`--no-xsd` / `xsdValidation`)
+     — XSD validation must stay disableable
  11. Engine (optional in this repo)  — @blockml/engine-maker for consumers
  12. Correctness + snapshot tests    — tests/correctness/, tests/snapshots/
                                        (MB product path is OUT OF SCOPE — MachineBlocks mono-repo)
@@ -856,7 +856,7 @@ Add new framework BML to T1 as it lands — the Definition meta-model corpus is 
 | BlockDoc Render Target (HTML docs) | Phase C — **first** Stage-3 / V1 control RT (`blockdoc`); default in `targets[]` |
 | XSD Render Target (generate `.xsd`) | Phase C — after BlockDoc; `@blockml/xsd-target` / CLI `xsd`; **SSOT:** `org.blockml.bml.target.xsd.documentation.Introduction` |
 | FatBlock Render Target (embed bundle) | Phase C — after / beside XSD; `@blockml/fatblock-target` / CLI `fatblock`; **Stage 2 first** |
-| XSD validation of BML authoring | **After** XSD Render Target ships; **always disableable** (`--no-xsd` / `xsdValidation`) |
+| XSD validation of BML authoring | **After** XSD Render Target ships; always disableable |
 | Meta-driven `bml:xml` parser/serializer | Post–Phase A (see `19_definition_blocks_and_bml_xml.md`) |
 | SCAD / Customizer JSON render output | Phase C **product** path (after BlockDoc control gate) |
 | CLI `blockml compile` + `targets[]` | Phase C / V1 — config bootstraps available targets; default `["blockdoc"]` |

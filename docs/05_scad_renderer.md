@@ -177,7 +177,7 @@ Multiple block classes may exist in one SCAD file. The file is named after the p
 
 ## Import Resolver
 
-Every generated SCAD file includes the required imports for the MachineBlocks V3 Library and the project config. Import paths are computed relative to the output file location using the `mbLibPath` from `blockml.config.json`.
+Every generated SCAD file includes the required imports for the MachineBlocks V3 Library and the project config. Import paths are computed relative to the output file location.
 
 ### Standard Imports
 
