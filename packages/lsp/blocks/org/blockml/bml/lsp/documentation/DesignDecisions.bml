@@ -13,10 +13,10 @@
   <documentation>
     Editor-agnostic: vscode-languageserver for protocol only; no vscode Extension API in this package.
     
-    Inline package.json blockml.srcDir and blockml.config.json libraries — avoids @blockml/cli dependency chain.
+    Inline package.json blockml.srcDir and blockml.extraLibraries — avoids @blockml/cli dependency chain.
     
     Workspace bootstrap is corpus-first (srcDir from package.json blockml.srcDir).
-    Seed = package.json blockml.library then config.libraries (additive, realpath-deduped).
+    Seed = package.json blockml.library then blockml.extraLibraries (additive, realpath-deduped).
     npm/workspace packages with a blockml key are the search index (source root =
     that package's blockml.srcDir, default blocks). A library blocks tree already
     under srcDir is not registered twice.

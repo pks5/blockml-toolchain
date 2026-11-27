@@ -1,0 +1,29 @@
+<!--Framework Capability — PackageExtraLibraries
+  FQN: org.blockml.bml.framework.capability.PackageExtraLibraries-->
+<fwcap:PackageExtraLibraries xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Extra Library.bml paths from package.json blockml.extraLibraries
+  </is>
+  <documentation>
+    Paths appended after blockml.library. Blank entries are dropped. Missing or non-array yields an empty list.
+  </documentation>
+  <properties>
+    <packageDir type="type:Text">
+      <documentation>
+        Package directory. (required)
+      </documentation>
+    </packageDir>
+    <extraLibraries type="type:Text[]">
+      <documentation>
+        Extra Library.bml paths. (required)
+      </documentation>
+    </extraLibraries>
+  </properties>
+</fwcap:PackageExtraLibraries>

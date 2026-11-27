@@ -1,7 +1,7 @@
 export { TypeRegistry } from "./registry/type-registry.js";
 export { bootstrapTypeRegistry, bootstrapFullProjectRegistry, defaultBootstrapPaths, resolveLibrarySeeds, type BootstrapResult, type BootstrapOptions, type BootstrapTrace, } from "./registry/bootstrap.js";
 export { projectSourceRoots, projectLibraryPackageRoots, projectLibraryPackageDirs, registryFilesUnderRoots, } from "./registry/project-sources.js";
-export { packageDeclaresBlockml, packageSrcDir, packageSrcDirName, } from "./registry/package-paths.js";
+export { packageDeclaresBlockml, packageExtraLibraries, packageSrcDir, packageSrcDirName, } from "./registry/package-paths.js";
 export { rootFqnByFilePath, rootFqns } from "./registry/root-fqn.js";
 export { getExportedFqns } from "./registry/library-exports.js";
 export { peekLibraryTypeFqn } from "./registry/library-bootstrap.js";

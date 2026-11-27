@@ -51,6 +51,16 @@ export function packageSrcDirName(packageDir) {
 export function packageSrcDir(packageDir) {
     return resolve(packageDir, packageSrcDirName(packageDir));
 }
+/** Extra Library.bml paths from package.json blockml.extraLibraries. */
+export function packageExtraLibraries(packageDir) {
+    const value = readPackageBlockml(packageDir)?.extraLibraries;
+    if (!Array.isArray(value)) {
+        return [];
+    }
+    return value
+        .filter((item) => typeof item === "string" && item.trim().length > 0)
+        .map((item) => item.trim());
+}
 export function packageDeclaresLibrary(packageDir) {
     const library = readPackageBlockml(packageDir)?.library;
     return typeof library === "string" && library.length > 0;

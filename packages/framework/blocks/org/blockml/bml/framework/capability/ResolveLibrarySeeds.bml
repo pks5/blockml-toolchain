@@ -12,7 +12,7 @@
     Merge package.json blockml.library with extra Library.bml paths
   </is>
   <documentation>
-    Identity seed from package.json blockml.library first, then extras (config.libraries or --libraries). Absolute paths, deduped by realpath. Missing files keep resolve().
+    Identity seed from package.json blockml.library first, then extras (package.json blockml.extraLibraries or --libraries). Absolute paths, deduped by realpath. Missing files keep resolve().
   </documentation>
   <references>
     <see type="fwcap:BootstrapTypeRegistry" relation="SeeAlso" />

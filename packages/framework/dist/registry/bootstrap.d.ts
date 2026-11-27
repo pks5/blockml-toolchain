@@ -15,7 +15,7 @@ export interface BootstrapOptions {
 export declare function defaultBootstrapPaths(rootDir?: string): string[];
 /**
  * Library graph seeds for this package: package.json blockml.library first,
- * then extras (config.libraries or --libraries). Deduped by realpath.
+ * then extras (package.json blockml.extraLibraries or --libraries). Deduped by realpath.
  */
 export declare function resolveLibrarySeeds(rootDir?: string, extras?: string[]): string[];
 export interface BootstrapTrace {

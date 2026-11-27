@@ -32,6 +32,7 @@ export function canonicalPath(path: string): string {
 export interface PackageBlockml {
   library?: string;
   srcDir?: string;
+  extraLibraries?: string[];
 }
 
 /** package.json blockml object, when it is an object. */
@@ -63,6 +64,17 @@ export function packageSrcDirName(packageDir: string): string {
 /** Absolute source root for a package. */
 export function packageSrcDir(packageDir: string): string {
   return resolve(packageDir, packageSrcDirName(packageDir));
+}
+
+/** Extra Library.bml paths from package.json blockml.extraLibraries. */
+export function packageExtraLibraries(packageDir: string): string[] {
+  const value = readPackageBlockml(packageDir)?.extraLibraries;
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    .map((item) => item.trim());
 }
 
 export function packageDeclaresLibrary(packageDir: string): boolean {

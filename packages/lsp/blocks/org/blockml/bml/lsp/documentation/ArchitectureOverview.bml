@@ -39,8 +39,8 @@
     block re-enters L1 (doc:DocumentFormat). Unused root xmlns prefixes set the
     unnecessary modifier.
     
-    Workspace bootstrap reads package.json blockml.srcDir and blockml.config.json libraries inline — no @blockml/cli dependency.
-    Corpus-first: always scan srcDir. Seed = package.json blockml.library then config.libraries
+    Workspace bootstrap reads package.json blockml.srcDir and blockml.extraLibraries inline — no @blockml/cli dependency.
+    Corpus-first: always scan srcDir. Seed = package.json blockml.library then blockml.extraLibraries
     (additive). FQN dependencies resolve via discovered BlockML workspace then npm packages
     (source root = srcDir, default blocks). Same type FQN: workspace wins over node_modules.
     Library blocks trees inside srcDir are not scanned twice.

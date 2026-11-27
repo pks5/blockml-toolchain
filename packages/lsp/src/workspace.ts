@@ -4,6 +4,7 @@ import type { BomDocument, Diagnostic } from "@blockml/bom";
 import {
   bootstrapTypeRegistry,
   defaultBootstrapPaths,
+  packageExtraLibraries,
   packageSrcDirName,
   resolveLibrarySeeds,
   TypeRegistry,
@@ -34,17 +35,19 @@ const DEFAULT_CONFIG: Required<Pick<BomConfig, "srcDir">> = {
 
 export function loadBomConfig(rootDir: string): BomConfig {
   const srcDir = packageSrcDirName(rootDir);
+  const libraries = packageExtraLibraries(rootDir);
   const configPath = resolve(rootDir, "blockml.config.json");
   if (!existsSync(configPath)) {
-    return { ...DEFAULT_CONFIG, srcDir };
+    return { ...DEFAULT_CONFIG, srcDir, libraries };
   }
   const raw = readFileSync(configPath, "utf8");
   const parsed = JSON.parse(raw) as BomConfig;
-  const { srcDir: _fromFile, ...rest } = parsed;
+  const { srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
   return {
     ...DEFAULT_CONFIG,
     ...rest,
     srcDir,
+    libraries,
   };
 }
 

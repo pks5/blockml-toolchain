@@ -33,7 +33,7 @@
     </srcDir>
     <libraries type="type:Text[]">
       <documentation>
-        Extra Library.bml seeds (config.libraries / --libraries). (optional)
+        Extra Library.bml seeds (package.json blockml.extraLibraries / --libraries). (optional)
       </documentation>
     </libraries>
     <result type="fwregistry:BootstrapResult">

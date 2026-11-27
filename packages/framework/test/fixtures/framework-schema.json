@@ -414,6 +414,23 @@
       }
     },
     {
+      "name": "PackageExtraLibraries",
+      "tsExport": "packageExtraLibraries",
+      "fqn": "org.blockml.bml.framework.capability.PackageExtraLibraries",
+      "inputs": [
+        {
+          "name": "packageDir",
+          "type": "type:Text",
+          "required": true
+        }
+      ],
+      "output": {
+        "name": "extraLibraries",
+        "type": "type:Text[]",
+        "required": true
+      }
+    },
+    {
       "name": "PackageSrcDir",
       "tsExport": "packageSrcDir",
       "fqn": "org.blockml.bml.framework.capability.PackageSrcDir",

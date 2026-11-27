@@ -7,6 +7,7 @@ export declare function canonicalPath(path: string): string;
 export interface PackageBlockml {
     library?: string;
     srcDir?: string;
+    extraLibraries?: string[];
 }
 /** package.json blockml object, when it is an object. */
 export declare function readPackageBlockml(packageDir: string): PackageBlockml | undefined;
@@ -16,6 +17,8 @@ export declare function packageDeclaresBlockml(packageDir: string): boolean;
 export declare function packageSrcDirName(packageDir: string): string;
 /** Absolute source root for a package. */
 export declare function packageSrcDir(packageDir: string): string;
+/** Extra Library.bml paths from package.json blockml.extraLibraries. */
+export declare function packageExtraLibraries(packageDir: string): string[];
 export declare function packageDeclaresLibrary(packageDir: string): boolean;
 /** Blocks/srcDir root when the package is a BlockML module; otherwise undefined. */
 export declare function blockmlPackageBlocksRoot(packageDir: string): string | undefined;

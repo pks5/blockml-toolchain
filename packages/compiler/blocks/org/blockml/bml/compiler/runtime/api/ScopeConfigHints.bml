@@ -13,7 +13,7 @@
     Host hints merged into ResolveScope
   </is>
   <documentation>
-    CLI passes libraries/roots/rootDir from blockml.config.json.
+    CLI passes libraries from package.json blockml.extraLibraries, plus roots and rootDir.
   </documentation>
   <references>
     <see type="rundocumentation:PublicApi" relation="SeeAlso" />

@@ -31,7 +31,7 @@
     </srcDir>
     <libraries type="type:Text">
       <documentation>
-        Extra Library.bml seeds; appended to package.json blockml.library. (optional)
+        Extra Library.bml seeds from package.json blockml.extraLibraries. (optional)
       </documentation>
     </libraries>
     <targets type="type:Text">

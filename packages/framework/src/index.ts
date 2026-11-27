@@ -16,6 +16,7 @@ export {
 } from "./registry/project-sources.js";
 export {
   packageDeclaresBlockml,
+  packageExtraLibraries,
   packageSrcDir,
   packageSrcDirName,
 } from "./registry/package-paths.js";

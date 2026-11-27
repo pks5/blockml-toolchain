@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   bootstrapTypeRegistry,
   defaultBootstrapPaths,
+  packageExtraLibraries,
   resolveLibrarySeeds,
   TypeRegistry,
 } from "../src/index.js";
@@ -291,6 +292,35 @@ describe("defaultBootstrapPaths discovery fixtures", () => {
     );
     const paths = defaultBootstrapPaths(TMP).map((p) => p.replaceAll("\\", "/"));
     expect(paths.some((p) => p.endsWith("node_modules/@acme/alt/src"))).toBe(true);
+  });
+});
+
+describe("packageExtraLibraries", () => {
+  afterEach(() => {
+    rmSync(TMP, { recursive: true, force: true });
+  });
+
+  it("reads blockml.extraLibraries and drops blank entries", () => {
+    mkdirSync(TMP, { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({
+        name: "tmp-extra",
+        blockml: { extraLibraries: ["  ./a/Library.bml  ", "", " ./b/Library.bml"] },
+      }),
+      "utf8",
+    );
+    expect(packageExtraLibraries(TMP)).toEqual(["./a/Library.bml", "./b/Library.bml"]);
+  });
+
+  it("returns an empty list when extraLibraries is absent", () => {
+    mkdirSync(TMP, { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({ name: "tmp-extra", blockml: { library: "./Library.bml" } }),
+      "utf8",
+    );
+    expect(packageExtraLibraries(TMP)).toEqual([]);
   });
 });
 

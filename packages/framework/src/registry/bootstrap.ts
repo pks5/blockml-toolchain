@@ -182,7 +182,7 @@ export function defaultBootstrapPaths(rootDir = process.cwd()): string[] {
 
 /**
  * Library graph seeds for this package: package.json blockml.library first,
- * then extras (config.libraries or --libraries). Deduped by realpath.
+ * then extras (package.json blockml.extraLibraries or --libraries). Deduped by realpath.
  */
 export function resolveLibrarySeeds(rootDir = process.cwd(), extras: string[] = []): string[] {
   const ordered: string[] = [];

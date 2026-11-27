@@ -52,7 +52,7 @@
     </srcDir>
     <libraries type="type:Text">
       <documentation>
-        --libraries comma-separated override of config.libraries extras (identity seed remains). (optional)
+        --libraries comma-separated override of package.json blockml.extraLibraries (identity seed remains). (optional)
       </documentation>
     </libraries>
     <library type="type:Text">
