@@ -708,22 +708,6 @@ Project-level configuration:
 
 `mbLibPath` is optional. When absent, the CLI resolves the MachineBlocks V3 SCAD Library relative to its own executable location (see Library Resolution below).
 
-### `bom-cli.config.json`
-
-CLI-level configuration (command names, argument names, shortcuts):
-
-```json
-{
-  "commands": {
-    "compile":        "compile",
-    "watch":          "watch",
-    "validate":       "validate",
-    "inspect":        "inspect",
-    "activateConfig": "activate-config"
-  }
-}
-```
-
 ---
 
 ## Library Resolution (MachineBlocks domain)

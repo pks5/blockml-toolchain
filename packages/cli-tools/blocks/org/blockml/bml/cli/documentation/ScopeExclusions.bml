@@ -13,7 +13,6 @@
   <documentation>
     Not V1 in this package (may exist in MD vision only):
     • watch, activate-config commands
-    • bom-cli.config.json command renaming
     • Incremental build cache .bom-cache/ (C5)
     • Thumbnail generation OpenSCAD+Sharp (C6)
     • resolveOpenScad.ts, resolveMbLib.ts

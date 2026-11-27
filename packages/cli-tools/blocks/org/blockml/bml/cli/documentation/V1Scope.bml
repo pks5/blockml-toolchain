@@ -44,7 +44,7 @@
     
     V1 not implemented (documented in ScopeExclusions):
     watch, activate-config,
-    incremental .bom-cache, thumbnails, OpenSCAD resolver, bom-cli.config.json renaming.
+    incremental .bom-cache, thumbnails, OpenSCAD resolver.
   </documentation>
   <references>
     <see type="clidocumentation:PublicApi" relation="ReadNext" />

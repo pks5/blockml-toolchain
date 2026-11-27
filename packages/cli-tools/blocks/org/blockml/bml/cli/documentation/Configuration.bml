@@ -8,7 +8,7 @@
     core:Documentation
   </baseType>
   <is>
-    blockml.config.json and later bom-cli.config.json
+    blockml.config.json
   </is>
   <documentation>
     V1 CLI reads blockml.config.json from project root:
@@ -23,8 +23,6 @@
     
     Fields documented in MD but not read by V1 minimal CLI (later):
     thumbsDir, mbLibPath, openscadPath, activeConfig, bmlExtensions.
-    
-    bom-cli.config.json command/flag renaming — planned; not V1.
   </documentation>
   <references>
     <see type="clidocumentation:TargetBootstrap" relation="ReadNext" />
