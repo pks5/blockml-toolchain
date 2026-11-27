@@ -19,6 +19,19 @@ const CORE_LIBRARY = join(
 );
 const CORE_PATH_FRAGMENT = "node_modules/@blockml/core";
 
+function declareTargets(dir: string, packageNames: string[]): void {
+  const pkgPath = join(dir, "package.json");
+  const pkg = existsSync(pkgPath)
+    ? (JSON.parse(readFileSync(pkgPath, "utf8")) as Record<string, unknown>)
+    : { name: "compile-fixture" };
+  const dev = (pkg.devDependencies as Record<string, string> | undefined) ?? {};
+  for (const name of packageNames) {
+    dev[name] = "workspace:*";
+  }
+  pkg.devDependencies = dev;
+  writeFileSync(pkgPath, JSON.stringify(pkg));
+}
+
 function namedListSection(text: string, titleStart: string): string {
   const lines = text.split("\n");
   const start = lines.findIndex((line) => line.startsWith(titleStart));
@@ -513,6 +526,7 @@ describe("runCli other commands", () => {
   });
 
   it("requires host file or package.json blockml.library for fatblock", async () => {
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(["compile", "fatblock"], tmpProject);
     expect(code).toBe(2);
     expect(stderr).toMatch(/fatblock requires a host <file> argument or package.json blockml.library/);
@@ -548,6 +562,7 @@ describe("runCli other commands", () => {
       "utf8",
     );
 
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(
       ["compile", "src/Host.bml", "fatblock", "--src", "src"],
       tmpProject,
@@ -599,6 +614,7 @@ describe("runCli other commands", () => {
       "utf8",
     );
 
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(["compile", "fatblock"], tmpProject);
 
     expect(code, stderr).toBe(0);
@@ -610,6 +626,7 @@ describe("runCli other commands", () => {
   });
 
   it("rejects --per-package for non-fatblock targets", async () => {
+    declareTargets(tmpProject, ["@blockml/blockdoc-target"]);
     const { code, stderr } = await runCli(
       ["compile", "blockdoc", "--per-package"],
       tmpProject,
@@ -619,6 +636,7 @@ describe("runCli other commands", () => {
   });
 
   it("rejects --per-package combined with a host file", async () => {
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(
       ["compile", "src/Host.bml", "fatblock", "--per-package"],
       tmpProject,
@@ -680,6 +698,7 @@ describe("runCli other commands", () => {
     );
     writeLib(join(alpha, "blocks", "lib"), "com.test.alpha", "AlphaPeer");
 
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(
       ["compile", "fatblock", "--per-package"],
       tmpProject,
@@ -725,6 +744,7 @@ describe("runCli other commands", () => {
       "utf8",
     );
 
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(
       ["compile", "src/Host.bml", "fatblock", "--src", "src"],
       tmpProject,
@@ -772,6 +792,7 @@ describe("runCli other commands", () => {
       "utf8",
     );
 
+    declareTargets(tmpProject, ["@blockml/fatblock-target"]);
     const { code, stderr } = await runCli(
       ["compile", "src/Host.bml", "fatblock", "--src", "src"],
       tmpProject,
@@ -787,6 +808,7 @@ describe("runCli other commands", () => {
       throw new Error(`Missing fixture: ${CORE_LIBRARY}`);
     }
 
+    declareTargets(tmpProject, ["@blockml/xsd-target"]);
     const { code, stderr } = await runCli(
       ["compile", "xsd", "--out", tmpOut, "--libraries", CORE_LIBRARY],
       tmpProject,

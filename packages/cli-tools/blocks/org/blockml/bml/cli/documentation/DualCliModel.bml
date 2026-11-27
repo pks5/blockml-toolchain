@@ -12,13 +12,15 @@
   </is>
   <documentation>
     @blockml/cli (blockml) — universal toolchain CLI in this repo.
-    validate · compile blockdoc|xsd|fatblock
+    validate · compile &lt;target&gt;
+    The target is an installed package that declares blockml.target.
     Domain-agnostic; no MachineBlocks hardcoding.
     
     @machineblocks/cli — thin MachineBlocks host (MachineBlocks mono-repo).
-    Registers machineblocks-v3-scad target; MB defaults; recommended MB user entry.
+    Registers machineblocks-v3-scad with registerTargetFactory before discovery.
+    Recommended MB user entry.
     
-    Interop: domain targets may be loadable as plugins later; product UX stays with domain CLI.
+    Product UX stays with the domain CLI.
   </documentation>
   <references>
     <see type="clidocumentation:Installation" relation="ReadNext" />

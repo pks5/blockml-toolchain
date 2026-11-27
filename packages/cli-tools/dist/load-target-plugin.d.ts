@@ -1,7 +1,5 @@
-import type { RenderTarget } from "@blockml/compiler";
-import type { BomConfig } from "./load-config.js";
 export interface TargetCliHints {
-    defaultOutDir?: string | ((config: BomConfig) => string);
+    outputDir?: string;
     requiresHostFile?: boolean;
     requiresSrcDir?: boolean;
     documentBootstrap?: "project" | "workspace-core";
@@ -9,12 +7,8 @@ export interface TargetCliHints {
     defaultHostFromPackageLibrary?: boolean;
     /** When --src is omitted, use the host file's directory as the candidate pool. */
     defaultSrcFromHostDir?: boolean;
+    /** Without --src/--libraries, scan project packages that declare blockml.library. */
+    projectLibraryScan?: boolean;
 }
-export declare function isBuiltinTarget(name: string): boolean;
-export declare function resolveTargetPackage(config: BomConfig, name: string): string | undefined;
-export declare function loadTargetFromPackage(packageName: string, registryName: string, rootDir: string): Promise<{
-    factory: () => RenderTarget;
-    registryName: string;
-    hints?: TargetCliHints;
-}>;
+export declare function targetOptionsToCliHints(options: Record<string, unknown>): TargetCliHints;
 //# sourceMappingURL=load-target-plugin.d.ts.map

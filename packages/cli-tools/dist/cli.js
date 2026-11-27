@@ -3,7 +3,7 @@ import { bootstrapFullProjectRegistry, rootFqnByFilePath, } from "@blockml/frame
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileBmlToBom, compileToOutput, getTarget, validateRegistryDocuments, } from "@blockml/compiler";
+import { compileBmlToBom, compileToOutput, getTarget, registeredTargetNames, validateRegistryDocuments, } from "@blockml/compiler";
 import { bootstrapTargets, getTargetCliHints, } from "./bootstrap-targets.js";
 import { bootstrapProjectTypeRegistry, projectIdentityLibraryPath, projectLibrarySeeds, shouldSeedWorkspaceCore, workspaceCoreLibraryPath, } from "./bootstrap-type-registry.js";
 import { diagnosticKind, formatCliOutput, pushLines, writeCliOutput, } from "./cli-style.js";
@@ -335,24 +335,18 @@ function isDocumentOnlyTarget(target) {
 }
 function resolveDefaultOutDir(target, config) {
     const hints = getTargetCliHints(target);
-    if (hints?.defaultOutDir) {
-        if (typeof hints.defaultOutDir === "function") {
-            return hints.defaultOutDir(config);
-        }
-        return hints.defaultOutDir;
+    if (hints?.outputDir) {
+        return hints.outputDir;
     }
     return config.outDir ?? "blockdoc";
 }
-function resolveDocumentOutDir(target, parsed, config, rootDir, hostPath) {
+function resolveDocumentOutDir(target, parsed, rootDir, hostPath) {
     if (parsed.outDir) {
         return parsed.outDir;
     }
     const hints = getTargetCliHints(target);
-    if (hints?.defaultOutDir) {
-        if (typeof hints.defaultOutDir === "function") {
-            return hints.defaultOutDir(config);
-        }
-        return hints.defaultOutDir;
+    if (hints?.outputDir) {
+        return hints.outputDir;
     }
     const hostDir = dirname(hostPath);
     const rel = relative(rootDir, hostDir);
@@ -494,7 +488,7 @@ async function compileDocumentOnce(target, parsed, rootDir, config, lines) {
     const absSrc = parsed.srcDir ? resolve(rootDir, parsed.srcDir) : undefined;
     const bootstrap = bootstrapDocumentTypeRegistry(hints?.documentBootstrap, parsed, config, rootDir, wsRoot);
     const source = readFileSync(hostPath, "utf8");
-    const outDir = resolveDocumentOutDir(target, parsed, config, rootDir, hostPath);
+    const outDir = resolveDocumentOutDir(target, parsed, rootDir, hostPath);
     const targetOptions = buildDocumentTargetOptions(target, parsed, config, wsRoot, absSrc);
     const result = compileToOutput({
         scope: { kind: "document", document: { source, filePath: hostPath } },
@@ -588,8 +582,9 @@ async function runCompilePerPackage(target, parsed, rootDir, lines) {
     }
     return worst;
 }
-function isBlockdocProjectLibraryScan(target, parsed, config) {
-    return (target === "blockdoc" &&
+function isProjectLibraryScan(target, parsed, config) {
+    const hints = getTargetCliHints(target);
+    return (hints?.projectLibraryScan === true &&
         parsed.srcDir === undefined &&
         parsed.libraries === undefined &&
         !(config.libraries && config.libraries.length > 0));
@@ -601,7 +596,7 @@ async function runCompileCorpus(target, parsed, rootDir, config, lines) {
         rootDir,
         ...(parsed.libraries !== undefined ? { librariesOverride: parsed.libraries } : {}),
     });
-    const projectRoots = isBlockdocProjectLibraryScan(target, parsed, config)
+    const projectRoots = isProjectLibraryScan(target, parsed, config)
         ? projectLibraryPackageRoots(rootDir)
         : undefined;
     const bootstrap = bootstrapProjectTypeRegistry({
@@ -651,6 +646,13 @@ async function runCompileCorpus(target, parsed, rootDir, config, lines) {
     printCompileSuccess(lines, `Wrote ${writeResult.filesWritten} file(s) to ${outDir}/${rootNote}`);
     return 0;
 }
+function formatDiscoveredTargets() {
+    const names = registeredTargetNames().slice().sort();
+    if (names.length === 0) {
+        return "No render targets are installed.";
+    }
+    return `Discovered targets: ${names.join(", ")}`;
+}
 async function runCompile(parsed, rootDir, lines) {
     let config;
     try {
@@ -660,17 +662,21 @@ async function runCompile(parsed, rootDir, lines) {
         pushLines(lines, e instanceof Error ? e.message : String(e), "error");
         return 2;
     }
-    const target = parsed.target ?? config.defaultTarget ?? "blockdoc";
     try {
-        await bootstrapTargets(config, [target], rootDir);
+        await bootstrapTargets(rootDir);
     }
     catch (e) {
         pushLines(lines, e instanceof Error ? e.message : String(e), "error");
         return 2;
     }
+    if (!parsed.target) {
+        pushLines(lines, `Compile requires a target name. ${formatDiscoveredTargets()}`, "error");
+        return 2;
+    }
+    const target = parsed.target;
     const registered = getTarget(target);
     if (!registered) {
-        pushLines(lines, `Unknown target: ${target}`, "error");
+        pushLines(lines, `Unknown target: ${target}. ${formatDiscoveredTargets()}`, "error");
         return 2;
     }
     if (parsed.perPackage) {

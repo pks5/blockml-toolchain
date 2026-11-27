@@ -15,7 +15,7 @@
     Load blockml.config.json from project root
   </is>
   <documentation>
-    CLI1: missing blockml.config.json returns DefaultBomConfig defaults. CLI2: empty targets[] becomes [blockdoc].
+    CLI1: missing blockml.config.json returns DefaultBomConfig defaults. CLI2: targets are not read from this file.
   </documentation>
   <references>
     <see type="clidocumentation:Configuration" relation="SeeAlso" />

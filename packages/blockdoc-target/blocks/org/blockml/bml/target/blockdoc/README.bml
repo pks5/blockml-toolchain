@@ -29,7 +29,7 @@
     Modules: documentation (narrative specs), api/config/path/page/render (data types),
     capability (render + path/nav/page operations).
     
-    Not in this library: CLI targets[] bootstrap; compile scope auto resolution; other render targets.
+    Not in this library: calling discoverTargets; compile scope auto resolution; other render targets.
   </documentation>
   <references>
     <see type="bddocumentation:Introduction" relation="ReadFirst" />

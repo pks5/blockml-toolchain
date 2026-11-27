@@ -13,8 +13,8 @@
   </is>
   <documentation>
     Hosts call registerTargetFactory(name, factory, hints?) before bootstrapTargets/runCli.
-    Programmatic registration wins over config targetPackages plugin loading.
-    Domain CLIs (e.g. @machineblocks/cli) register domain targets here — not in @blockml/cli builtins.
+    The factory is registered immediately. discoverTargets leaves that name in place.
+    Domain CLIs (e.g. @machineblocks/cli) register domain targets here.
   </documentation>
   <references>
     <see type="clicap:BootstrapTargets" relation="SeeAlso" />

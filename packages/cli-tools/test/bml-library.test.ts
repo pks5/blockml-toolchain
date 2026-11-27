@@ -143,7 +143,8 @@ describe("CLI BML library", () => {
     expect(index).toContain("loadConfig");
     expect(index).toContain("bootstrapTargets");
     expect(index).toContain("registerTargetFactory");
-    expect(index).toContain("loadTargetFromPackage");
+    expect(index).not.toContain("loadTargetFromPackage");
+    expect(index).not.toContain("builtinTargetNames");
     expect(index).toContain("writeOutputFiles");
     expect(index).toContain("bootstrapProjectTypeRegistry");
     expect(index).toContain("formatDiagnostic");
@@ -153,15 +154,14 @@ describe("CLI BML library", () => {
     const loadConfig = readFileSync(join(pkgRoot, "src/load-config.ts"), "utf8");
     expect(loadConfig).toContain('outDir: "blockdoc"');
     expect(loadConfig).toContain('srcDir: "blocks"');
-    expect(loadConfig).toContain('targets: ["blockdoc"]');
-    expect(loadConfig).toContain("targetPackages");
-    expect(loadConfig).toContain("defaultTarget");
+    expect(loadConfig).toContain("targetPackages: _packagesFromFile");
+    expect(loadConfig).toContain("defaultTarget: _defaultFromFile");
+    expect(loadConfig).not.toContain('targets: ["blockdoc"]');
     expect(loadConfig).not.toContain("xsdValidation");
 
     const bootstrapTargets = readFileSync(join(pkgRoot, "src/bootstrap-targets.ts"), "utf8");
-    expect(bootstrapTargets).toContain("blockdoc");
-    expect(bootstrapTargets).toContain("xsd");
-    expect(bootstrapTargets).toContain("fatblock");
+    expect(bootstrapTargets).toContain("discoverTargets");
+    expect(bootstrapTargets).not.toContain("BlockDocTarget");
   });
 
   it("package.json declares blockml.library", () => {

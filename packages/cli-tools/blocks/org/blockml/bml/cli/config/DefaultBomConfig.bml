@@ -12,7 +12,7 @@
     Defaults when blockml.config.json is missing or fields omitted
   </is>
   <documentation>
-    CLI1/CLI2: missing file returns these defaults; empty targets[] becomes ["blockdoc"].
+    CLI1: missing file returns these defaults. CLI2: targets come from package.json dependencies, not this file.
   </documentation>
   <properties>
     <outDir type="type:Text">
@@ -25,10 +25,5 @@
         "blocks" when package.json omits blockml.srcDir.
       </documentation>
     </srcDir>
-    <targets type="type:Text">
-      <documentation>
-        ["blockdoc"]
-      </documentation>
-    </targets>
   </properties>
 </cliconfig:DefaultBomConfig>

@@ -14,10 +14,10 @@
     V1 CLI reads blockml.config.json from project root:
     
     • outDir — fallback when the target omits options.outputDir; default "blockdoc". Compile uses blockml.target.options.outputDir on the target package (CLI13).
-    • targets — bootstrap list; default ["blockdoc"] (CLI2)
-    • targetPackages — registry name → npm package for plugin load
     • targetOptions — opaque per-target; keys = registry names
-    • defaultTarget — compile default when target omitted; default blockdoc
+    
+    Render targets come from installed dependencies that declare blockml.target (CLI2, CLI4).
+    compile requires the target name (CLI12).
     
     srcDir is package.json blockml.srcDir for that package. Default "blocks".
     extraLibraries is package.json blockml.extraLibraries: further Library.bml

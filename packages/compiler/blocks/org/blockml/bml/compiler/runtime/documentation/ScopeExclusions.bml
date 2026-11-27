@@ -12,7 +12,7 @@
   </is>
   <documentation>
     Out of scope for this library / V1:
-    • CLI targets[] bootstrap order and dual CLI model
+    • CLI file write, exit codes, and the dual CLI model
     • Writing RenderOutput files to disk
     • Incremental .bom-cache (C5) and thumbnails (C6)
     • Target-specific targetOptions schemas and emit

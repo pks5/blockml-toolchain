@@ -6,19 +6,12 @@ export interface BomConfig {
   outDir?: string;
   srcDir?: string;
   libraries?: string[];
-  targets?: string[];
-  /** Registry name → npm package for dynamic target plugin loading. */
-  targetPackages?: Record<string, string>;
   targetOptions?: Record<string, unknown>;
-  /** Default compile target when omitted on CLI. Default "blockdoc". */
-  defaultTarget?: string;
 }
 
-const DEFAULT_CONFIG: Required<Pick<BomConfig, "outDir" | "srcDir" | "targets" | "defaultTarget">> = {
+const DEFAULT_CONFIG: Required<Pick<BomConfig, "outDir" | "srcDir">> = {
   outDir: "blockdoc",
   srcDir: "blocks",
-  targets: ["blockdoc"],
-  defaultTarget: "blockdoc",
 };
 
 export function loadConfig(cwd = process.cwd()): BomConfig {
@@ -29,14 +22,23 @@ export function loadConfig(cwd = process.cwd()): BomConfig {
     return { ...DEFAULT_CONFIG, srcDir, libraries };
   }
   const raw = readFileSync(configPath, "utf8");
-  const parsed = JSON.parse(raw) as BomConfig;
-  const { srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
+  const parsed = JSON.parse(raw) as BomConfig & {
+    targets?: unknown;
+    targetPackages?: unknown;
+    defaultTarget?: unknown;
+  };
+  const {
+    srcDir: _srcFromFile,
+    libraries: _librariesFromFile,
+    targets: _targetsFromFile,
+    targetPackages: _packagesFromFile,
+    defaultTarget: _defaultFromFile,
+    ...rest
+  } = parsed;
   return {
     ...DEFAULT_CONFIG,
     ...rest,
     srcDir,
     libraries,
-    targets: parsed.targets?.length ? parsed.targets : DEFAULT_CONFIG.targets,
-    defaultTarget: parsed.defaultTarget ?? DEFAULT_CONFIG.defaultTarget,
   };
 }

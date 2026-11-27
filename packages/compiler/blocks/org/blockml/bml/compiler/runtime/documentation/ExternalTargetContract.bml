@@ -26,7 +26,8 @@
     
     Domain-specific options (MachineBlocks lib path, active config profiles, …) live in opaque
     targetOptions on CompileRequest / CompileBomOptions — not on CompileOptions or RenderSession.
-    Hosts register targets via registerTarget before compile.
+    Hosts register targets via registerTarget before compile. Node hosts may call discoverTargets
+    (@blockml/compiler/node) to register installed packages that declare blockml.target.
     
     Stage-2 guarantee: hosts should run validate() or validateRegistryDocuments on the corpus
     before emit when targets depend on semantic guarantees (embedded blocks, constraints,

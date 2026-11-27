@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clearTargets } from "@blockml/compiler";
-import { getTargetCliHints, resetBootstrapTargets } from "../src/bootstrap-targets.js";
+import { bootstrapTargets, getTargetCliHints, resetBootstrapTargets } from "../src/bootstrap-targets.js";
 import { runCli } from "../src/cli.js";
 import { loadConfig } from "../src/load-config.js";
 
@@ -45,22 +45,22 @@ describe("runCli compile blockdoc", () => {
     resetBootstrapTargets();
   });
 
-  it("defaults outDir to blockdoc", () => {
+  it("defaults outDir to blockdoc", async () => {
     const tmpProject = join(TMP, "empty");
     mkdirSync(tmpProject, { recursive: true });
     const config = loadConfig(tmpProject);
     expect(config.outDir).toBe("blockdoc");
+    await bootstrapTargets(ROOT);
     const hints = getTargetCliHints("blockdoc");
     expect(hints?.outputDir).toBe("blockdoc");
     expect(hints?.projectLibraryScan).toBe(true);
   });
 
   it("writes to blockdoc/ when --out is omitted", async () => {
-    const bomRoot = join(ROOT, "packages/bom");
-    const out = join(bomRoot, "blockdoc");
+    const out = join(ROOT, "blockdoc");
     rmSync(out, { recursive: true, force: true });
     try {
-      const { code, stderr } = await runCli(["compile", "blockdoc"], bomRoot);
+      const { code, stderr } = await runCli(["compile", "blockdoc"], ROOT);
       expect(code, stderr).toBe(0);
       expect(stderr).toMatch(/to blockdoc\//);
       expect(existsSync(join(out, "index.html"))).toBe(true);
@@ -68,7 +68,7 @@ describe("runCli compile blockdoc", () => {
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
-  }, 60_000);
+  }, 120_000);
 
   it("without --src/--libraries documents project library packages and writes to --out", async () => {
     const outDir = join(TMP, "project-scan");
@@ -93,6 +93,13 @@ describe("runCli compile blockdoc", () => {
 
     const tmpProject = join(TMP, "libraries-core");
     mkdirSync(tmpProject, { recursive: true });
+    writeFileSync(
+      join(tmpProject, "package.json"),
+      JSON.stringify({
+        name: "blockdoc-libraries",
+        devDependencies: { "@blockml/blockdoc-target": "workspace:*" },
+      }),
+    );
     const { code, stderr } = await runCli(
       ["compile", "blockdoc", "--out", "core-out", "--libraries", CORE_LIBRARY],
       tmpProject,

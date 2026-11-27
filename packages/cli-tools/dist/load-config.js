@@ -4,8 +4,6 @@ import { packageExtraLibraries, packageSrcDirName } from "@blockml/framework";
 const DEFAULT_CONFIG = {
     outDir: "blockdoc",
     srcDir: "blocks",
-    targets: ["blockdoc"],
-    defaultTarget: "blockdoc",
 };
 export function loadConfig(cwd = process.cwd()) {
     const srcDir = packageSrcDirName(cwd);
@@ -16,14 +14,12 @@ export function loadConfig(cwd = process.cwd()) {
     }
     const raw = readFileSync(configPath, "utf8");
     const parsed = JSON.parse(raw);
-    const { srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
+    const { srcDir: _srcFromFile, libraries: _librariesFromFile, targets: _targetsFromFile, targetPackages: _packagesFromFile, defaultTarget: _defaultFromFile, ...rest } = parsed;
     return {
         ...DEFAULT_CONFIG,
         ...rest,
         srcDir,
         libraries,
-        targets: parsed.targets?.length ? parsed.targets : DEFAULT_CONFIG.targets,
-        defaultTarget: parsed.defaultTarget ?? DEFAULT_CONFIG.defaultTarget,
     };
 }
 //# sourceMappingURL=load-config.js.map

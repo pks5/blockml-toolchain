@@ -2,7 +2,6 @@
   FQN: org.blockml.bml.cli.capability.BootstrapTargets-->
 <clicap:BootstrapTargets xmlns="http://blockml.org/bml"
   xmlns:core="org.blockml.bml.core"
-  xmlns:cliapi="org.blockml.bml.cli.api"
   xmlns:clicap="org.blockml.bml.cli.capability"
   xmlns:cliconfig="org.blockml.bml.cli.config"
   xmlns:clidocumentation="org.blockml.bml.cli.documentation"
@@ -12,27 +11,22 @@
     core:Capability
   </baseType>
   <is>
-    Register render targets from config.targets[]
+    Register render targets discovered from the invocation package.json
   </is>
   <documentation>
-    # Register render targets from config.targets[]
+    # Register render targets discovered from the invocation package.json
     
-    CLI3: async idempotent — second call no-op. CLI4: built-in factories blockdoc, xsd, fatblock; host options come from each package blockml.target.options. Custom via registerTargetFactory or targetPackages plugin load (same blockml.target object). CLI5: unknown name in targets[] throws. Also registers requested target name for this run. resetBootstrapTargets clears registry.
+    CLI3: async idempotent — second call no-op. CLI4: calls discoverTargets (@blockml/compiler/node); host options come from each package blockml.target.options. registerTargetFactory wins for a name it already registered. CLI5: an unknown compile name exits 2 and lists discovered names. resetBootstrapTargets clears registry.
   </documentation>
   <references>
     <see type="clidocumentation:TargetBootstrap" relation="SeeAlso" />
     <see type="cliconfig:CliConstants" relation="SeeAlso" />
   </references>
   <properties>
-    <config type="cliapi:BomConfig">
+    <rootDir type="type:Text">
       <documentation>
-        Project config with targets[]. (required)
+        Invocation package directory passed to discoverTargets. Default process.cwd(). (optional)
       </documentation>
-    </config>
-    <requested type="type:Text">
-      <documentation>
-        Target names needed for this invocation. (optional)
-      </documentation>
-    </requested>
+    </rootDir>
   </properties>
 </clicap:BootstrapTargets>

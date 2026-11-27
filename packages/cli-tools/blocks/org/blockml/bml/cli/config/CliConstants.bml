@@ -24,7 +24,7 @@
     </HELP>
     <SUPPORTED_TARGETS type="type:Text">
       <documentation>
-        V1: blockdoc, xsd, fatblock.
+        Toolchain target packages blockdoc, xsd, and fatblock. A project registers one by depending on it.
       </documentation>
     </SUPPORTED_TARGETS>
     <DOCUMENT_TARGETS type="type:Text">
@@ -34,7 +34,7 @@
     </DOCUMENT_TARGETS>
     <DEFAULT_TARGETS type="type:Text">
       <documentation>
-        targets[] default when omitted: ["blockdoc"].
+        There is no default target. compile requires a target name.
       </documentation>
     </DEFAULT_TARGETS>
     <BIN_NAME type="type:Text">

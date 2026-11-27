@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -13,7 +13,6 @@ import {
   registerTargetFactory,
   resetBootstrapTargets,
 } from "../src/bootstrap-targets.js";
-import { loadConfig } from "../src/load-config.js";
 import { runCli } from "../src/cli.js";
 import { writeOutputFiles } from "../src/write-output.js";
 
@@ -39,7 +38,8 @@ describe("universal targets", () => {
     resetBootstrapTargets();
   });
 
-  it("reads builtin host options from each target package", () => {
+  it("reads host options from each installed target package", async () => {
+    await bootstrapTargets(ROOT);
     expect(getTargetCliHints("blockdoc")).toMatchObject({
       outputDir: "blockdoc",
       projectLibraryScan: true,
@@ -79,17 +79,17 @@ describe("universal targets", () => {
     expect(readFileSync(join(tmpProject, "mock-out", "mock.txt"), "utf8")).toBe("ok");
   });
 
-  it("loads a target from targetPackages config", async () => {
+  it("loads a target package declared as a dependency", async () => {
     writeFileSync(
-      join(tmpProject, "blockml.config.json"),
+      join(tmpProject, "package.json"),
       JSON.stringify({
-        targets: ["mock-plugin"],
-        targetPackages: {
-          "mock-plugin": FIXTURE_TARGET,
-        },
+        name: "plugin-host",
+        dependencies: { "@test/mock-target": "0.0.0" },
       }),
       "utf8",
     );
+    mkdirSync(join(tmpProject, "node_modules/@test"), { recursive: true });
+    symlinkSync(FIXTURE_TARGET, join(tmpProject, "node_modules/@test/mock-target"));
 
     if (!existsSync(CORE_LIBRARY)) {
       throw new Error(`Missing fixture: ${CORE_LIBRARY}`);
@@ -107,16 +107,11 @@ describe("universal targets", () => {
     ).toBe("mock-plugin-ok");
   });
 
-  it("returns exit 2 for unknown target in targets[]", async () => {
-    writeFileSync(
-      join(tmpProject, "blockml.config.json"),
-      JSON.stringify({ targets: ["does-not-exist"] }),
-      "utf8",
-    );
-
+  it("returns exit 2 for an unknown target name", async () => {
     const { code, stderr } = await runCli(["compile", "does-not-exist"], tmpProject);
     expect(code).toBe(2);
-    expect(stderr).toMatch(/Unknown target in targets\[\]/);
+    expect(stderr).toMatch(/Unknown target: does-not-exist/);
+    expect(stderr).toMatch(/No render targets are installed/);
   });
 
   it("resetBootstrapTargets clears compiler registry", async () => {
@@ -126,7 +121,7 @@ describe("universal targets", () => {
       render: () => ({ files: [] }),
     }));
 
-    await bootstrapTargets(loadConfig(tmpProject), ["mock"], tmpProject);
+    await bootstrapTargets(tmpProject);
     expect(registeredTargetNames()).toContain("mock");
 
     resetBootstrapTargets();
@@ -151,7 +146,7 @@ describe("universal targets", () => {
     expect(existsSync(join(tmpProject, "catalog.xml"))).toBe(true);
   });
 
-  it("uses config.defaultTarget when compile target omitted", async () => {
+  it("exits 2 when compile omits the target name", async () => {
     registerTargetFactory("mock", () => ({
       name: "mock",
       accepts: ["auto"],
@@ -160,40 +155,27 @@ describe("universal targets", () => {
       }),
     }));
 
-    writeFileSync(
-      join(tmpProject, "blockml.config.json"),
-      JSON.stringify({
-        targets: ["mock"],
-        defaultTarget: "mock",
-      }),
-      "utf8",
-    );
-
-    if (!existsSync(CORE_LIBRARY)) {
-      throw new Error(`Missing fixture: ${CORE_LIBRARY}`);
-    }
-
     const { code, stderr } = await runCli(
       ["compile", "--out", "default-out", "--libraries", CORE_LIBRARY],
       tmpProject,
     );
 
-    expect(code, stderr).toBe(0);
-    expect(stderr).toMatch(/Compilation succeeded\./);
-    expect(existsSync(join(tmpProject, "default-out", "default-target.txt"))).toBe(true);
+    expect(code).toBe(2);
+    expect(stderr).toMatch(/Compile requires a target name/);
+    expect(stderr).toMatch(/Discovered targets: mock/);
   });
 
-  it("programmatic factory wins over plugin package mapping", async () => {
+  it("programmatic factory wins over a discovered package", async () => {
     writeFileSync(
-      join(tmpProject, "blockml.config.json"),
+      join(tmpProject, "package.json"),
       JSON.stringify({
-        targets: ["mock-plugin"],
-        targetPackages: {
-          "mock-plugin": FIXTURE_TARGET,
-        },
+        name: "plugin-host",
+        dependencies: { "@test/mock-target": "0.0.0" },
       }),
       "utf8",
     );
+    mkdirSync(join(tmpProject, "node_modules/@test"), { recursive: true });
+    symlinkSync(FIXTURE_TARGET, join(tmpProject, "node_modules/@test/mock-target"));
 
     registerTargetFactory(
       "mock-plugin",
@@ -211,7 +193,7 @@ describe("universal targets", () => {
       throw new Error(`Missing fixture: ${CORE_LIBRARY}`);
     }
 
-    await bootstrapTargets(loadConfig(tmpProject), ["mock-plugin"], tmpProject);
+    await bootstrapTargets(tmpProject);
     expect(getTarget("mock-plugin")?.render).toBeTruthy();
 
     const { code, stderr } = await runCli(

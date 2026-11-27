@@ -1,4 +1,4 @@
-export { FatBlockTarget, type FatBlockRenderOutput } from "./fatblock-target.js";
+export { FatBlockTarget, FatBlockTarget as default, type FatBlockRenderOutput } from "./fatblock-target.js";
 export {
   type FatBlockOptions,
   resolveFatBlockOptions,

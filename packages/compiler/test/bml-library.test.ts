@@ -48,6 +48,7 @@ const EXPECTED_CAPABILITIES = [
   "CompileBmlToOutput",
   "CompileBomToOutput",
   "RegisterTarget",
+  "DiscoverTargets",
   "GetTarget",
   "ClearTargets",
   "RegisteredTargetNames",
@@ -142,6 +143,8 @@ describe("Compiler runtime BML library", () => {
     expect(index).toContain("compileBmlToOutput");
     expect(index).toContain("createRenderContext");
     expect(index).toContain("buildRenderSession");
+    expect(index).not.toContain("node:");
+    expect(index).not.toContain("discoverTargets");
 
     const target = readFileSync(join(pkgRoot, "src/compile-to-output.ts"), "utf8");
     expect(target).toContain("BML_UNKNOWN_TARGET");

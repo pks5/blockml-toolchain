@@ -1,4 +1,4 @@
-export { XsdTarget, type XsdRenderOutput } from "./xsd-target.js";
+export { XsdTarget, XsdTarget as default, type XsdRenderOutput } from "./xsd-target.js";
 export { type XsdOptions, resolveXsdOptions, DEFAULT_XSD_OPTIONS } from "./options.js";
 export { emitBlockXsd } from "./emit-block-xsd.js";
 export { emitTypesXsd } from "./emit-types-xsd.js";

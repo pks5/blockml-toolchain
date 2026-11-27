@@ -18,7 +18,7 @@
     C2 Facade = compileToOutput(CompileRequest, …); compileBmlToOutput is document sugar;
     compileBomToOutput is BOM-first with required TypeRegistry (no re-parse/bootstrap).
     
-    C3 Registry has no defaults; hosts register; targets[] bootstrap is CLI config (cross-ref);
+    C3 Registry has no defaults. Hosts call registerTarget, or discoverTargets on the Node export.
     registerTarget validates name, accepts, render.
     
     C4 No mandatory input↔output mapping; RenderOutput opaque (files[] base).

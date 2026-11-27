@@ -19,7 +19,7 @@
     @blockml/compiler owns: RenderTarget contract; CompileRequest/CompileOptions; Target Registry;
     compileToOutput; scope kind resolution for auto.
     
-    @blockml/cli owns: bootstrapTargets / targets[] default ["blockdoc"]; reading target options;
+    @blockml/cli owns: calling discoverTargets; reading target options;
     writing files; --out; CLI usage strings and exit codes.
     
     @blockml/bom owns: Urmodell types consumed by render helpers.

@@ -23,6 +23,9 @@
     Facade: compileToOutput, compileBomToOutput, compileBmlToOutput.
     Context: createRenderContext, buildRenderSession.
     
+    Node export (packages/compiler/src/node.ts, package export ./node): discoverTargets(packageDir).
+    That module is separate from index.ts. Browser hosts import the main export and call registerTarget.
+    
     Modeled as api/*, config/RuntimeConstants, and capability/* on Library.blocks.
   </documentation>
   <references>

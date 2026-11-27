@@ -11,6 +11,7 @@ import {
   compileBmlToBom,
   compileToOutput,
   getTarget,
+  registeredTargetNames,
   validateRegistryDocuments,
   type CompileScopeKind,
   type RenderTarget,
@@ -889,6 +890,14 @@ async function runCompileCorpus(
   return 0;
 }
 
+function formatDiscoveredTargets(): string {
+  const names = registeredTargetNames().slice().sort();
+  if (names.length === 0) {
+    return "No render targets are installed.";
+  }
+  return `Discovered targets: ${names.join(", ")}`;
+}
+
 async function runCompile(
   parsed: ParsedArgs,
   rootDir: string,
@@ -902,18 +911,22 @@ async function runCompile(
     return 2;
   }
 
-  const target = parsed.target ?? config.defaultTarget ?? "blockdoc";
-
   try {
-    await bootstrapTargets(config, [target], rootDir);
+    await bootstrapTargets(rootDir);
   } catch (e) {
     pushLines(lines, e instanceof Error ? e.message : String(e), "error");
     return 2;
   }
 
+  if (!parsed.target) {
+    pushLines(lines, `Compile requires a target name. ${formatDiscoveredTargets()}`, "error");
+    return 2;
+  }
+  const target = parsed.target;
+
   const registered = getTarget(target);
   if (!registered) {
-    pushLines(lines, `Unknown target: ${target}`, "error");
+    pushLines(lines, `Unknown target: ${target}. ${formatDiscoveredTargets()}`, "error");
     return 2;
   }
 

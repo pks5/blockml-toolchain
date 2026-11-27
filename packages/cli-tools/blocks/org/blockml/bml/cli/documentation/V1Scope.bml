@@ -29,8 +29,8 @@
     • blockml init PACKAGE-FQN [--src dir] [--no-install]
     • blockml update [--no-install]
     • blockml agents-md generate [--src dir]
-    • Targets: blockdoc (default), xsd, fatblock; custom via registerTargetFactory or targetPackages
-    • Config: targets[], targetPackages, targetOptions, defaultTarget
+    • Targets: installed packages that declare blockml.target; extra targets via registerTargetFactory
+    • Config: targetOptions
     • Flags: --out, --src, --libraries, --library (transform apply target Library.bml), --include (fatblock), --per-package (fatblock), --all, --verbose (validate, transform), --json (search, scan, graph, inspect), --limit (search), --force (search/graph index), --depth (graph, inspect), --baseType (new), --is (new), --no-install (init, update)
     • Validate uses parse + @blockml/validator only; XSD is compile xsd, not a validate step
     • Search uses @blockml/search over the validate --all corpus

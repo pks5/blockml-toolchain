@@ -1,0 +1,43 @@
+<!--Compiler Runtime Capability — DiscoverTargets
+  FQN: org.blockml.bml.compiler.runtime.capability.DiscoverTargets-->
+<runcap:DiscoverTargets xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:runcap="org.blockml.bml.compiler.runtime.capability"
+  xmlns:rundocumentation="org.blockml.bml.compiler.runtime.documentation"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Register installed render targets from a project's package.json
+  </is>
+  <documentation>
+    Node export @blockml/compiler/node. discoverTargets(packageDir) reads that directory's
+    package.json and its direct dependencies, devDependencies, and optionalDependencies.
+    An installed package whose blockml.target is an object with name, entry, and options
+    is loaded from the default export of entry and passed to registerTarget.
+    The return lists name, packageName, and options. Options are not interpreted.
+    A package without blockml.target is skipped. An unresolved package is skipped.
+    An invalid blockml.target throws. A name already in the registry is left in place
+    and its module is not loaded again. Two packages with the same target.name throw
+    and name both packages. The main export index.ts does not import this module.
+    Browser hosts import @blockml/compiler and call registerTarget.
+  </documentation>
+  <references>
+    <see type="rundocumentation:TargetRegistry" relation="SeeAlso" />
+    <see type="runcap:RegisterTarget" relation="SeeAlso" />
+  </references>
+  <properties>
+    <packageDir type="type:Text">
+      <documentation>
+        Directory whose package.json is scanned. (required)
+      </documentation>
+    </packageDir>
+    <result type="type:Text">
+      <documentation>
+        Discovered targets: name, packageName, options. (required)
+      </documentation>
+    </result>
+  </properties>
+</runcap:DiscoverTargets>

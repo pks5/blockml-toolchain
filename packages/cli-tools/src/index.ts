@@ -1,9 +1,7 @@
 export { loadConfig, type BomConfig } from "./load-config.js";
 export {
   bootstrapTargets,
-  builtinTargetNames,
   getTargetCliHints,
-  getTargetFactory,
   registerTargetFactory,
   resetBootstrapTargets,
   type TargetCliHints,
@@ -39,8 +37,3 @@ export {
   resolveBmlSchemaPath,
   validateFilesAgainstXsd,
 } from "./xsd-validate.js";
-export {
-  isBuiltinTarget,
-  loadTargetFromPackage,
-  resolveTargetPackage,
-} from "./load-target-plugin.js";

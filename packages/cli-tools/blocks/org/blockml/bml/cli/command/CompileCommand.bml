@@ -14,7 +14,7 @@
     blockml compile command model
   </is>
   <documentation>
-    CLI12–CLI16: compile to registered target. Default target blockdoc when omitted. Fatblock without file uses package.json blockml.library.
+    CLI12–CLI16: compile to a discovered target. The target name is required. Fatblock without file uses package.json blockml.library.
   </documentation>
   <references>
     <see type="clidocumentation:CompileCommand" relation="SeeAlso" />

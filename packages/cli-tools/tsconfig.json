@@ -6,9 +6,6 @@
   },
   "include": ["src/**/*"],
   "references": [
-    { "path": "../blockdoc-target" },
-    { "path": "../fatblock-target" },
-    { "path": "../xsd-target" },
     { "path": "../compiler" },
     { "path": "../framework" },
     { "path": "../search" },

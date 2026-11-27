@@ -254,7 +254,7 @@ export const COMPILE_HELP = `Usage: blockml compile <target> [--out dir] [--src 
 
 When: a companion is a compile target. Change BML first, then recompile. Do not patch compile output to fix the model. Companions with no target are updated by direct edit after the BML change.
 
-Targets: blockdoc (default), xsd, fatblock. Custom targets via targetPackages.
+Targets: the name of an installed package that declares blockml.target. The name is required.
 
 Flags:
   --out dir         output directory (defaults: blockdoc, schemas, invocation directory)

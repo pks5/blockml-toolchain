@@ -17,10 +17,8 @@
         blockml compile fatblock [--include a,b] [--out dir] [--per-package]
         blockml compile file.bml fatblock [--src dir] [--include a,b] [--out dir]
     
-        Default target: blockdoc (CLI12).
+        The target name is required (CLI12). A missing or unknown name exits 2 and lists discovered names.
         Default outDir: blockdoc (blockdoc), schemas (xsd), invocation directory (fatblock) (CLI13).
-    
-        Unsupported target in V1 CLI → exit 2.
         fatblock without file uses package.json blockml.library as host and that
         library directory as --src (CLI14). Missing both file and library → exit 2.
         fatblock --per-package: one {hostFqn}.fat.bml per local package with
@@ -43,7 +41,7 @@
     
     When: a companion is a compile target. Change BML first, then recompile. Do not patch compile output to fix the model. Companions with no target are updated by direct edit after the BML change.
     
-    Targets: blockdoc (default), xsd, fatblock. Custom targets via targetPackages.
+    Targets: the name of an installed package that declares blockml.target. The name is required.
     
     Flags:
       --out dir         output directory (defaults: blockdoc, schemas, invocation directory)

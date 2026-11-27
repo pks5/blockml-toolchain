@@ -53,7 +53,7 @@ Cross-package references: `07_cli.md` / `org.blockml.bml.cli.*` (host bootstrap,
 
 | Concern | Owner |
 |---|---|
-| `blockml.config.json` `targets[]`, `bootstrapTargets`, write files, exit codes | `org.blockml.bml.cli.*` — start `org.blockml.bml.cli.documentation.Introduction` |
+| `discoverTargets` (`@blockml/compiler/node`), CLI `bootstrapTargets`, write files, exit codes | `org.blockml.bml.compiler.runtime.capability.DiscoverTargets` and `org.blockml.bml.cli.*` |
 | Incremental cache (C5), thumbnails (C6) | CLI ScopeExclusions / planned CLI |
 | BlockDoc / XSD / FatBlock emit | Target libraries (`…target.blockdoc|xsd|fatblock.documentation.Introduction`) |
 | Parser / serializer / validator algorithms | `org.blockml.bml.compiler.parser|serializer|validator.*` |
@@ -70,7 +70,7 @@ Normative text: `org.blockml.bml.compiler.runtime.documentation.DesignDecisions`
 |---|---|
 | C1 | RenderSession + forked RenderContext |
 | C2 | `compileToOutput` facade; document sugar; BOM sugar stub in V1 |
-| C3 | Empty Target Registry; hosts register (CLI owns `targets[]` loading) |
+| C3 | Empty Target Registry; hosts call `registerTarget` or `discoverTargets` |
 | C4 | No mandatory I/O cardinality; opaque RenderOutput |
 | C5 | Incremental build CLI-only |
 | C6 | Thumbnails CLI-only; not in RenderOutput |

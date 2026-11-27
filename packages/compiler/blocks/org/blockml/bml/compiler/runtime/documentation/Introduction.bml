@@ -14,13 +14,14 @@
   <documentation>
     The @blockml/compiler package implements the Stage-3 facade and Target Registry.
     Normative entry is compileToOutput (C2). Targets register via registerTarget; the
-    registry ships with no defaults (C3). Compile scope kinds and auto resolution are C7.
+    registry ships with no defaults (C3). Node hosts fill it with discoverTargets
+    (@blockml/compiler/node). Compile scope kinds and auto resolution are C7.
     
     This library (org.blockml.bml.compiler.runtime.*) is the SSOT. TypeScript in
     packages/compiler/src/ implements it. Tests in packages/compiler/test/ encode contracts.
     
-    Host wiring (targets[] bootstrap, file write, exit codes, C5/C6) lives in
-    org.blockml.bml.cli.*. Target emit rules live in each target library.
+    Host wiring (calling discoverTargets, file write, exit codes, C5/C6) lives in
+    org.blockml.bml.cli.* and other hosts. Target emit rules live in each target library.
     Parser/validator algorithms live in their own libraries; this package orchestrates them.
   </documentation>
   <references>

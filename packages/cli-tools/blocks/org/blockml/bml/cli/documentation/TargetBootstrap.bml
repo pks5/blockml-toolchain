@@ -8,22 +8,22 @@
     core:Documentation
   </baseType>
   <is>
-    targets[] and registerTarget wiring (C3)
+    discoverTargets and registerTarget wiring (C3)
   </is>
   <documentation>
     CLI3: bootstrapTargets is async idempotent (bootstrapped flag).
-    CLI4: V1 built-ins — blockdoc → BlockDocTarget, xsd → XsdTarget, fatblock → FatBlockTarget.
+    CLI4: no built-in targets. bootstrapTargets calls discoverTargets from
+    @blockml/compiler/node on the invocation package.json. Direct dependencies,
+    devDependencies, and optionalDependencies that declare blockml.target are registered.
     Each target package declares blockml.target with exactly three properties: name, entry, options.
     options holds the host defaults the CLI reads, including outputDir. A consumer override uses these same keys. --out replaces outputDir for one run.
-    Built-in classes stay imported by the CLI. Their options are read from that package.json object.
-    CLI5: unknown name in targets[] throws configuration error.
-    Custom targets: registerTargetFactory (host API) or targetPackages plugin load. The plugin package uses the same blockml.target object; entry is the module path.
+    CLI5: compile without a target name, or with a name that was not discovered, exits 2 and lists discovered names.
+    CLI12: the target name is required.
+    registerTargetFactory registers into the compiler registry immediately and keeps host hints.
+    discoverTargets leaves that name in place.
     
-    config.targets[] defines available targets; CLI target argument selects which to compile.
-    Default targets when omitted: ["blockdoc"].
-    
-    validate and inspect do NOT call bootstrapTargets.
-    Domain targets (machineblocks-v3-scad) registered by @machineblocks/cli — not this package.
+    validate, inspect, search, and graph do NOT call bootstrapTargets.
+    Domain targets (machineblocks-v3-scad) registered by @machineblocks/cli via registerTargetFactory — not this package.
   </documentation>
   <references>
     <see type="clidocumentation:TargetCliMatrix" relation="ReadNext" />
