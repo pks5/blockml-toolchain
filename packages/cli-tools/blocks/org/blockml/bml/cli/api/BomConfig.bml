@@ -19,11 +19,6 @@
     <see type="clidocumentation:Configuration" relation="SeeAlso" />
   </references>
   <properties>
-    <outDir type="type:Text">
-      <documentation>
-        Fallback output root when the target omits options.outputDir. Default "blockdoc". (optional)
-      </documentation>
-    </outDir>
     <srcDir type="type:Text">
       <documentation>
         Source root from package.json blockml.srcDir. Default "blocks". (optional)

@@ -440,12 +440,8 @@ function isDocumentOnlyTarget(target: RenderTarget): boolean {
   );
 }
 
-function resolveDefaultOutDir(target: string, config: BomConfig): string {
-  const hints = getTargetCliHints(target);
-  if (hints?.outputDir) {
-    return hints.outputDir;
-  }
-  return config.outDir ?? "blockdoc";
+function resolveDefaultOutDir(target: string): string {
+  return getTargetCliHints(target)?.outputDir ?? ".";
 }
 
 function resolveDocumentOutDir(
@@ -829,7 +825,7 @@ async function runCompileCorpus(
     ...(projectRoots && projectRoots.length > 0 ? { corpusPaths: projectRoots } : {}),
   });
 
-  const outDir = parsed.outDir ?? resolveDefaultOutDir(target, config);
+  const outDir = parsed.outDir ?? resolveDefaultOutDir(target);
 
   const scope: {
     kind: "auto";

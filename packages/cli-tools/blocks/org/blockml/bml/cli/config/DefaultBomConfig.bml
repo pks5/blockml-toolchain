@@ -15,11 +15,6 @@
     CLI1: missing file returns these defaults. CLI2: targets come from package.json dependencies, not this file.
   </documentation>
   <properties>
-    <outDir type="type:Text">
-      <documentation>
-        "blockdoc"
-      </documentation>
-    </outDir>
     <srcDir type="type:Text">
       <documentation>
         "blocks" when package.json omits blockml.srcDir.

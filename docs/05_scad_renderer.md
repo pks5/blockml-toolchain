@@ -171,7 +171,7 @@ FQN:   com.martianmicro.anyclosure.Wall
 File:  scad/com/martianmicro/anyclosure/Wall.scad
 ```
 
-Multiple block classes may exist in one SCAD file. The file is named after the primary class. The output directory root (`scad/`) is configurable via `outDir` in `blockml.config.json`.
+Multiple block classes may exist in one SCAD file. The file is named after the primary class. The output directory root (`scad/`) is that target's `options.outputDir`.
 
 ---
 

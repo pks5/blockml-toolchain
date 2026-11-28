@@ -13,8 +13,10 @@
   <documentation>
     V1 CLI reads blockml.config.json from project root:
     
-    • outDir — fallback when the target omits options.outputDir; default "blockdoc". Compile uses blockml.target.options.outputDir on the target package (CLI13).
-    • targetOptions — opaque per-target; keys = registry names
+    • targetOptions — opaque per-target render options; keys = registry names
+    
+    The output directory is blockml.target.options.outputDir on the target package.
+    --out replaces it for one run (CLI13).
     
     Render targets come from installed dependencies that declare blockml.target (CLI2, CLI4).
     compile requires the target name (CLI12).

@@ -41,8 +41,8 @@ export function loadBomConfig(rootDir: string): BomConfig {
     return { ...DEFAULT_CONFIG, srcDir, libraries };
   }
   const raw = readFileSync(configPath, "utf8");
-  const parsed = JSON.parse(raw) as BomConfig;
-  const { srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
+  const parsed = JSON.parse(raw) as BomConfig & { outDir?: unknown };
+  const { outDir: _outDirFromFile, srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
   return {
     ...DEFAULT_CONFIG,
     ...rest,

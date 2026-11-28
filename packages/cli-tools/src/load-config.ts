@@ -3,14 +3,12 @@ import { resolve } from "node:path";
 import { packageExtraLibraries, packageSrcDirName } from "@blockml/framework";
 
 export interface BomConfig {
-  outDir?: string;
   srcDir?: string;
   libraries?: string[];
   targetOptions?: Record<string, unknown>;
 }
 
-const DEFAULT_CONFIG: Required<Pick<BomConfig, "outDir" | "srcDir">> = {
-  outDir: "blockdoc",
+const DEFAULT_CONFIG: Required<Pick<BomConfig, "srcDir">> = {
   srcDir: "blocks",
 };
 
@@ -23,11 +21,13 @@ export function loadConfig(cwd = process.cwd()): BomConfig {
   }
   const raw = readFileSync(configPath, "utf8");
   const parsed = JSON.parse(raw) as BomConfig & {
+    outDir?: unknown;
     targets?: unknown;
     targetPackages?: unknown;
     defaultTarget?: unknown;
   };
   const {
+    outDir: _outDirFromFile,
     srcDir: _srcFromFile,
     libraries: _librariesFromFile,
     targets: _targetsFromFile,

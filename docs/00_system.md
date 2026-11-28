@@ -695,15 +695,7 @@ A MachineBlocks Set is a `<block>` document with `baseType = com.machineblocks.b
 
 ### `blockml.config.json`
 
-Project-level configuration:
-
-```json
-{
-  "outDir":       "scad"
-}
-```
-
-The source folder is `package.json` → `blockml.srcDir` (default `blocks`), per package.
+The source folder is `package.json` → `blockml.srcDir` (default `blocks`), per package. The output directory is the target package `blockml.target.options.outputDir`. `blockml.config.json` holds `targetOptions` when a project sets render options for one target.
 
 ---
 

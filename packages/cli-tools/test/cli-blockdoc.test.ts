@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clearTargets } from "@blockml/compiler";
 import { bootstrapTargets, getTargetCliHints, resetBootstrapTargets } from "../src/bootstrap-targets.js";
 import { runCli } from "../src/cli.js";
-import { loadConfig } from "../src/load-config.js";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const CORE_LIBRARY = join(
@@ -46,10 +45,6 @@ describe("runCli compile blockdoc", () => {
   });
 
   it("defaults outDir to blockdoc", async () => {
-    const tmpProject = join(TMP, "empty");
-    mkdirSync(tmpProject, { recursive: true });
-    const config = loadConfig(tmpProject);
-    expect(config.outDir).toBe("blockdoc");
     await bootstrapTargets(ROOT);
     const hints = getTargetCliHints("blockdoc");
     expect(hints?.outputDir).toBe("blockdoc");
