@@ -61,6 +61,24 @@ export function packageExtraLibraries(packageDir) {
         .filter((item) => typeof item === "string" && item.trim().length > 0)
         .map((item) => item.trim());
 }
+/** Partial per-target options from package.json blockml.targets. */
+export function packageTargetOverrides(packageDir) {
+    const value = readPackageBlockml(packageDir)?.targets;
+    if (value === undefined) {
+        return {};
+    }
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("blockml.targets must be an object keyed by target name");
+    }
+    const overrides = {};
+    for (const [name, entry] of Object.entries(value)) {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            throw new Error(`blockml.targets.${name} must be an object`);
+        }
+        overrides[name] = entry;
+    }
+    return overrides;
+}
 export function packageDeclaresLibrary(packageDir) {
     const library = readPackageBlockml(packageDir)?.library;
     return typeof library === "string" && library.length > 0;

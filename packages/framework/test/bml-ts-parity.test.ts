@@ -63,6 +63,7 @@ const TS_CAPABILITY_EXPORTS = [
   "scanPackages",
   "packageDeclaresBlockml",
   "packageExtraLibraries",
+  "packageTargetOverrides",
   "packageSrcDir",
   "packageSrcDirName",
   "projectSourceRoots",

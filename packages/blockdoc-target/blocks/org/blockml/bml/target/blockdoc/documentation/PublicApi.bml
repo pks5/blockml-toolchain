@@ -26,7 +26,7 @@
     bdcap:BuildSearchIndex, bdcap:RenderToolbar.
     
     Opaque CompileRequest.targetOptions is typed here as BlockDocOptions (BD3).
-    Host CLI passes config.targetOptions.blockdoc.
+    Host CLI passes package.json blockml.targets.blockdoc merged over the target package options.
   </documentation>
   <references>
     <see type="bddocumentation:PathAndLayout" relation="ReadNext" />

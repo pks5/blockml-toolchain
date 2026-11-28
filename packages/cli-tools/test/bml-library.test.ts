@@ -153,6 +153,7 @@ describe("CLI BML library", () => {
 
     const loadConfig = readFileSync(join(pkgRoot, "src/load-config.ts"), "utf8");
     expect(loadConfig).toContain("outDir: _outDirFromFile");
+    expect(loadConfig).toContain("targetOptions: _targetOptionsFromFile");
     expect(loadConfig).not.toContain('outDir: "blockdoc"');
     expect(loadConfig).toContain('srcDir: "blocks"');
     expect(loadConfig).toContain("targetPackages: _packagesFromFile");

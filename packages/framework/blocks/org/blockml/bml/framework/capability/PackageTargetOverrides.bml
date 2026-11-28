@@ -1,0 +1,35 @@
+<!--Framework Capability — PackageTargetOverrides
+  FQN: org.blockml.bml.framework.capability.PackageTargetOverrides-->
+<fwcap:PackageTargetOverrides xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Per-target option overrides from package.json blockml.targets
+  </is>
+  <documentation>
+    Reads package.json blockml.targets.
+
+    - Map of target name to a partial options object.
+    - Keys the consumer sets replace the same keys from the target package.
+    - Absent keys keep the target value.
+    - Missing blockml.targets yields an empty map.
+    - blockml.targets must be an object, and each entry must be an object.
+  </documentation>
+  <properties>
+    <packageDir type="type:Text">
+      <documentation>
+        Package directory. (required)
+      </documentation>
+    </packageDir>
+    <targets type="type:Text">
+      <documentation>
+        Target name to partial options. (required)
+      </documentation>
+    </targets>
+  </properties>
+</fwcap:PackageTargetOverrides>

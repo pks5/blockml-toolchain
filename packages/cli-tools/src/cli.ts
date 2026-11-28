@@ -18,6 +18,7 @@ import {
 } from "@blockml/compiler";
 import {
   bootstrapTargets,
+  getMergedTargetOptions,
   getTargetCliHints,
 } from "./bootstrap-targets.js";
 import {
@@ -521,15 +522,10 @@ function bootstrapDocumentTypeRegistry(
 function buildDocumentTargetOptions(
   target: string,
   parsed: ParsedArgs,
-  config: BomConfig,
   wsRoot: string,
   absSrc?: string,
 ): Record<string, unknown> {
-  const fromConfig = config.targetOptions?.[target];
-  const base =
-    typeof fromConfig === "object" && fromConfig !== null
-      ? { ...(fromConfig as Record<string, unknown>) }
-      : {};
+  const base = { ...(getMergedTargetOptions(target) ?? {}) };
   if (absSrc) {
     base.srcDir = absSrc;
     base.rootDir = wsRoot;
@@ -659,13 +655,7 @@ async function compileDocumentOnce(
 
   const source = readFileSync(hostPath, "utf8");
   const outDir = resolveDocumentOutDir(target, parsed, rootDir, hostPath);
-  const targetOptions = buildDocumentTargetOptions(
-    target,
-    parsed,
-    config,
-    wsRoot,
-    absSrc,
-  );
+  const targetOptions = buildDocumentTargetOptions(target, parsed, wsRoot, absSrc);
 
   const result = compileToOutput(
     {
@@ -849,7 +839,7 @@ async function runCompileCorpus(
   const result = compileToOutput(
     {
       scope,
-      targetOptions: config.targetOptions?.[target],
+      targetOptions: getMergedTargetOptions(target),
     },
     target,
     {

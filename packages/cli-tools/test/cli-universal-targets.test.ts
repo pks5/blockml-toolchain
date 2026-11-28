@@ -9,6 +9,7 @@ import {
 } from "@blockml/compiler";
 import {
   bootstrapTargets,
+  getMergedTargetOptions,
   getTargetCliHints,
   registerTargetFactory,
   resetBootstrapTargets,
@@ -52,6 +53,32 @@ describe("universal targets", () => {
       documentBootstrap: "workspace-core",
       defaultHostFromPackageLibrary: true,
       defaultSrcFromHostDir: true,
+    });
+  });
+
+  it("applies package.json blockml.targets over the target package options", async () => {
+    writeFileSync(
+      join(tmpProject, "package.json"),
+      JSON.stringify({
+        name: "override-host",
+        devDependencies: { "@blockml/blockdoc-target": "workspace:*" },
+        blockml: {
+          targets: {
+            blockdoc: { outputDir: "docs", siteMode: "perLibrary" },
+          },
+        },
+      }),
+      "utf8",
+    );
+
+    await bootstrapTargets(tmpProject);
+
+    expect(getTargetCliHints("blockdoc")?.outputDir).toBe("docs");
+    expect(getTargetCliHints("blockdoc")?.projectLibraryScan).toBe(true);
+    expect(getMergedTargetOptions("blockdoc")).toMatchObject({
+      outputDir: "docs",
+      siteMode: "perLibrary",
+      projectLibraryScan: true,
     });
   });
 

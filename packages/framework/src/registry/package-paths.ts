@@ -33,6 +33,7 @@ export interface PackageBlockml {
   library?: string;
   srcDir?: string;
   extraLibraries?: string[];
+  targets?: Record<string, unknown>;
 }
 
 /** package.json blockml object, when it is an object. */
@@ -75,6 +76,27 @@ export function packageExtraLibraries(packageDir: string): string[] {
   return value
     .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
     .map((item) => item.trim());
+}
+
+/** Partial per-target options from package.json blockml.targets. */
+export function packageTargetOverrides(
+  packageDir: string,
+): Record<string, Record<string, unknown>> {
+  const value = readPackageBlockml(packageDir)?.targets;
+  if (value === undefined) {
+    return {};
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("blockml.targets must be an object keyed by target name");
+  }
+  const overrides: Record<string, Record<string, unknown>> = {};
+  for (const [name, entry] of Object.entries(value)) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`blockml.targets.${name} must be an object`);
+    }
+    overrides[name] = entry as Record<string, unknown>;
+  }
+  return overrides;
 }
 
 export function packageDeclaresLibrary(packageDir: string): boolean {

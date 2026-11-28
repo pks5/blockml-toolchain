@@ -19,6 +19,7 @@ export {
   packageExtraLibraries,
   packageSrcDir,
   packageSrcDirName,
+  packageTargetOverrides,
 } from "./registry/package-paths.js";
 export { rootFqnByFilePath, rootFqns } from "./registry/root-fqn.js";
 export { getExportedFqns } from "./registry/library-exports.js";

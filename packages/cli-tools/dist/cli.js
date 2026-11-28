@@ -4,7 +4,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileBmlToBom, compileToOutput, getTarget, registeredTargetNames, validateRegistryDocuments, } from "@blockml/compiler";
-import { bootstrapTargets, getTargetCliHints, } from "./bootstrap-targets.js";
+import { bootstrapTargets, getMergedTargetOptions, getTargetCliHints, } from "./bootstrap-targets.js";
 import { bootstrapProjectTypeRegistry, projectIdentityLibraryPath, projectLibrarySeeds, shouldSeedWorkspaceCore, workspaceCoreLibraryPath, } from "./bootstrap-type-registry.js";
 import { diagnosticKind, formatCliOutput, pushLines, writeCliOutput, } from "./cli-style.js";
 import { loadConfig } from "./load-config.js";
@@ -333,12 +333,8 @@ function isDocumentOnlyTarget(target) {
     return (target.accepts.includes("document") &&
         !target.accepts.some((kind) => kind === "library" || kind === "corpus" || kind === "auto"));
 }
-function resolveDefaultOutDir(target, config) {
-    const hints = getTargetCliHints(target);
-    if (hints?.outputDir) {
-        return hints.outputDir;
-    }
-    return config.outDir ?? "blockdoc";
+function resolveDefaultOutDir(target) {
+    return getTargetCliHints(target)?.outputDir ?? ".";
 }
 function resolveDocumentOutDir(target, parsed, rootDir, hostPath) {
     if (parsed.outDir) {
@@ -386,11 +382,8 @@ function bootstrapDocumentTypeRegistry(documentBootstrap, parsed, config, rootDi
     }
     return bootstrapProjectTypeRegistry(bootstrapOptsFromParsed(parsed, config, rootDir));
 }
-function buildDocumentTargetOptions(target, parsed, config, wsRoot, absSrc) {
-    const fromConfig = config.targetOptions?.[target];
-    const base = typeof fromConfig === "object" && fromConfig !== null
-        ? { ...fromConfig }
-        : {};
+function buildDocumentTargetOptions(target, parsed, wsRoot, absSrc) {
+    const base = { ...(getMergedTargetOptions(target) ?? {}) };
     if (absSrc) {
         base.srcDir = absSrc;
         base.rootDir = wsRoot;
@@ -489,7 +482,7 @@ async function compileDocumentOnce(target, parsed, rootDir, config, lines) {
     const bootstrap = bootstrapDocumentTypeRegistry(hints?.documentBootstrap, parsed, config, rootDir, wsRoot);
     const source = readFileSync(hostPath, "utf8");
     const outDir = resolveDocumentOutDir(target, parsed, rootDir, hostPath);
-    const targetOptions = buildDocumentTargetOptions(target, parsed, config, wsRoot, absSrc);
+    const targetOptions = buildDocumentTargetOptions(target, parsed, wsRoot, absSrc);
     const result = compileToOutput({
         scope: { kind: "document", document: { source, filePath: hostPath } },
         targetOptions,
@@ -603,7 +596,7 @@ async function runCompileCorpus(target, parsed, rootDir, config, lines) {
         ...bootstrapOptsFromParsed(parsed, config, rootDir),
         ...(projectRoots && projectRoots.length > 0 ? { corpusPaths: projectRoots } : {}),
     });
-    const outDir = parsed.outDir ?? resolveDefaultOutDir(target, config);
+    const outDir = parsed.outDir ?? resolveDefaultOutDir(target);
     const scope = { kind: "auto" };
     const configHints = {
         rootDir,
@@ -622,7 +615,7 @@ async function runCompileCorpus(target, parsed, rootDir, config, lines) {
     }
     const result = compileToOutput({
         scope,
-        targetOptions: config.targetOptions?.[target],
+        targetOptions: getMergedTargetOptions(target),
     }, target, {
         typeRegistry: bootstrap.registry,
         outputBasePath: outDir,

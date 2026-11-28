@@ -5,6 +5,7 @@ import {
   bootstrapTypeRegistry,
   defaultBootstrapPaths,
   packageExtraLibraries,
+  packageTargetOverrides,
   resolveLibrarySeeds,
   TypeRegistry,
 } from "../src/index.js";
@@ -321,6 +322,51 @@ describe("packageExtraLibraries", () => {
       "utf8",
     );
     expect(packageExtraLibraries(TMP)).toEqual([]);
+  });
+});
+
+describe("packageTargetOverrides", () => {
+  afterEach(() => {
+    rmSync(TMP, { recursive: true, force: true });
+  });
+
+  it("reads partial options keyed by target name", () => {
+    mkdirSync(TMP, { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({
+        name: "tmp-targets",
+        blockml: {
+          targets: {
+            blockdoc: { outputDir: "docs", siteMode: "perLibrary" },
+          },
+        },
+      }),
+      "utf8",
+    );
+    expect(packageTargetOverrides(TMP)).toEqual({
+      blockdoc: { outputDir: "docs", siteMode: "perLibrary" },
+    });
+  });
+
+  it("returns an empty map when blockml.targets is absent", () => {
+    mkdirSync(TMP, { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({ name: "tmp-targets", blockml: { library: "./Library.bml" } }),
+      "utf8",
+    );
+    expect(packageTargetOverrides(TMP)).toEqual({});
+  });
+
+  it("throws when a target entry is not an object", () => {
+    mkdirSync(TMP, { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({ name: "tmp-targets", blockml: { targets: { blockdoc: "docs" } } }),
+      "utf8",
+    );
+    expect(() => packageTargetOverrides(TMP)).toThrow("blockml.targets.blockdoc must be an object");
   });
 });
 

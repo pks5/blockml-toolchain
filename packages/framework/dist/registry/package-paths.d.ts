@@ -8,6 +8,7 @@ export interface PackageBlockml {
     library?: string;
     srcDir?: string;
     extraLibraries?: string[];
+    targets?: Record<string, unknown>;
 }
 /** package.json blockml object, when it is an object. */
 export declare function readPackageBlockml(packageDir: string): PackageBlockml | undefined;
@@ -19,6 +20,8 @@ export declare function packageSrcDirName(packageDir: string): string;
 export declare function packageSrcDir(packageDir: string): string;
 /** Extra Library.bml paths from package.json blockml.extraLibraries. */
 export declare function packageExtraLibraries(packageDir: string): string[];
+/** Partial per-target options from package.json blockml.targets. */
+export declare function packageTargetOverrides(packageDir: string): Record<string, Record<string, unknown>>;
 export declare function packageDeclaresLibrary(packageDir: string): boolean;
 /** Blocks/srcDir root when the package is a BlockML module; otherwise undefined. */
 export declare function blockmlPackageBlocksRoot(packageDir: string): string | undefined;

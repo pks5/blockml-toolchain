@@ -11,11 +11,12 @@
     blockml.config.json
   </is>
   <documentation>
-    V1 CLI reads blockml.config.json from project root:
+    V1 CLI reads blockml.config.json from project root when the file exists.
+    It no longer takes project settings from that file.
     
-    • targetOptions — opaque per-target render options; keys = registry names
-    
-    The output directory is blockml.target.options.outputDir on the target package.
+    Target option overrides are package.json blockml.targets, keyed by target name.
+    Keys set there replace the same keys from the target package.
+    The output directory is blockml.target.options.outputDir, then that override.
     --out replaces it for one run (CLI13).
     
     Render targets come from installed dependencies that declare blockml.target (CLI2, CLI4).

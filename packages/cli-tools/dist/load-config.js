@@ -2,7 +2,6 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { packageExtraLibraries, packageSrcDirName } from "@blockml/framework";
 const DEFAULT_CONFIG = {
-    outDir: "blockdoc",
     srcDir: "blocks",
 };
 export function loadConfig(cwd = process.cwd()) {
@@ -14,7 +13,7 @@ export function loadConfig(cwd = process.cwd()) {
     }
     const raw = readFileSync(configPath, "utf8");
     const parsed = JSON.parse(raw);
-    const { srcDir: _srcFromFile, libraries: _librariesFromFile, targets: _targetsFromFile, targetPackages: _packagesFromFile, defaultTarget: _defaultFromFile, ...rest } = parsed;
+    const { outDir: _outDirFromFile, targetOptions: _targetOptionsFromFile, srcDir: _srcFromFile, libraries: _librariesFromFile, targets: _targetsFromFile, targetPackages: _packagesFromFile, defaultTarget: _defaultFromFile, ...rest } = parsed;
     return {
         ...DEFAULT_CONFIG,
         ...rest,

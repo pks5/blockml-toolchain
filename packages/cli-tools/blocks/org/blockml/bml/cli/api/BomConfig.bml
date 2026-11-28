@@ -29,10 +29,5 @@
         Extra Library.bml seeds from package.json blockml.extraLibraries. (optional)
       </documentation>
     </libraries>
-    <targetOptions type="type:Text">
-      <documentation>
-        Per-target opaque options keyed by registry name. (optional)
-      </documentation>
-    </targetOptions>
   </properties>
 </cliapi:BomConfig>

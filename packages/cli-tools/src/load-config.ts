@@ -5,7 +5,6 @@ import { packageExtraLibraries, packageSrcDirName } from "@blockml/framework";
 export interface BomConfig {
   srcDir?: string;
   libraries?: string[];
-  targetOptions?: Record<string, unknown>;
 }
 
 const DEFAULT_CONFIG: Required<Pick<BomConfig, "srcDir">> = {
@@ -22,12 +21,14 @@ export function loadConfig(cwd = process.cwd()): BomConfig {
   const raw = readFileSync(configPath, "utf8");
   const parsed = JSON.parse(raw) as BomConfig & {
     outDir?: unknown;
+    targetOptions?: unknown;
     targets?: unknown;
     targetPackages?: unknown;
     defaultTarget?: unknown;
   };
   const {
     outDir: _outDirFromFile,
+    targetOptions: _targetOptionsFromFile,
     srcDir: _srcFromFile,
     libraries: _librariesFromFile,
     targets: _targetsFromFile,

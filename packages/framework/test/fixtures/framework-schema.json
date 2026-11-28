@@ -414,6 +414,23 @@
       }
     },
     {
+      "name": "PackageTargetOverrides",
+      "tsExport": "packageTargetOverrides",
+      "fqn": "org.blockml.bml.framework.capability.PackageTargetOverrides",
+      "inputs": [
+        {
+          "name": "packageDir",
+          "type": "type:Text",
+          "required": true
+        }
+      ],
+      "output": {
+        "name": "targets",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
       "name": "PackageExtraLibraries",
       "tsExport": "packageExtraLibraries",
       "fqn": "org.blockml.bml.framework.capability.PackageExtraLibraries",
