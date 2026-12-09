@@ -31,6 +31,7 @@
     "@blockml/validator": "workspace:*",
     "@blockml/xsd-target": "workspace:*",
     "@types/node": "^22.10.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
   },
@@ -42,6 +43,7 @@
     "test:parser": "vitest run packages/parser/test",
     "test:serializer": "vitest run packages/serializer/test",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:roundtrip": "vitest run tests/roundtrip",
     "test:framework": "vitest run packages/framework/test",
     "test:framework-bml": "vitest run packages/framework/test/bml-ts-parity.test.ts",
