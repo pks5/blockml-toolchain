@@ -205,5 +205,169 @@ describe("blockml graph CLI", () => {
     const bad = await runCli(["graph", "used-by", omega, "--origin", "nope"], TMP);
     expect(bad.code).toBe(2);
     expect(bad.stderr).toMatch(/Unknown origin: nope/);
+
+    const badRelation = await runCli(["graph", "used-by", omega, "--relation", "NOPE"], TMP);
+    expect(badRelation.code).toBe(2);
+    expect(badRelation.stderr).toMatch(/Unknown relation: NOPE\. Use .*BASE_TYPE/);
+  });
+});
+
+describe("blockml graph CLI subcommands", () => {
+  const omega = "com.blockml.test.cligraph.Omega";
+  const alpha = "com.blockml.test.cligraph.Alpha";
+
+  function parseJson<T>(stderr: string): T {
+    const start = stderr.search(/[[{]|null/);
+    return JSON.parse(stderr.slice(start)) as T;
+  }
+
+  beforeEach(async () => {
+    rmSync(TMP, { recursive: true, force: true });
+    mkdirSync(join(TMP, "blocks"), { recursive: true });
+    writeFileSync(join(TMP, "package.json"), JSON.stringify({ name: "cli-graph-fixture", private: true }));
+    writeFileSync(
+      join(TMP, "blocks/Omega.bml"),
+      sampleBlock(
+        "Omega",
+        '  <properties>\n    <label type="org.blockml.bml.type.Text" />\n  </properties>',
+      ),
+    );
+    writeFileSync(join(TMP, "blocks/Alpha.bml"), sampleBlock("Alpha", "", "test:Omega"));
+    await runCli(["graph", "index"], TMP);
+  });
+
+  afterEach(() => {
+    rmSync(TMP, { recursive: true, force: true });
+  });
+
+  it.each([
+    { args: [], message: /Specify a graph subcommand\./ },
+    { args: ["frobnicate"], message: /Unknown graph subcommand: frobnicate\./ },
+  ])("returns 2 for subcommand $args", async ({ args, message }) => {
+    const { code, stderr } = await runCli(["graph", ...args], TMP);
+    expect(code).toBe(2);
+    expect(stderr).toMatch(message);
+    expect(stderr).toMatch(/Usage: blockml graph/);
+  });
+
+  it("reports index counts as text and JSON", async () => {
+    const text = await runCli(["graph", "index"], TMP);
+    expect(text.code).toBe(0);
+    expect(text.stderr).toMatch(/Indexed \d+ blocks, \d+ members\./);
+
+    const json = await runCli(["graph", "index", "--json"], TMP);
+    expect(json.code).toBe(0);
+    const counts = parseJson<{ blocks: number; members: number }>(json.stderr);
+    expect(counts.blocks).toBeGreaterThanOrEqual(2);
+    expect(counts.members).toBeGreaterThanOrEqual(1);
+  });
+
+  it("announces a stale index before rebuilding", async () => {
+    writeFileSync(join(TMP, "blocks/Beta.bml"), sampleBlock("Beta"));
+    const { code, stderr } = await runCli(["graph", "uses", omega], TMP);
+    expect(code).toBe(0);
+    expect(stderr).toMatch(/Graph index stale; rebuilding/);
+  });
+
+  it("emits the schema as JSON", async () => {
+    const { code, stderr } = await runCli(["graph", "schema", "--json"], TMP);
+    expect(code).toBe(0);
+    const schema = parseJson<{ nodes: string[]; relations: string[] }>(stderr);
+    expect(schema.nodes).toContain("Block");
+    expect(schema.relations).toContain("BASE_TYPE");
+  });
+
+  it("runs Cypher queries as table, JSON and empty result", async () => {
+    const empty = await runCli(["graph", "query"], TMP);
+    expect(empty.code).toBe(2);
+    expect(empty.stderr).toMatch(/Specify a Cypher query\./);
+
+    const cypher = `MATCH (a:Block) WHERE a.fqn = '${alpha}' RETURN a.fqn AS fqn`;
+    const table = await runCli(["graph", "query", cypher], TMP);
+    expect(table.code, table.stderr).toBe(0);
+    expect(table.stderr).toMatch(/^fqn$/m);
+    expect(table.stderr).toContain(alpha);
+
+    const json = await runCli(["graph", "query", cypher, "--json"], TMP);
+    expect(json.code).toBe(0);
+    expect(parseJson<{ columns: string[] }>(json.stderr).columns).toEqual(["fqn"]);
+
+    const none = await runCli(
+      ["graph", "query", "MATCH (a:Block) WHERE a.fqn = 'nope' RETURN a.fqn"],
+      TMP,
+    );
+    expect(none.code).toBe(0);
+    expect(none.stderr).toMatch(/No rows\./);
+  });
+
+  it("requires both path endpoints and emits a JSON path", async () => {
+    const missing = await runCli(["graph", "path", alpha], TMP);
+    expect(missing.code).toBe(2);
+    expect(missing.stderr).toMatch(/Specify from and to FQNs\./);
+
+    const json = await runCli(["graph", "path", alpha, omega, "--json"], TMP);
+    expect(json.code).toBe(0);
+    const path = parseJson<{ from: { fqn: string }; hops: Array<{ relation: string }> }>(json.stderr);
+    expect(path.from.fqn).toBe(alpha);
+    expect(path.hops.map((hop) => hop.relation)).toEqual(["BASE_TYPE"]);
+
+    const none = await runCli(["graph", "path", omega, alpha, "--json"], TMP);
+    expect(none.code).toBe(0);
+    expect(parseJson<null>(none.stderr)).toBeNull();
+  });
+
+  it("requires a block FQN for single-block subcommands", async () => {
+    const { code, stderr } = await runCli(["graph", "members"], TMP);
+    expect(code).toBe(2);
+    expect(stderr).toMatch(/Specify a block FQN\./);
+  });
+
+  it("lists own and inherited members", async () => {
+    const own = await runCli(["graph", "members", omega], TMP);
+    expect(own.code).toBe(0);
+    expect(own.stderr).toMatch(/label/);
+
+    const inherited = await runCli(["graph", "members", alpha], TMP);
+    expect(inherited.code).toBe(0);
+    expect(inherited.stderr).toMatch(new RegExp(`label.* inheritedFrom ${omega.replace(/\./g, "\\.")}`));
+
+    const json = await runCli(["graph", "members", alpha, "--json"], TMP);
+    const members = parseJson<Array<{ inheritedFrom?: string }>>(json.stderr);
+    expect(members.some((member) => member.inheritedFrom === omega)).toBe(true);
+  });
+
+  it("prints No members. for a block without members", async () => {
+    writeFileSync(join(TMP, "blocks/Bare.bml"), sampleBlock("Bare"));
+    const { code, stderr } = await runCli(["graph", "members", "com.blockml.test.cligraph.Bare"], TMP);
+    expect(code).toBe(0);
+    expect(stderr).toMatch(/No members\./);
+  });
+
+  it("walks ancestors and descendants", async () => {
+    const ancestors = await runCli(["graph", "ancestors", alpha], TMP);
+    expect(ancestors.code).toBe(0);
+    expect(ancestors.stderr).toContain(omega);
+    expect(ancestors.stderr).toMatch(/blocks\/Omega\.bml/);
+
+    const descendants = await runCli(["graph", "descendants", omega, "--json"], TMP);
+    expect(descendants.code).toBe(0);
+    expect(parseJson<Array<{ fqn: string }>>(descendants.stderr).map((n) => n.fqn)).toContain(alpha);
+
+    const leaf = await runCli(["graph", "descendants", alpha], TMP);
+    expect(leaf.code).toBe(0);
+    expect(leaf.stderr).toMatch(/No matches\./);
+  });
+
+  it("lists neighbors in both directions", async () => {
+    const { code, stderr } = await runCli(["graph", "neighbors", omega], TMP);
+    expect(code).toBe(0);
+    expect(stderr).toMatch(/outgoing {2}BASE_TYPE {2}org\.blockml\.bml\.core\.Block/);
+    expect(stderr).toMatch(/incoming {2}BASE_TYPE {2}com\.blockml\.test\.cligraph\.Alpha/);
+  });
+
+  it("prints No matches. when filters remove every neighbor", async () => {
+    const { code, stderr } = await runCli(["graph", "used-by", alpha], TMP);
+    expect(code).toBe(0);
+    expect(stderr).toMatch(/No matches\./);
   });
 });
