@@ -1037,28 +1037,7 @@ function mapSuggestions(element, prop, ctx) {
     if (!sugEl) {
         return;
     }
-    prop.suggestions = elementChildren(sugEl).map((c) => {
-        const local = elementLocalName(c);
-        const loc = elementSourceLoc(ctx.filePath, ctx.source, c);
-        const memberValues = {};
-        if (c.attributes) {
-            for (let i = 0; i < c.attributes.length; i++) {
-                const attr = c.attributes.item(i);
-                if (attr.name.startsWith("xmlns") || attr.name.startsWith("xsi:")) {
-                    continue;
-                }
-                const val = parseMemberValue(attr.value, local, ctx.filePath, loc.line, loc.column, "attribute", ctx);
-                if (val !== undefined) {
-                    memberValues[attr.name] = val;
-                }
-            }
-        }
-        return {
-            typeFqn: local,
-            memberValues,
-            source: loc,
-        };
-    });
+    prop.suggestions = elementChildren(sugEl).map((c) => mapBlockInstanceNode(c, ctx).instance);
 }
 function mapImplementation(element, ctx) {
     const langRaw = getAttribute(element, "language") ?? "";

@@ -512,9 +512,7 @@ function emitMember(writer, member, ctx) {
                 writer.line("<suggestions>");
                 writer.pushDepth();
                 for (const s of member.suggestions) {
-                    const tag = s.typeFqn.includes(".") ? s.typeFqn.split(".").pop() : s.typeFqn;
-                    const sugAttrs = Object.entries(s.memberValues).map(([k, v]) => `${k}="${emitLiteralAttr(v)}"`);
-                    writer.line(`<${tag}${sugAttrs.length ? " " + sugAttrs.join(" ") : ""} />`);
+                    emitBlockInstance(writer, s, undefined, ctx);
                 }
                 writer.popDepth();
                 writer.line("</suggestions>");

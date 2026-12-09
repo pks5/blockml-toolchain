@@ -184,6 +184,42 @@ describe("document root form-fidelity", () => {
     expect(xml.text).not.toMatch(/<parent[^>]*\/>/);
   });
 
+  it("keeps the namespace prefix of property suggestions", () => {
+    const source = [
+      `<test:Sample ${NS} xmlns:type="org.blockml.bml.type">`,
+      "  <baseType>core:Block</baseType>",
+      "  <is>sample</is>",
+      "  <properties>",
+      '    <label type="type:Text">',
+      "      <suggestions>",
+      '        <type:TextEntity value="hello" />',
+      "        <test:Preset />",
+      "      </suggestions>",
+      "    </label>",
+      "  </properties>",
+      "</test:Sample>",
+    ].join("\n");
+    const parsed = parse(source, { filePath: "suggestions.bml" });
+    expect(parsed.document).not.toBeNull();
+    const label = parsed.document!.block.members[0];
+    expect(label?.kind === "property" && label.suggestions?.map((s) => s.typeFqn)).toEqual([
+      "org.blockml.bml.type.TextEntity",
+      "com.blockml.test.root.Preset",
+    ]);
+
+    const xml = serialize(parsed.document!);
+    expect(xml.success).toBe(true);
+    expect(xml.text).toContain('<type:TextEntity value="hello" />');
+    expect(xml.text).toContain("<test:Preset />");
+
+    const reparsed = parse(xml.text!, { filePath: "suggestions.bml" });
+    const again = reparsed.document!.block.members[0];
+    expect(again?.kind === "property" && again.suggestions?.map((s) => s.typeFqn)).toEqual([
+      "org.blockml.bml.type.TextEntity",
+      "com.blockml.test.root.Preset",
+    ]);
+  });
+
   it("re-emits a qualified embed tag and omits child <type>", () => {
     const source = [
       `<test:Sample ${NS}>`,

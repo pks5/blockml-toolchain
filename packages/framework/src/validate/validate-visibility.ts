@@ -7,7 +7,10 @@ import type {
   MemberDefinition,
 } from "@blockml/bom";
 import type { TypeRegistry } from "../registry/type-registry.js";
-import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
+import {
+  memberIdentityKey,
+  resolveEffectiveMembers,
+} from "../resolve/resolve-effective-members.js";
 
 function diag(
   code: string,
@@ -30,15 +33,16 @@ function validateBlockVisibility(
   file: string,
   diagnostics: Diagnostic[],
 ): void {
-  const effective = resolveEffectiveMembers(block, registry);
+  // Effective members are merged by logical name, so variants are only visible on local members.
   const seen = new Map<string, MemberDefinition>();
-  for (const member of effective) {
-    const key = visibilityKey(member);
-    if (seen.has(key)) {
+  for (const member of block.members) {
+    const identity = memberIdentityKey(member);
+    const first = seen.get(identity);
+    if (first) {
       diagnostics.push(
         diag(
           "BML_DUPLICATE_MEMBER_VISIBILITY_VARIANT",
-          `Duplicate member visibility variant: ${key}`,
+          `Duplicate member visibility variant: ${visibilityKey(member)} (already declared as ${visibilityKey(first)})`,
           file,
           member.source?.line,
           member.source?.column,
@@ -46,8 +50,10 @@ function validateBlockVisibility(
       );
       continue;
     }
-    seen.set(key, member);
+    seen.set(identity, member);
+  }
 
+  for (const member of resolveEffectiveMembers(block, registry)) {
     if (member.visibility === "private" && member.override) {
       diagnostics.push(
         diag(

@@ -1,4 +1,4 @@
-import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
+import { memberIdentityKey, resolveEffectiveMembers, } from "../resolve/resolve-effective-members.js";
 function diag(code, message, file, line = 1, column = 1) {
     return { severity: "error", code, message, source: { file, line, column } };
 }
@@ -7,15 +7,18 @@ function visibilityKey(member) {
     return `${member.name}:${vis}`;
 }
 function validateBlockVisibility(block, registry, file, diagnostics) {
-    const effective = resolveEffectiveMembers(block, registry);
+    // Effective members are merged by logical name, so variants are only visible on local members.
     const seen = new Map();
-    for (const member of effective) {
-        const key = visibilityKey(member);
-        if (seen.has(key)) {
-            diagnostics.push(diag("BML_DUPLICATE_MEMBER_VISIBILITY_VARIANT", `Duplicate member visibility variant: ${key}`, file, member.source?.line, member.source?.column));
+    for (const member of block.members) {
+        const identity = memberIdentityKey(member);
+        const first = seen.get(identity);
+        if (first) {
+            diagnostics.push(diag("BML_DUPLICATE_MEMBER_VISIBILITY_VARIANT", `Duplicate member visibility variant: ${visibilityKey(member)} (already declared as ${visibilityKey(first)})`, file, member.source?.line, member.source?.column));
             continue;
         }
-        seen.set(key, member);
+        seen.set(identity, member);
+    }
+    for (const member of resolveEffectiveMembers(block, registry)) {
         if (member.visibility === "private" && member.override) {
             diagnostics.push(diag("BML_VISIBILITY_PRIVATE_OVERRIDE", `Private member ${member.name} cannot override`, file, member.source?.line, member.source?.column));
         }
