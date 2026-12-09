@@ -29,6 +29,8 @@
     node_modules paths are ignored. Workspace pass yields every few files and
     skips URIs that have an open buffer. Refresh uses the disk snapshot —
     unsaved buffers are not overlaid into the registry.
+    onShutdown: cancel pending validation, refresh and workspace-pass timers and
+    abort a running workspace pass; no further idle passes are scheduled.
     
     onDocumentFormatting: formatDocument on the in-memory buffer; one full-document
     TextEdit, empty list if unchanged, or none if parse cannot produce a document.

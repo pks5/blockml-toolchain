@@ -59,6 +59,7 @@ declare module "vscode-languageserver/node.js" {
     };
     onInitialize: (handler: (params: InitializeParams) => InitializeResult) => void;
     onInitialized: (handler: () => void) => void;
+    onShutdown: (handler: () => void) => void;
     onDidOpenTextDocument: (handler: (params: DidOpenTextDocumentParams) => void) => void;
     onDidChangeTextDocument: (handler: (params: DidChangeTextDocumentParams) => void) => void;
     onDidCloseTextDocument: (handler: (params: DidCloseTextDocumentParams) => void) => void;
