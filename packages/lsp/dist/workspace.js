@@ -25,7 +25,7 @@ export function loadBomConfig(rootDir) {
     }
     const raw = readFileSync(configPath, "utf8");
     const parsed = JSON.parse(raw);
-    const { srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
+    const { outDir: _outDirFromFile, srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
     return {
         ...DEFAULT_CONFIG,
         ...rest,

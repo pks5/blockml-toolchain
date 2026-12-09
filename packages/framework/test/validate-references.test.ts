@@ -443,6 +443,112 @@ describe("validateTypes type-driven reference walk", () => {
     ).toBe(false);
   });
 
+  describe("qualified association instance references", () => {
+    function registerBusiness(registry: TypeRegistry, visibility?: "public" | "protected"): void {
+      registry.register(
+        typeDoc(
+          stub("AcmeBusiness", "com.mypackage.abc.AcmeBusiness", {
+            baseType: "org.blockml.bml.core.Block",
+            members: [
+              {
+                kind: "aggregation",
+                name: "rules",
+                type: { kind: "named", fqn: "org.blockml.bml.core.Block" },
+                ...(visibility ? { visibility } : {}),
+              },
+            ],
+            compositions: [
+              {
+                aggregationName: "rules",
+                children: [
+                  {
+                    kind: "blockInstance",
+                    instance: {
+                      typeFqn: "org.blockml.bml.core.Block",
+                      id: { kind: "literal", value: "BR004" },
+                      memberValues: {},
+                    },
+                  },
+                ],
+              },
+            ],
+          }),
+        ),
+      );
+    }
+
+    function linkedSample(linked: string, filePath: string): BomDocument {
+      return parseSample(
+        [
+          "  <associations>",
+          '    <rule type="type:InstanceReference(core:Block)" />',
+          '    <rules type="type:InstanceReference(core:Block)[]" />',
+          "  </associations>",
+          "  <aggregations>",
+          "    <children>",
+          "      <composition>",
+          '        <test:Sample bml:id="mine" />',
+          `        <test:Sample bml:id="other" ${linked} />`,
+          "      </composition>",
+          "    </children>",
+          "  </aggregations>",
+        ].join("\n"),
+        filePath,
+        ' xmlns:acme="com.mypackage.abc"',
+      ).document;
+    }
+
+    function instanceRefDiags(document: BomDocument, registry: TypeRegistry) {
+      return validateTypes(document, registry).filter(
+        (d) =>
+          d.code === "BML_UNRESOLVABLE_INSTANCE_REF" || d.code === "BML_UNEXPORTED_INSTANCE_REF",
+      );
+    }
+
+    it.each([
+      ['rule="acme:AcmeBusiness::BR004"', "prefixed qualified"],
+      ['rule="com.mypackage.abc.AcmeBusiness::BR004"', "FQN qualified"],
+      ['rule="test:Sample::mine"', "prefixed self-qualified"],
+      ['rule="com.blockml.test.refs.Sample::mine"', "FQN self-qualified"],
+      ['rule="mine"', "local id"],
+      [
+        `rules="['acme:AcmeBusiness::BR004', 'com.mypackage.abc.AcmeBusiness::BR004', 'mine']"`,
+        "JSON list",
+      ],
+    ])("resolves %s (%s)", (linked) => {
+      const registry = new TypeRegistry();
+      registerCore(registry);
+      registerBusiness(registry);
+      expect(instanceRefDiags(linkedSample(linked, "qualified-ok.bml"), registry)).toEqual([]);
+    });
+
+    it.each([
+      ['rule="acme:AcmeBusiness::BR999"', "acme:AcmeBusiness::BR999"],
+      ['rule="com.mypackage.abc.Missing::BR004"', "com.mypackage.abc.Missing::BR004"],
+      ['rule="nope:AcmeBusiness::BR004"', "nope:AcmeBusiness::BR004"],
+      ['rule="test:Sample::ghost"', "test:Sample::ghost"],
+    ])("reports unresolved %s", (linked, token) => {
+      const registry = new TypeRegistry();
+      registerCore(registry);
+      registerBusiness(registry);
+      const diags = instanceRefDiags(linkedSample(linked, "qualified-missing.bml"), registry);
+      expect(diags).toHaveLength(1);
+      expect(diags[0]!.code).toBe("BML_UNRESOLVABLE_INSTANCE_REF");
+      expect(diags[0]!.message).toContain(token);
+    });
+
+    it("reports BML_UNEXPORTED_INSTANCE_REF for a non-public target aggregation", () => {
+      const registry = new TypeRegistry();
+      registerCore(registry);
+      registerBusiness(registry, "protected");
+      const diags = instanceRefDiags(
+        linkedSample('rule="acme:AcmeBusiness::BR004"', "qualified-unexported.bml"),
+        registry,
+      );
+      expect(diags.map((d) => d.code)).toEqual(["BML_UNEXPORTED_INSTANCE_REF"]);
+    });
+  });
+
   it("reports BML_TYPE_BOUND_NOT_SATISFIED when a composition child is not the aggregation payload", () => {
     const { source, document } = parseSample(
       [

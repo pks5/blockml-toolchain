@@ -9,9 +9,10 @@ import type { TypeRegistry } from "../registry/type-registry.js";
 import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
 import {
   collectDocumentInstanceIds,
+  createInstanceRefScope,
   instanceId,
   resolveInstanceRef,
-  type InstanceIdLoc,
+  type InstanceRefScope,
 } from "./instance-ids.js";
 
 function diag(
@@ -87,15 +88,28 @@ function validateInstanceSemantics(
 
 function validateInstanceRefs(
   instance: BlockInstance,
-  ids: Map<string, InstanceIdLoc>,
+  ids: InstanceRefScope,
   file: string,
   diagnostics: Diagnostic[],
 ): void {
-  if (instance.basePresets && !resolveInstanceRef(instance.basePresets, ids)) {
+  const resolution = instance.basePresets
+    ? resolveInstanceRef(instance.basePresets, ids)
+    : "resolved";
+  if (resolution === "unresolved") {
     diagnostics.push(
       diag(
         "BML_UNRESOLVABLE_INSTANCE_REF",
         `Unresolved basePresets reference: ${instance.basePresets}`,
+        file,
+        instance.source?.line,
+        instance.source?.column,
+      ),
+    );
+  } else if (resolution === "unexported") {
+    diagnostics.push(
+      diag(
+        "BML_UNEXPORTED_INSTANCE_REF",
+        `basePresets reference ${instance.basePresets} targets an instance outside a public aggregation`,
         file,
         instance.source?.line,
         instance.source?.column,
@@ -114,7 +128,7 @@ function validateInstanceRefs(
 
 function validateCompositionNodes(
   nodes: CompositionNode[],
-  ids: Map<string, InstanceIdLoc>,
+  ids: InstanceRefScope,
   registry: TypeRegistry,
   file: string,
   diagnostics: Diagnostic[],
@@ -160,7 +174,7 @@ function walkBlockInstances(
   block: BlockDefinition,
   registry: TypeRegistry,
   file: string,
-  ids: Map<string, InstanceIdLoc>,
+  ids: InstanceRefScope,
   diagnostics: Diagnostic[],
 ): void {
   for (const template of block.compositions) {
@@ -198,7 +212,11 @@ export function validateInstances(
 ): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const file = document.source.filePath ?? "<memory>";
-  const ids = collectDocumentInstanceIds(document.block, file);
+  const ids = createInstanceRefScope(
+    document,
+    registry,
+    collectDocumentInstanceIds(document.block, file),
+  );
   walkBlockInstances(document.block, registry, file, ids, diagnostics);
   return diagnostics;
 }

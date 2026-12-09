@@ -18,8 +18,9 @@ import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js
 import { satisfiesTypeBound } from "../resolve/satisfies-type-bound.js";
 import {
   collectDocumentInstanceIds,
+  createInstanceRefScope,
   resolveInstanceRef,
-  type InstanceIdLoc,
+  type InstanceRefScope,
 } from "./instance-ids.js";
 import {
   classifyDeclaredType,
@@ -46,7 +47,7 @@ type CheckCtx = {
   registry: TypeRegistry;
   file: string;
   diagnostics: Diagnostic[];
-  ids: Map<string, InstanceIdLoc>;
+  instanceScope: InstanceRefScope;
   bindings: Record<string, string>;
 };
 
@@ -341,13 +342,25 @@ function checkReferenceValue(
         ctx.diagnostics.push(diag("BML_UNKNOWN_TYPE", `Unknown package: ${raw.trim()}`, ctx.file, loc));
       }
       break;
-    case "instance":
-      if (!resolveInstanceRef(raw.trim(), ctx.ids)) {
+    case "instance": {
+      const token = raw.trim();
+      const resolution = resolveInstanceRef(token, ctx.instanceScope);
+      if (resolution === "unresolved") {
         ctx.diagnostics.push(
-          diag("BML_UNRESOLVABLE_INSTANCE_REF", `Unresolved instance reference: ${raw.trim()}`, ctx.file, loc),
+          diag("BML_UNRESOLVABLE_INSTANCE_REF", `Unresolved instance reference: ${token}`, ctx.file, loc),
+        );
+      } else if (resolution === "unexported") {
+        ctx.diagnostics.push(
+          diag(
+            "BML_UNEXPORTED_INSTANCE_REF",
+            `Instance reference ${token} targets an instance outside a public aggregation`,
+            ctx.file,
+            loc,
+          ),
         );
       }
       break;
+    }
     case "property":
     case "aggregation":
     case "association":
@@ -647,7 +660,7 @@ export function validateReferences(document: BomDocument, registry: TypeRegistry
     registry,
     file,
     diagnostics,
-    ids,
+    instanceScope: createInstanceRefScope(document, registry, ids),
     bindings: document.source.namespaceBindings ?? {},
   });
   return diagnostics;

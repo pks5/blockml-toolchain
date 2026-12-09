@@ -1,5 +1,5 @@
 import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
-import { collectDocumentInstanceIds, instanceId, resolveInstanceRef, } from "./instance-ids.js";
+import { collectDocumentInstanceIds, createInstanceRefScope, instanceId, resolveInstanceRef, } from "./instance-ids.js";
 function diag(code, message, file, line = 1, column = 1) {
     return { severity: "error", code, message, source: { file, line, column } };
 }
@@ -27,8 +27,14 @@ function validateInstanceSemantics(instance, registry, file, diagnostics) {
     }
 }
 function validateInstanceRefs(instance, ids, file, diagnostics) {
-    if (instance.basePresets && !resolveInstanceRef(instance.basePresets, ids)) {
+    const resolution = instance.basePresets
+        ? resolveInstanceRef(instance.basePresets, ids)
+        : "resolved";
+    if (resolution === "unresolved") {
         diagnostics.push(diag("BML_UNRESOLVABLE_INSTANCE_REF", `Unresolved basePresets reference: ${instance.basePresets}`, file, instance.source?.line, instance.source?.column));
+    }
+    else if (resolution === "unexported") {
+        diagnostics.push(diag("BML_UNEXPORTED_INSTANCE_REF", `basePresets reference ${instance.basePresets} targets an instance outside a public aggregation`, file, instance.source?.line, instance.source?.column));
     }
     for (const agg of instance.aggregationCompositions ?? []) {
         for (const child of agg.composition.children) {
@@ -92,7 +98,7 @@ function walkBlockInstances(block, registry, file, ids, diagnostics) {
 export function validateInstances(document, registry) {
     const diagnostics = [];
     const file = document.source.filePath ?? "<memory>";
-    const ids = collectDocumentInstanceIds(document.block, file);
+    const ids = createInstanceRefScope(document, registry, collectDocumentInstanceIds(document.block, file));
     walkBlockInstances(document.block, registry, file, ids, diagnostics);
     return diagnostics;
 }
