@@ -1,6 +1,7 @@
-import { describe, expect, it, beforeEach, beforeAll } from "vitest";
+import { describe, expect, it, beforeEach, beforeAll, afterEach } from "vitest";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BomDocument } from "@blockml/bom";
+import type { BomDocument, Diagnostic } from "@blockml/bom";
 import { parse } from "@blockml/parser";
 import {
   bootstrapTypeRegistry,
@@ -11,6 +12,7 @@ import {
   clearTargets,
   compileBomToOutput,
   compileBmlToBom,
+  compileBmlToOutput,
   compileToOutput,
   registerTarget,
   resolveScope,
@@ -89,6 +91,68 @@ describe("resolveScope", () => {
     expect(resolved).toBeNull();
     expect(diagnostics.some((d) => d.code === "BML_COMPILE_SCOPE_EMPTY")).toBe(true);
   });
+
+  it("resolves a document scope", () => {
+    const document = minimalBom();
+    expect(resolveScope({ kind: "document", document })).toEqual({
+      resolved: { kind: "document", document },
+      diagnostics: [],
+    });
+  });
+
+  it("prefers explicit scope entries over config hints", () => {
+    const hints = { libraries: ["hint/Library.bml"], roots: ["hint"] };
+    expect(resolveScope({ kind: "library", libraries: ["own/Library.bml"] }, hints).resolved).toEqual({
+      kind: "library",
+      libraries: ["own/Library.bml"],
+    });
+    expect(resolveScope({ kind: "library" }, hints).resolved).toEqual({
+      kind: "library",
+      libraries: ["hint/Library.bml"],
+    });
+    expect(resolveScope({ kind: "corpus", roots: ["own"] }, hints).resolved).toEqual({
+      kind: "corpus",
+      roots: ["own"],
+    });
+    expect(resolveScope({ kind: "corpus" }, hints).resolved).toEqual({
+      kind: "corpus",
+      roots: ["hint"],
+    });
+  });
+
+  it("resolves auto to corpus when only roots are known", () => {
+    expect(resolveScope({ kind: "auto" }, { roots: ["blocks"] }).resolved).toEqual({
+      kind: "corpus",
+      roots: ["blocks"],
+    });
+    expect(resolveScope({ kind: "auto", libraries: [] }, { roots: ["blocks"] }).resolved?.kind).toBe(
+      "corpus",
+    );
+  });
+
+  it.each([
+    { scope: { kind: "document" as const }, message: "Document scope requires scope.document" },
+    { scope: { kind: "library" as const }, message: "Library scope requires libraries[]" },
+    { scope: { kind: "corpus" as const }, message: "Corpus scope requires roots[]" },
+    { scope: { kind: "auto" as const }, message: "Auto scope resolution found no libraries or roots" },
+  ])("reports an empty $scope.kind scope at the root dir", ({ scope, message }) => {
+    expect(resolveScope(scope, { rootDir: "/project" })).toEqual({
+      resolved: null,
+      diagnostics: [
+        {
+          severity: "error",
+          code: "BML_COMPILE_SCOPE_EMPTY",
+          message,
+          source: { file: "/project", line: 1, column: 1 },
+        },
+      ],
+    });
+  });
+
+  it("reports empty scopes at <config> without a root dir", () => {
+    const { diagnostics } = resolveScope({ kind: "library", libraries: [] });
+    expect(diagnostics[0]?.source?.file).toBe("<config>");
+  });
 });
 
 describe("scopeAccepts", () => {
@@ -98,6 +162,14 @@ describe("scopeAccepts", () => {
 
   it("rejects document for library-only target", () => {
     expect(scopeAccepts("document", ["library", "corpus", "auto"])).toBe(false);
+  });
+
+  it("lets auto stand for library and corpus but not document", () => {
+    expect(scopeAccepts("library", ["auto"])).toBe(true);
+    expect(scopeAccepts("corpus", ["auto"])).toBe(true);
+    expect(scopeAccepts("document", ["auto"])).toBe(false);
+    expect(scopeAccepts("document", ["document"])).toBe(true);
+    expect(scopeAccepts("corpus", ["library"])).toBe(false);
   });
 });
 
@@ -166,6 +238,125 @@ describe("compileToOutput", () => {
     expect(result.diagnostics.some((d) => d.code === "BML_TARGET_SCOPE_MISMATCH")).toBe(
       true,
     );
+  });
+
+  it("stops with the scope diagnostic when the scope is empty", () => {
+    registerTarget(new MockTarget());
+    const result = compileToOutput({ scope: { kind: "corpus" } }, "mock", {}, { rootDir: "/p" });
+    expect(result).toEqual({
+      output: null,
+      success: false,
+      diagnostics: [expect.objectContaining({ code: "BML_COMPILE_SCOPE_EMPTY" })],
+    });
+  });
+});
+
+describe("compileToOutput rendering", () => {
+  const TMP = join(import.meta.dirname, ".tmp-compile-to-output");
+
+  class SessionTarget implements RenderTarget {
+    readonly name = "session";
+    readonly accepts = ["document", "library", "corpus"] as const;
+    session: RenderContext["session"] | undefined;
+    request: unknown;
+
+    validateRequest(): Diagnostic[] {
+      return [
+        {
+          severity: "warning",
+          code: "BML_SESSION_REQUEST",
+          message: "checked",
+          source: { file: "<request>", line: 1, column: 1 },
+        },
+      ];
+    }
+
+    render(request: unknown, ctx: RenderContext): RenderOutput {
+      this.request = request;
+      this.session = ctx.session;
+      return { files: [{ path: "keys.json", content: JSON.stringify(ctx.session.typeRegistry.keys()) }] };
+    }
+  }
+
+  function block(ns: string, name: string, baseType = "core:Block"): string {
+    return [
+      `<block xmlns="http://blockml.org/bml" xmlns:core="org.blockml.bml.core" xmlns:t="${ns}">`,
+      `  <name>${name}</name>`,
+      `  <type>t:${name}</type>`,
+      `  <baseType>${baseType}</baseType>`,
+      `  <is>${name}</is>`,
+      `</block>`,
+    ].join("\n");
+  }
+
+  let target: SessionTarget;
+
+  beforeEach(() => {
+    clearTargets();
+    target = new SessionTarget();
+    registerTarget(target);
+    rmSync(TMP, { recursive: true, force: true });
+    mkdirSync(join(TMP, "blocks/com/test/lib"), { recursive: true });
+    writeFileSync(join(TMP, "package.json"), JSON.stringify({ name: "compile-to-output-fixture" }));
+    writeFileSync(
+      join(TMP, "blocks/com/test/lib/Library.bml"),
+      block("com.test.lib", "Library", "core:BlockLibrary"),
+    );
+    writeFileSync(join(TMP, "blocks/com/test/lib/Peer.bml"), block("com.test.lib", "Peer"));
+  });
+
+  afterEach(() => {
+    rmSync(TMP, { recursive: true, force: true });
+    clearTargets();
+  });
+
+  it("compiles a BML document into the given registry and renders it", () => {
+    const registry = new TypeRegistry();
+    const result = compileBmlToOutput(
+      { source: block("com.test.doc", "Solo"), filePath: "Solo.bml" },
+      "session",
+      { typeRegistry: registry, outputBasePath: "out", targetOptions: { flag: true } },
+    );
+    expect(result.output?.files[0]?.path).toBe("keys.json");
+    expect(registry.get("com.test.doc.Solo")).toBeDefined();
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: "BML_SESSION_REQUEST" }));
+    expect(target.session).toMatchObject({
+      targetName: "session",
+      scopeKind: "document",
+      sourceFilePath: "Solo.bml",
+      outputBasePath: "out",
+    });
+  });
+
+  it("bootstraps a library scope without a host registry", () => {
+    const library = join(TMP, "blocks/com/test/lib/Library.bml");
+    const result = compileToOutput({ scope: { kind: "library", libraries: [library] } }, "session", {
+      rootDir: TMP,
+    });
+    expect(JSON.parse(result.output?.files[0]?.content ?? "[]")).toContain("com.test.lib.Library");
+    expect(target.session).toMatchObject({ scopeKind: "library", libraryPaths: [library] });
+  });
+
+  it("bootstraps a corpus from config hint roots", () => {
+    const roots = [join(TMP, "blocks")];
+    const result = compileToOutput({ scope: { kind: "auto" } }, "session", {}, { rootDir: TMP, roots });
+    const keys = JSON.parse(result.output?.files[0]?.content ?? "[]") as string[];
+    expect(keys).toEqual(expect.arrayContaining(["com.test.lib.Library", "com.test.lib.Peer"]));
+    expect(target.session).toMatchObject({ scopeKind: "corpus", corpusRoots: roots });
+  });
+
+  it("renders library and corpus scopes from a host registry without bootstrapping", () => {
+    const registry = new TypeRegistry();
+    registry.register(minimalBom("pkg/Host.bml"));
+    for (const scope of [
+      { kind: "library" as const, libraries: ["unused/Library.bml"] },
+      { kind: "corpus" as const, roots: ["unused"] },
+    ]) {
+      const result = compileToOutput({ scope }, "session", { typeRegistry: registry, rootDir: TMP });
+      expect(JSON.parse(result.output?.files[0]?.content ?? "[]")).toEqual(["com.test.Host"]);
+      expect(result.diagnostics.map((d) => d.code)).toEqual(["BML_SESSION_REQUEST"]);
+      expect(result.success).toBe(true);
+    }
   });
 });
 

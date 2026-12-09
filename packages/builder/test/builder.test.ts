@@ -159,4 +159,115 @@ describe("BomBuilder", () => {
       expect(title.value.value).toBe("Hello");
     }
   });
+
+  it("derives name, baseType and is from the type when omitted", () => {
+    const sealed = BomBuilder.create({ type: " com.example.Epsilon " }).seal();
+    expect(sealed.block.name).toBe("Epsilon");
+    expect(sealed.block.baseType).toBe("org.blockml.bml.core.Block");
+    expect(sealed.block.is).toBe("Epsilon");
+    expect(sealed.block.documentations).toBeUndefined();
+    expect(sealed.block.version).toBeUndefined();
+  });
+
+  it("rejects an empty type", () => {
+    expect(() => BomBuilder.create({ type: "  " })).toThrow(
+      "BomBuilder.create requires type (FQN)",
+    );
+  });
+
+  it("setters rewrite identity, documentation and file path and bind new packages", () => {
+    const sealed = BomBuilder.create({ type: "com.example.Zeta", is: "z" })
+      .setName("Renamed")
+      .setType("com.other.shapes.Renamed")
+      .setBaseType("org.blockml.bml.core.BlockLibrary")
+      .setIs("renamed block")
+      .setVersion(" 1.2.3 ")
+      .setDocumentation("First")
+      .setDocumentation("Second")
+      .setFilePath("blocks/Renamed.bml")
+      .seal();
+
+    expect(sealed.block).toMatchObject({
+      name: "Renamed",
+      type: "com.other.shapes.Renamed",
+      baseType: "org.blockml.bml.core.BlockLibrary",
+      is: "renamed block",
+      version: "1.2.3",
+    });
+    expect(sealed.block.documentations).toEqual([
+      { namespace: "", text: "Second", languageFqn: "org.blockml.bml.language.English" },
+    ]);
+    expect(sealed.source.filePath).toBe("blocks/Renamed.bml");
+    expect(sealed.source.namespaceBindings?.shapes).toBe("com.other.shapes");
+
+    const xml = serialize(sealed);
+    expect(xml.success).toBe(true);
+    const round = parse(xml.text, { filePath: "Renamed.bml", continueOnError: true });
+    expect((round.diagnostics ?? []).filter((d) => d.severity === "error")).toEqual([]);
+    expect(round.document?.block.type).toBe("com.other.shapes.Renamed");
+  });
+
+  it("ensureNamespaceBinding keeps existing bindings and avoids prefix collisions", () => {
+    const session = BomBuilder.create({ type: "com.example.widget.Face", is: "f" });
+    const before = session.seal().source.namespaceBindings;
+
+    session.ensureNamespaceBinding("other", "com.example.widget");
+    expect(session.seal().source.namespaceBindings).toEqual(before);
+
+    session.ensureNamespaceBinding("widget", "com.other.widget");
+    const bindings = session.seal().source.namespaceBindings ?? {};
+    expect(bindings.widget).toBe("com.example.widget");
+    const collided = Object.entries(bindings).find(([, uri]) => uri === "com.other.widget");
+    expect(collided?.[0]).toBeTruthy();
+    expect(collided?.[0]).not.toBe("widget");
+
+    session.ensureNamespaceBinding("fresh", "com.example.fresh");
+    expect(session.seal().source.namespaceBindings?.fresh).toBe("com.example.fresh");
+  });
+
+  it("rejects duplicate members and unknown targets", () => {
+    const session = BomBuilder.create({ type: "com.example.Eta", is: "e" })
+      .addProperty({ name: "width", typeFqn: "org.blockml.bml.type.Text" })
+      .addAggregation({ name: "parts", typeFqn: "org.blockml.bml.core.Block" });
+
+    expect(() =>
+      session.addProperty({ name: "parts", typeFqn: "org.blockml.bml.type.Text" }),
+    ).toThrow("Member already exists: parts");
+    expect(() =>
+      session.addAggregation({ name: "width", typeFqn: "org.blockml.bml.core.Block" }),
+    ).toThrow("Member already exists: width");
+    expect(() => session.addCompositionChild("width", "com.example.Foo")).toThrow(
+      "Aggregation not found: width",
+    );
+    expect(() => session.setMemberValue("parts", "x")).toThrow("Property not found: parts");
+  });
+
+  it("marks override aggregations and adds each composition child once", () => {
+    const sealed = BomBuilder.create({ type: "com.example.Theta", is: "t" })
+      .addAggregation({ name: "parts", typeFqn: "org.blockml.bml.core.Block", override: true })
+      .addCompositionChild("parts", "com.example.Foo")
+      .addCompositionChild("parts", "com.example.Foo")
+      .addCompositionChild("parts", "com.example.Bar")
+      .seal();
+
+    const parts = sealed.block.members.find((m) => m.name === "parts");
+    expect(parts).toMatchObject({ kind: "aggregation", override: true });
+    expect(sealed.block.compositions).toHaveLength(1);
+    expect(
+      sealed.block.compositions[0]?.children.map((child) =>
+        child.kind === "blockInstance" ? child.instance.typeFqn : child.kind,
+      ),
+    ).toEqual(["com.example.Foo", "com.example.Bar"]);
+  });
+
+  it.each(["width", ".width", "members.width", "properties."])(
+    "querySelector returns undefined for %j",
+    (selector) => {
+      const session = BomBuilder.create({ type: "com.example.Iota", is: "i" }).addProperty({
+        name: "width",
+        typeFqn: "org.blockml.bml.type.Text",
+      });
+      expect(session.querySelector(selector)).toBeUndefined();
+    },
+  );
 });
