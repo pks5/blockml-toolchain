@@ -1,8 +1,9 @@
 import { mkdirSync, rmSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ClaudeCodeAgent,
   composeAgentPrompt,
+  runClaudeProcess,
 } from "../src/agent/claude-code-agent.js";
 import { CLAUDE_EXECUTE_PERMISSIONS } from "../src/agent/claude-permissions.js";
 import { fixtureTempDir } from "./fixture.js";
@@ -135,5 +136,80 @@ describe("ClaudeCodeAgent", () => {
       expect(result.exitCode).toBe(3);
       expect(result.error).toContain("permission denied");
     }
+  });
+
+  it("falls back to the exit code when Claude prints nothing", async () => {
+    const agent = new ClaudeCodeAgent({
+      runProcess: async () => ({ exitCode: 4, stdout: "", stderr: "" }),
+    });
+    const result = await agent.execute({ workspaceRoot: TMP, taskSnippet: CLOSED_TASK });
+    expect(result).toEqual({
+      success: false,
+      exitCode: 4,
+      error: "Claude Code exited with code 4",
+    });
+  });
+
+  it("reports a process start failure as a failed execution", async () => {
+    const agent = new ClaudeCodeAgent({
+      runProcess: async () => {
+        throw new Error("spawn claude ENOENT");
+      },
+    });
+    const result = await agent.execute({ workspaceRoot: TMP, taskSnippet: CLOSED_TASK });
+    expect(result).toEqual({ success: false, exitCode: 1, error: "spawn claude ENOENT" });
+  });
+});
+
+describe("runClaudeProcess", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function nodeScript(source: string): { command: string; args: string[]; cwd: string } {
+    return { command: process.execPath, args: ["-e", source], cwd: process.cwd() };
+  }
+
+  it("collects stdout, stderr and the exit code", async () => {
+    const result = await runClaudeProcess(
+      nodeScript("process.stdout.write('out'); process.stderr.write('err'); process.exitCode = 5;"),
+    );
+    expect(result).toEqual({ exitCode: 5, stdout: "out", stderr: "err" });
+  });
+
+  it("rejects when the command cannot be started", async () => {
+    await expect(
+      runClaudeProcess({ command: "/nonexistent/claude", args: [], cwd: process.cwd() }),
+    ).rejects.toThrow(/ENOENT/);
+  });
+
+  it("formats stream-json to the terminal in live mode and keeps the raw output", async () => {
+    const stdoutWrites: string[] = [];
+    const stderrWrites: string[] = [];
+    vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      stdoutWrites.push(String(chunk));
+      return true;
+    });
+    vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+      stderrWrites.push(String(chunk));
+      return true;
+    });
+    const event = JSON.stringify({
+      type: "assistant",
+      message: { content: [{ type: "text", text: "Working on the Task." }] },
+    });
+
+    const result = await runClaudeProcess({
+      ...nodeScript(
+        `process.stdout.write(${JSON.stringify(`${event}\n`)}); process.stderr.write("note");`,
+      ),
+      live: true,
+    });
+
+    vi.restoreAllMocks();
+    expect(result.stdout).toBe(`${event}\n`);
+    expect(stdoutWrites.join("")).toContain("Working on the Task.");
+    expect(stdoutWrites.join("")).not.toContain('"type"');
+    expect(stderrWrites.join("")).toBe("note");
   });
 });
