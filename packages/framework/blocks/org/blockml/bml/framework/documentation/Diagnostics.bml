@@ -48,6 +48,14 @@
     • BML_UNKNOWN_TYPE — composition instance typeFqn not in TypeRegistry
     • BML_UNKNOWN_PROPERTY — instance memberValues key or aggregationCompositions
       name not in effective members (error)
+    • BML_CARDINALITY_VIOLATION — aggregation child count or association InstanceReference
+      token count outside the outer multiplicity of the member type. Aggregations and
+      associations follow identical rules: no brackets = 0..1, [] = 0..n, [1] = 1..1,
+      [1..] = 1..n, [a..b]. Child counts cover Block definition compositions and instance
+      aggregations (bml:container transparent, bml:each unbounded, bml:if / bml:unless
+      optional). Association tokens are counted on literal values (JSON list or repeated
+      tags = item count, single value = 1); expressions are not counted. Members that are
+      not authored are not counted.
     
     validateGenerics:
     • BML_OPEN_GENERIC_INSTANCE — aggregated domain Block instance still has open genericTypes without bml:generics (not TypeReferenceEntity sugar)

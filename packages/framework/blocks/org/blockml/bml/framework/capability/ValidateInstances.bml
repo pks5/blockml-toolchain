@@ -16,6 +16,10 @@
     Instance member rules against TypeRegistry. Authored memberValues keys
     and aggregationCompositions names must exist on the instance type
     (BML_UNKNOWN_PROPERTY).
+
+    Aggregations and associations follow identical cardinality rules: the outer
+    multiplicity of the member type bounds the aggregation child count and the
+    association InstanceReference token count (BML_CARDINALITY_VIOLATION).
   </documentation>
   <properties>
     <document type="bomdoc:BomDocument">

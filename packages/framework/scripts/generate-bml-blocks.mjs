@@ -17,6 +17,7 @@ const blocksRoot = join(__dirname, "../blocks/org/blockml/bml/framework");
 
 const FRAMEWORK_DIAGNOSTIC_CODES = [
   "BML_BOOTSTRAP_READ_ERROR",
+  "BML_CARDINALITY_VIOLATION",
   "BML_CONSTRAINT_INFORMATION",
   "BML_CONSTRAINT_TARGET_MISMATCH",
   "BML_CONSTRAINT_UNKNOWN",
@@ -578,6 +579,7 @@ const capabilities = [
     prefix: "fwcap",
     name: "ValidateInstances",
     is: "Instance member rules against TypeRegistry",
+    doc: "Instance member rules against TypeRegistry. Authored memberValues keys and aggregationCompositions names must exist on the instance type (BML_UNKNOWN_PROPERTY). Aggregations and associations follow identical cardinality rules: the outer multiplicity of the member type (no brackets = 0..1, [] = 0..n, [1] = 1..1, [1..] = 1..n, [a..b]) bounds the aggregation child count and the association InstanceReference token count (BML_CARDINALITY_VIOLATION). Child counts cover Block definition compositions and instance aggregations; bml:container is transparent, bml:each children are unbounded, bml:if / bml:unless children are optional. Association tokens are counted on literal values (JSON list or repeated tags = item count, single value = 1); expression values are not counted. Members not authored on a Block definition or instance are not counted.",
     tsExport: "validateInstances",
     inputs: [
       { name: "document", type: "bomdoc:BomDocument", required: true },

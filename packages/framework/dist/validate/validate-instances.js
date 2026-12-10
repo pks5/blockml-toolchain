@@ -1,4 +1,5 @@
 import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
+import { cardinalityViolation, countAssociationTokens, countCompositionChildren, } from "./cardinality.js";
 import { collectDocumentInstanceIds, createInstanceRefScope, instanceId, resolveInstanceRef, } from "./instance-ids.js";
 function diag(code, message, file, line = 1, column = 1) {
     return { severity: "error", code, message, source: { file, line, column } };
@@ -25,6 +26,33 @@ function validateInstanceSemantics(instance, registry, file, diagnostics) {
             diagnostics.push(diag("BML_UNKNOWN_PROPERTY", `Unknown property: ${agg.aggregationName} on ${instance.typeFqn}`, file, agg.composition.source?.line ?? instance.source?.line, agg.composition.source?.column ?? instance.source?.column));
         }
     }
+    validateInstanceCardinality(instance, effective, file, diagnostics);
+}
+function pushCardinalityViolation(message, file, loc, diagnostics) {
+    if (message) {
+        diagnostics.push(diag("BML_CARDINALITY_VIOLATION", message, file, loc?.line, loc?.column));
+    }
+}
+function validateCompositionCardinality(compositions, effective, file, fallbackLoc, diagnostics) {
+    for (const composition of compositions) {
+        const member = effective.find((m) => m.kind === "aggregation" && m.name === composition.aggregationName);
+        if (member) {
+            pushCardinalityViolation(cardinalityViolation(member, countCompositionChildren(composition.children)), file, composition.source ?? fallbackLoc, diagnostics);
+        }
+    }
+}
+function validateInstanceCardinality(instance, effective, file, diagnostics) {
+    for (const member of effective) {
+        if (member.kind !== "association") {
+            continue;
+        }
+        const value = instance.memberValues[member.name];
+        const count = value ? countAssociationTokens(value) : undefined;
+        if (count) {
+            pushCardinalityViolation(cardinalityViolation(member, count), file, instance.source, diagnostics);
+        }
+    }
+    validateCompositionCardinality((instance.aggregationCompositions ?? []).map((agg) => agg.composition), effective, file, instance.source, diagnostics);
 }
 function validateInstanceRefs(instance, ids, file, diagnostics) {
     const resolution = instance.basePresets
@@ -67,6 +95,9 @@ function validateCompositionNodes(nodes, ids, registry, file, diagnostics) {
     }
 }
 function walkBlockInstances(block, registry, file, ids, diagnostics) {
+    if (block.compositions.length > 0) {
+        validateCompositionCardinality(block.compositions, resolveEffectiveMembers(block, registry), file, block.source, diagnostics);
+    }
     for (const template of block.compositions) {
         validateCompositionNodes(template.children, ids, registry, file, diagnostics);
     }

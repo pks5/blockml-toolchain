@@ -98,7 +98,7 @@ export interface AggregationDefinition extends MemberDefinitionBase {
 export interface AssociationDefinition extends MemberDefinitionBase {
   kind: "association";
   type: TypeExpression;
-  cardinality: "0..1" | "0..n";
+  cardinality: "0..1" | "0..n" | "1..1" | "1..n";
 }
 
 export interface CapabilityDefinition extends MemberDefinitionBase {

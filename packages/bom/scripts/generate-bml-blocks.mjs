@@ -656,7 +656,7 @@ const blocks = [
     fields: [
       { name: "kind", type: "type:Text", required: true, literal: "association" },
       { name: "type", type: "bomtype:TypeExpression", required: true },
-      { name: "cardinality", type: "type:Text", required: true, doc: '"0..1" | "0..n".' },
+      { name: "cardinality", type: "type:Text", required: true, doc: '"0..1" | "0..n" | "1..1" | "1..n".' },
     ],
   },
   {

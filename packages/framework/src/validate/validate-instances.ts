@@ -1,12 +1,20 @@
 import type {
+  AggregationDefinition,
   BlockDefinition,
   BlockInstance,
   BomDocument,
   CompositionNode,
+  CompositionTemplate,
   Diagnostic,
+  MemberDefinition,
 } from "@blockml/bom";
 import type { TypeRegistry } from "../registry/type-registry.js";
 import { resolveEffectiveMembers } from "../resolve/resolve-effective-members.js";
+import {
+  cardinalityViolation,
+  countAssociationTokens,
+  countCompositionChildren,
+} from "./cardinality.js";
 import {
   collectDocumentInstanceIds,
   createInstanceRefScope,
@@ -84,6 +92,66 @@ function validateInstanceSemantics(
       );
     }
   }
+  validateInstanceCardinality(instance, effective, file, diagnostics);
+}
+
+function pushCardinalityViolation(
+  message: string | undefined,
+  file: string,
+  loc: { line?: number; column?: number } | undefined,
+  diagnostics: Diagnostic[],
+): void {
+  if (message) {
+    diagnostics.push(diag("BML_CARDINALITY_VIOLATION", message, file, loc?.line, loc?.column));
+  }
+}
+
+function validateCompositionCardinality(
+  compositions: CompositionTemplate[],
+  effective: MemberDefinition[],
+  file: string,
+  fallbackLoc: { line?: number; column?: number } | undefined,
+  diagnostics: Diagnostic[],
+): void {
+  for (const composition of compositions) {
+    const member = effective.find(
+      (m): m is AggregationDefinition =>
+        m.kind === "aggregation" && m.name === composition.aggregationName,
+    );
+    if (member) {
+      pushCardinalityViolation(
+        cardinalityViolation(member, countCompositionChildren(composition.children)),
+        file,
+        composition.source ?? fallbackLoc,
+        diagnostics,
+      );
+    }
+  }
+}
+
+function validateInstanceCardinality(
+  instance: BlockInstance,
+  effective: MemberDefinition[],
+  file: string,
+  diagnostics: Diagnostic[],
+): void {
+  for (const member of effective) {
+    if (member.kind !== "association") {
+      continue;
+    }
+    const value = instance.memberValues[member.name];
+    const count = value ? countAssociationTokens(value) : undefined;
+    if (count) {
+      pushCardinalityViolation(cardinalityViolation(member, count), file, instance.source, diagnostics);
+    }
+  }
+  validateCompositionCardinality(
+    (instance.aggregationCompositions ?? []).map((agg) => agg.composition),
+    effective,
+    file,
+    instance.source,
+    diagnostics,
+  );
 }
 
 function validateInstanceRefs(
@@ -177,6 +245,15 @@ function walkBlockInstances(
   ids: InstanceRefScope,
   diagnostics: Diagnostic[],
 ): void {
+  if (block.compositions.length > 0) {
+    validateCompositionCardinality(
+      block.compositions,
+      resolveEffectiveMembers(block, registry),
+      file,
+      block.source,
+      diagnostics,
+    );
+  }
   for (const template of block.compositions) {
     validateCompositionNodes(template.children, ids, registry, file, diagnostics);
   }

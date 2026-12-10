@@ -344,11 +344,12 @@ function mapMemberElement(element, kind, ctx, inAggregationsSection = false) {
     }
     if (kind === "association") {
         const typeAttr = getAttribute(element, "type") ?? "";
+        const type = parseTypeExpression(typeAttr, ctx.bindings, "block", typeResolveOptions(ctx));
         return finishMember(element, {
             ...base,
             kind: "association",
-            type: parseTypeExpression(typeAttr, ctx.bindings, "block", typeResolveOptions(ctx)),
-            cardinality: "0..n",
+            type,
+            cardinality: inferCardinality(type) ?? "0..1",
         }, ctx);
     }
     const capTypeAttr = getAttribute(element, "type") ?? "";

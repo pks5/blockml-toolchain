@@ -254,6 +254,7 @@ export const documentationBlocks = [
     validateInstances:
     • BML_UNKNOWN_TYPE — composition instance typeFqn not in TypeRegistry
     • BML_UNKNOWN_PROPERTY — instance memberValues key not in effective members (error)
+    • BML_CARDINALITY_VIOLATION — aggregation child count or association InstanceReference token count outside the outer type multiplicity (no brackets = 0..1). Identical rules for both member kinds; only authored members are counted
 
     validateGenerics:
     • BML_OPEN_GENERIC_INSTANCE — aggregated domain Block instance still has open genericTypes without bml:generics (not TypeReferenceEntity sugar)

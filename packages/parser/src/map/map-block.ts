@@ -548,16 +548,17 @@ function mapMemberElement(
 
   if (kind === "association") {
     const typeAttr = getAttribute(element, "type") ?? "";
+    const type = parseTypeExpression(
+      typeAttr,
+      ctx.bindings,
+      "block",
+      typeResolveOptions(ctx),
+    );
     return finishMember(element, {
       ...base,
       kind: "association",
-      type: parseTypeExpression(
-        typeAttr,
-        ctx.bindings,
-        "block",
-        typeResolveOptions(ctx),
-      ),
-      cardinality: "0..n",
+      type,
+      cardinality: inferCardinality(type) ?? "0..1",
     } satisfies AssociationDefinition, ctx);
   }
 
