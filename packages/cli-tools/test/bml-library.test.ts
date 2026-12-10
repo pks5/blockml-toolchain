@@ -152,13 +152,11 @@ describe("CLI BML library", () => {
     expect(index).toContain("validateFilesAgainstXsd");
 
     const loadConfig = readFileSync(join(pkgRoot, "src/load-config.ts"), "utf8");
-    expect(loadConfig).toContain("outDir: _outDirFromFile");
-    expect(loadConfig).toContain("targetOptions: _targetOptionsFromFile");
-    expect(loadConfig).not.toContain('outDir: "blockdoc"');
-    expect(loadConfig).toContain('srcDir: "blocks"');
-    expect(loadConfig).toContain("targetPackages: _packagesFromFile");
-    expect(loadConfig).toContain("defaultTarget: _defaultFromFile");
-    expect(loadConfig).not.toContain('targets: ["blockdoc"]');
+    expect(loadConfig).toContain("packageSrcDirName");
+    expect(loadConfig).toContain("packageExtraLibraries");
+    expect(loadConfig).not.toContain("blockml.config.json");
+    expect(loadConfig).not.toContain("outDir");
+    expect(loadConfig).not.toContain("targetOptions");
     expect(loadConfig).not.toContain("xsdValidation");
 
     const bootstrapTargets = readFileSync(join(pkgRoot, "src/bootstrap-targets.ts"), "utf8");

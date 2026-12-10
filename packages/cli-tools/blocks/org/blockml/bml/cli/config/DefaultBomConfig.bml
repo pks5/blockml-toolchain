@@ -9,10 +9,10 @@
     cli:CliType
   </baseType>
   <is>
-    Defaults when blockml.config.json is missing or fields omitted
+    Defaults when package.json blockml omits fields
   </is>
   <documentation>
-    CLI1: missing file returns these defaults. CLI2: targets come from package.json dependencies, not this file.
+    CLI1: omitted package.json blockml fields take these defaults. CLI2: targets come from package.json dependencies, not from this configuration.
   </documentation>
   <properties>
     <srcDir type="type:Text">

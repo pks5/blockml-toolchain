@@ -1,10 +1,12 @@
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { resolveLibrarySeeds } from "@blockml/framework";
 import {
   createWorkspace,
   invalidateWorkspace,
   isWorkspaceRefreshPath,
+  loadBomConfig,
   loadPackageBlockmlLibrary,
   resolveBootstrapRoot,
 } from "../src/workspace.js";
@@ -83,10 +85,35 @@ describe("createWorkspace", () => {
 });
 
 describe("isWorkspaceRefreshPath", () => {
-  it("accepts BML files, blockml.config.json, and package.json", () => {
+  it("accepts BML files and package.json", () => {
     expect(isWorkspaceRefreshPath("/proj/blocks/Foo.bml")).toBe(true);
-    expect(isWorkspaceRefreshPath("/proj/blockml.config.json")).toBe(true);
     expect(isWorkspaceRefreshPath("/proj/package.json")).toBe(true);
+  });
+
+  it("ignores a leftover blockml.config.json", () => {
+    expect(isWorkspaceRefreshPath("/proj/blockml.config.json")).toBe(false);
+  });
+});
+
+describe("loadBomConfig", () => {
+  const TMP = join(import.meta.dirname, ".tmp-load-bom-config");
+
+  afterEach(() => {
+    invalidateWorkspace(TMP);
+    rmSync(TMP, { recursive: true, force: true });
+  });
+
+  it("reads package.json blockml and ignores a malformed blockml.config.json", () => {
+    rmSync(TMP, { recursive: true, force: true });
+    mkdirSync(join(TMP, "model"), { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({ name: "lsp-cfg", blockml: { srcDir: "model", extraLibraries: ["./x/Library.bml"] } }),
+    );
+    writeFileSync(join(TMP, "blockml.config.json"), "{ not json");
+
+    expect(loadBomConfig(TMP)).toEqual({ srcDir: "model", libraries: ["./x/Library.bml"] });
+    expect(() => createWorkspace(TMP)).not.toThrow();
   });
 
   it("rejects unrelated files and node_modules paths", () => {

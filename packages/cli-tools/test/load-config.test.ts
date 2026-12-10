@@ -17,7 +17,7 @@ describe("loadConfig", () => {
 
   afterEach(() => rmSync(TMP, { recursive: true, force: true }));
 
-  it("returns defaults without package.json and blockml.config.json", () => {
+  it("returns defaults without package.json blockml", () => {
     expect(loadConfig(TMP)).toEqual({ srcDir: "blocks", libraries: [] });
   });
 
@@ -29,25 +29,9 @@ describe("loadConfig", () => {
     expect(loadConfig(TMP)).toEqual({ srcDir: "model", libraries: ["./a/Library.bml"] });
   });
 
-  it("ignores srcDir, libraries and target selection from blockml.config.json", () => {
+  it("does not read a leftover blockml.config.json, even when it is malformed", () => {
     writeJson("package.json", { name: "cfg", blockml: { srcDir: "model" } });
-    writeJson("blockml.config.json", {
-      srcDir: "elsewhere",
-      libraries: ["./ignored/Library.bml"],
-      targets: ["blockdoc"],
-      targetPackages: ["@blockml/blockdoc-target"],
-      defaultTarget: "blockdoc",
-    });
-    const config = loadConfig(TMP);
-    expect(config.srcDir).toBe("model");
-    expect(config.libraries).toEqual([]);
-    expect(config).not.toHaveProperty("targets");
-    expect(config).not.toHaveProperty("targetPackages");
-    expect(config).not.toHaveProperty("defaultTarget");
-  });
-
-  it("rejects a malformed blockml.config.json", () => {
     writeFileSync(join(TMP, "blockml.config.json"), "{ not json", "utf8");
-    expect(() => loadConfig(TMP)).toThrow(SyntaxError);
+    expect(loadConfig(TMP)).toEqual({ srcDir: "model", libraries: [] });
   });
 });

@@ -48,7 +48,7 @@
     GenerateAgentsMd. That call overwrites AGENTS.md when it finds at least
     one section or rule. Writes CLAUDE.md (@AGENTS.md) when missing. Does not
     overwrite existing BML files or CLAUDE.md. AGENTS.md is a generated
-    artifact. Does not load blockml.config.json.
+    artifact. Does not load the project configuration.
 
     srcDir defaults to blocks. noInstall defaults to false, so npm install and
     AGENTS.md generation run. Same library path already present → code 0.

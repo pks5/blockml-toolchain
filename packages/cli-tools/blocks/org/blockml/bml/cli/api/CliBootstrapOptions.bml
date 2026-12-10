@@ -14,7 +14,7 @@
   <properties>
     <config type="cliapi:BomConfig">
       <documentation>
-        Loaded blockml.config.json. (required)
+        Project configuration from LoadConfig. (required)
       </documentation>
     </config>
     <rootDir type="type:Text">

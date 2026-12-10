@@ -1,7 +1,7 @@
 import type { BomDocument, Diagnostic } from "@blockml/bom";
 import { TypeRegistry } from "@blockml/framework";
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
-export declare const WATCH_GLOBS: readonly ["**/*.bml", "**/blockml.config.json", "**/package.json"];
+export declare const WATCH_GLOBS: readonly ["**/*.bml", "**/package.json"];
 /** True when a disk path should invalidate the cached TypeRegistry. */
 export declare function isWorkspaceRefreshPath(filePath: string): boolean;
 export interface BomConfig {

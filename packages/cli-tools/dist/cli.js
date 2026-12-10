@@ -399,14 +399,7 @@ function runValidate(parsed, rootDir, lines) {
         pushLines(lines, USAGE, "info");
         return 2;
     }
-    let config;
-    try {
-        config = loadConfig(rootDir);
-    }
-    catch (e) {
-        pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-        return 2;
-    }
+    const config = loadConfig(rootDir);
     const srcDir = parsed.srcDir ?? config.srcDir ?? "blocks";
     const projectRoots = projectSourceRoots(rootDir, srcDir);
     const bootstrap = bootstrapFullProjectRegistry({
@@ -536,15 +529,7 @@ async function runCompilePerPackage(target, parsed, rootDir, lines) {
         delete pkgParsed.file;
         delete pkgParsed.srcDir;
         pkgParsed.outDir = perPackageOutDir(parsed, rootDir);
-        let pkgConfig;
-        try {
-            pkgConfig = loadConfig(pkgDir);
-        }
-        catch (e) {
-            pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-            worst = 2;
-            continue;
-        }
+        const pkgConfig = loadConfig(pkgDir);
         const label = relative(rootDir, pkgDir) || ".";
         const pkgLines = [];
         const result = await compileDocumentOnce(target, pkgParsed, pkgDir, pkgConfig, pkgLines);
@@ -647,14 +632,7 @@ function formatDiscoveredTargets() {
     return `Discovered targets: ${names.join(", ")}`;
 }
 async function runCompile(parsed, rootDir, lines) {
-    let config;
-    try {
-        config = loadConfig(rootDir);
-    }
-    catch (e) {
-        pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-        return 2;
-    }
+    const config = loadConfig(rootDir);
     try {
         await bootstrapTargets(rootDir);
     }
@@ -700,50 +678,22 @@ async function executeCli(argv, cwd, options = {}) {
             return { code, lines };
         }
         if (parsed.command === "search") {
-            let config;
-            try {
-                config = loadConfig(cwd);
-            }
-            catch (e) {
-                pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                return { code: 2, lines };
-            }
+            const config = loadConfig(cwd);
             const code = await runSearch(parsed, cwd, config, lines, formatDiagnostic, SEARCH_USAGE);
             return { code, lines };
         }
         if (parsed.command === "graph") {
-            let config;
-            try {
-                config = loadConfig(cwd);
-            }
-            catch (e) {
-                pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                return { code: 2, lines };
-            }
+            const config = loadConfig(cwd);
             const code = await runGraph(parsed, cwd, config, lines, formatDiagnostic, GRAPH_USAGE);
             return { code, lines };
         }
         if (parsed.command === "scan") {
-            let config;
-            try {
-                config = loadConfig(cwd);
-            }
-            catch (e) {
-                pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                return { code: 2, lines };
-            }
+            const config = loadConfig(cwd);
             const code = runScan(parsed, cwd, config, lines, SCAN_USAGE);
             return { code, lines };
         }
         if (parsed.command === "inspect") {
-            let config;
-            try {
-                config = loadConfig(cwd);
-            }
-            catch (e) {
-                pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                return { code: 2, lines };
-            }
+            const config = loadConfig(cwd);
             const code = await runInspect(parsed, cwd, config, lines, INSPECT_USAGE);
             return { code, lines };
         }
@@ -764,14 +714,7 @@ async function executeCli(argv, cwd, options = {}) {
             return { code, lines };
         }
         if (parsed.command === "new") {
-            let config;
-            try {
-                config = loadConfig(cwd);
-            }
-            catch (e) {
-                pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                return { code: 2, lines };
-            }
+            const config = loadConfig(cwd);
             const code = runNew(parsed, cwd, config, lines, USAGE);
             return { code, lines };
         }
@@ -806,16 +749,7 @@ async function executeCli(argv, cwd, options = {}) {
                 pushLines(lines, AGENTS_MD_USAGE, "info");
                 return { code: 2, lines };
             }
-            let srcDir = parsed.srcDir;
-            if (srcDir === undefined) {
-                try {
-                    srcDir = loadConfig(cwd).srcDir;
-                }
-                catch (e) {
-                    pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-                    return { code: 2, lines };
-                }
-            }
+            const srcDir = parsed.srcDir ?? loadConfig(cwd).srcDir;
             const result = generateAgentsMd({
                 rootDir: cwd,
                 ...(srcDir !== undefined ? { srcDir } : {}),

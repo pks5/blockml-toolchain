@@ -12,7 +12,7 @@
     Options for updateProject
   </is>
   <documentation>
-    Direct update entry. Does not load the TypeRegistry or blockml.config.json.
+    Direct update entry. Does not load the TypeRegistry or the project configuration.
     Does not print CLI usage text.
   </documentation>
   <properties>

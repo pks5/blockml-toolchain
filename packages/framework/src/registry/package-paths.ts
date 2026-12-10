@@ -1,7 +1,6 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-export const CONFIG_FILE = "blockml.config.json";
 export const DEFAULT_SRC_DIR = "blocks";
 
 export function readJson(path: string): unknown | undefined {

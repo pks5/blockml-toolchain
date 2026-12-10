@@ -12,7 +12,7 @@ import {
 import { parse } from "@blockml/parser";
 
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
-export const WATCH_GLOBS = ["**/*.bml", "**/blockml.config.json", "**/package.json"] as const;
+export const WATCH_GLOBS = ["**/*.bml", "**/package.json"] as const;
 
 /** True when a disk path should invalidate the cached TypeRegistry. */
 export function isWorkspaceRefreshPath(filePath: string): boolean {
@@ -21,7 +21,7 @@ export function isWorkspaceRefreshPath(filePath: string): boolean {
     return false;
   }
   const name = basename(normalized);
-  return name.endsWith(".bml") || name === "blockml.config.json" || name === "package.json";
+  return name.endsWith(".bml") || name === "package.json";
 }
 
 export interface BomConfig {
@@ -34,20 +34,9 @@ const DEFAULT_CONFIG: Required<Pick<BomConfig, "srcDir">> = {
 };
 
 export function loadBomConfig(rootDir: string): BomConfig {
-  const srcDir = packageSrcDirName(rootDir);
-  const libraries = packageExtraLibraries(rootDir);
-  const configPath = resolve(rootDir, "blockml.config.json");
-  if (!existsSync(configPath)) {
-    return { ...DEFAULT_CONFIG, srcDir, libraries };
-  }
-  const raw = readFileSync(configPath, "utf8");
-  const parsed = JSON.parse(raw) as BomConfig & { outDir?: unknown };
-  const { outDir: _outDirFromFile, srcDir: _srcFromFile, libraries: _librariesFromFile, ...rest } = parsed;
   return {
-    ...DEFAULT_CONFIG,
-    ...rest,
-    srcDir,
-    libraries,
+    srcDir: packageSrcDirName(rootDir),
+    libraries: packageExtraLibraries(rootDir),
   };
 }
 

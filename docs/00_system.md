@@ -139,7 +139,7 @@ STL / 3MF
 
 MachineBlocks **users** typically clone or install from the MachineBlocks mono-repo (or `@machineblocks/cli`) and do not need this BlockML repo. This is analogous to `tsc` vs. a product that embeds TypeScript — the language tool is separate from the product host.
 
-Content projects each have their own `blockml.config.json` (or domain-CLI defaults).
+Content projects each configure custom values in their own `package.json` → `blockml` (or use domain-CLI defaults).
 
 ---
 
@@ -313,7 +313,7 @@ Engines are always independent packages implementing the CompilerEngine contract
 | 2nd+ | **FatBlock** | `@blockml/fatblock-target` | `fatblock` | One portable `.bml` (V1: folder pool under `--src` → root `embeddedBlocks`). **SSOT:** `org.blockml.bml.target.fatblock.documentation.Introduction` | Portable artifact; Stage 2 NS merge first (`19` D2); closure planned v2 | this repo |
 | Later | **SCAD (product)** | `@machineblocks/machineblocks-v3-scad-target` | `machineblocks-v3-scad` | `.scad` (+ maps, …) | MachineBlocks V3 product target | **MachineBlocks mono-repo** (out of scope here) |
 
-`blockml.config.json` → **`targets[]` is V1** (default `["blockdoc"]`) — see `07_cli.md` · CLI TargetBootstrap · `14_compiler_runtime.md` TOC (C3 boundary) · `15_dev_setup.md` Phase C. Universal CLI bootstraps **toolchain** targets; domain hosts register domain targets.
+Render targets are the invocation `package.json` dependencies that declare `blockml.target` (CLI2, CLI4); `compile` requires the target name (CLI12) — see `07_cli.md` · CLI TargetBootstrap · `14_compiler_runtime.md` TOC (C3 boundary) · `15_dev_setup.md` Phase C. Universal CLI bootstraps **toolchain** targets; domain hosts register domain targets.
 
 See `15_dev_setup.md` — Phase C ordering · `12_bom_object_model.md` / `02_mbml.md` — Embedded Blocks (Inline Library).
 
@@ -693,9 +693,9 @@ A MachineBlocks Set is a `<block>` document with `baseType = com.machineblocks.b
 
 ## Configuration Files
 
-### `blockml.config.json`
+### `package.json` → `blockml`
 
-The source folder is `package.json` → `blockml.srcDir` (default `blocks`), per package. The output directory is the target package `blockml.target.options.outputDir`. A project replaces individual keys in `package.json` → `blockml.targets.<name>`.
+Project configuration lives in `package.json` under the `blockml` key, only where a project needs custom values. There is no `blockml.config.json`; an existing file is not read. The source folder is `package.json` → `blockml.srcDir` (default `blocks`), per package. The output directory is the target package `blockml.target.options.outputDir`. A project replaces individual keys in `package.json` → `blockml.targets.<name>`.
 
 ---
 

@@ -1,4 +1,3 @@
-export declare const CONFIG_FILE = "blockml.config.json";
 export declare const DEFAULT_SRC_DIR = "blocks";
 export declare function readJson(path: string): unknown | undefined;
 /** True when a disk path is inside a node_modules tree (npm / dependency copy). */

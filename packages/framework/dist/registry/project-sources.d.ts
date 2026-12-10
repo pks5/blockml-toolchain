@@ -1,5 +1,5 @@
 import type { TypeRegistry } from "./type-registry.js";
-import { CONFIG_FILE, DEFAULT_SRC_DIR } from "./package-paths.js";
+import { DEFAULT_SRC_DIR } from "./package-paths.js";
 /**
  * Project-owned BML roots: this package's srcDir plus local packages/*
  * BlockML modules. Does not walk parent workspaces or node_modules
@@ -19,5 +19,5 @@ export declare function projectLibraryPackageRoots(rootDir: string): string[];
 export declare function projectLibraryPackageDirs(rootDir: string): string[];
 /** Registry file paths whose realpath lies under any of the given roots. */
 export declare function registryFilesUnderRoots(registry: TypeRegistry, roots: string[]): string[];
-export { CONFIG_FILE, DEFAULT_SRC_DIR };
+export { DEFAULT_SRC_DIR };
 //# sourceMappingURL=project-sources.d.ts.map

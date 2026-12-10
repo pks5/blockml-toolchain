@@ -76,8 +76,8 @@ export const documentationBlocks = [
     block re-enters L1 (doc:DocumentFormat). Unused root xmlns prefixes set the
     unnecessary modifier.
 
-    Workspace bootstrap reads blockml.config.json (srcDir, libraries) inline — no @blockml/cli dependency.
-    Corpus-first: always scan srcDir. Seed = package.json blockml.library then config.libraries
+    Workspace bootstrap reads package.json blockml.srcDir and blockml.extraLibraries inline — no @blockml/cli dependency.
+    Corpus-first: always scan srcDir. Seed = package.json blockml.library then blockml.extraLibraries
     (additive). FQN dependencies resolve via discovered BlockML workspace then npm packages
     (source root = srcDir, default blocks). Same type FQN: workspace wins over node_modules.
     Library blocks trees inside srcDir are not scanned twice.`,
@@ -158,7 +158,7 @@ export const documentationBlocks = [
 
     onInitialized: schedule idle analyzeWorkspace (1500ms) for project sources.
     If the client supports dynamic file watchers, register
-    **/*.bml, **/blockml.config.json, **/package.json.
+    **/*.bml, **/package.json.
     onDidChangeWatchedFiles: debounce 400ms, invalidateWorkspace, re-bootstrap,
     re-validate all open documents, then schedule idle analyzeWorkspace.
     node_modules paths are ignored. Workspace pass yields every few files and
@@ -221,12 +221,13 @@ export const documentationBlocks = [
     is: "Normative LSP V1 design decisions",
     doc: `Editor-agnostic: vscode-languageserver for protocol only; no vscode Extension API in this package.
 
-    Inline blockml.config.json loading — avoids @blockml/cli dependency chain.
+    Inline package.json blockml.srcDir and blockml.extraLibraries — avoids @blockml/cli dependency chain.
 
-    Workspace bootstrap is corpus-first (srcDir). Seed = package.json blockml.library
-    then config.libraries (additive, realpath-deduped). npm/workspace packages with
-    blockml.library or blockml.config.json are the search index (source root = srcDir,
-    default blocks). A library blocks tree already under srcDir is not registered twice.
+    Workspace bootstrap is corpus-first (srcDir from package.json blockml.srcDir).
+    Seed = package.json blockml.library then blockml.extraLibraries (additive, realpath-deduped).
+    npm/workspace packages with a blockml key are the search index (source root =
+    that package's blockml.srcDir, default blocks). A library blocks tree already
+    under srcDir is not registered twice.
 
     Full text sync + debounced validation — simpler than incremental parse for V1.
     didClose does not send an empty diagnostic list; last-published diagnostics

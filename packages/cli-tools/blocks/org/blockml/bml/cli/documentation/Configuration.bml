@@ -8,11 +8,11 @@
     core:Documentation
   </baseType>
   <is>
-    blockml.config.json
+    Project configuration in package.json blockml
   </is>
   <documentation>
-    V1 CLI reads blockml.config.json from project root when the file exists.
-    It no longer takes project settings from that file.
+    Project settings live in package.json under the blockml key, only where a project needs custom values.
+    blockml.config.json is not read; an existing file has no effect.
     
     Target option overrides are package.json blockml.targets, keyed by target name.
     Keys set there replace the same keys from the target package.
@@ -25,7 +25,7 @@
     srcDir is package.json blockml.srcDir for that package. Default "blocks".
     extraLibraries is package.json blockml.extraLibraries: further Library.bml
     paths after blockml.library. --libraries replaces that list for one run.
-    A blockml key marks the package. blockml.config.json does not.
+    A blockml key marks the package.
   </documentation>
   <references>
     <see type="clidocumentation:TargetBootstrap" relation="ReadNext" />

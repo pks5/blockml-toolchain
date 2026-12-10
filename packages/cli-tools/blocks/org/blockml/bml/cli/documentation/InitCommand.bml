@@ -36,7 +36,7 @@
         Creates or merges package.json, writes
         Library.bml + README.bml via BomBuilder (type-as-root, no xsi/schemaLocation),
         runs npm install, then generates AGENTS.md via GenerateAgentsMd.
-        Writes CLAUDE.md (@AGENTS.md) when missing. Does not load blockml.config.json.
+        Writes CLAUDE.md (@AGENTS.md) when missing. Does not load the project configuration.
         Does not overwrite existing BML files or CLAUDE.md. AGENTS.md is a
         generated artifact.
         Same library path already present → exit 0. Conflicting blockml.library → exit 2.

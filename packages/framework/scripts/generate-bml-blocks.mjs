@@ -338,7 +338,7 @@ const capabilities = [
     prefix: "fwcap",
     name: "DefaultBootstrapPaths",
     is: "Corpus fallback paths from production BlockML npm dependencies",
-    doc: "Nearest package.json dependencies + optionalDependencies that have blockml.library or blockml.config.json. Resolve via node_modules walk-up. Package source root is srcDir (default blocks; foreign blockml.config.json may override srcDir only).",
+    doc: "Nearest package.json dependencies + optionalDependencies that have a blockml key. Resolve via node_modules walk-up. Package source root is that package's blockml.srcDir (default blocks).",
     tsExport: "defaultBootstrapPaths",
     inputs: [{ name: "rootDir", type: "type:Text", doc: "Default process.cwd()." }],
     output: { name: "paths", type: "type:Text[]", required: true },

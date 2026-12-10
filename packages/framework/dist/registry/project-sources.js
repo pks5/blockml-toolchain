@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { rootFqnByFilePath } from "./root-fqn.js";
-import { blockmlPackageBlocksRoot, canonicalPath, CONFIG_FILE, DEFAULT_SRC_DIR, packageDeclaresLibrary, packageSrcDir, } from "./package-paths.js";
+import { blockmlPackageBlocksRoot, canonicalPath, DEFAULT_SRC_DIR, packageDeclaresLibrary, packageSrcDir, } from "./package-paths.js";
 function isPathInsideOrEqual(inner, outer) {
     const a = canonicalPath(inner);
     const b = canonicalPath(outer);
@@ -96,5 +96,5 @@ export function registryFilesUnderRoots(registry, roots) {
     }
     return files.sort();
 }
-export { CONFIG_FILE, DEFAULT_SRC_DIR };
+export { DEFAULT_SRC_DIR };
 //# sourceMappingURL=project-sources.js.map

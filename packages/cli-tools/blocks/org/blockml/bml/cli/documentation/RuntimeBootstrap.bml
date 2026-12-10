@@ -13,7 +13,7 @@
   <documentation>
     Before compile (validate skips target bootstrap):
     
-    1. load blockml.config.json (LoadConfig / CLI1–CLI2)
+    1. load package.json blockml configuration (LoadConfig / CLI1–CLI2)
     2. bootstrapTypeRegistry via BootstrapProjectTypeRegistry (CLI6) —
        seeds = package.json blockml.library then blockml.extraLibraries / --libraries
     3. bootstrapTargets calls discoverTargets on the invocation package.json (CLI3–CLI5) — compile only

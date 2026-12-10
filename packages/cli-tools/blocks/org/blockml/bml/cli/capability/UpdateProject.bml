@@ -39,7 +39,7 @@
     Unless noInstall, runs npm install in rootDir after a successful rewrite.
     npm install still runs when the ranges were already current. noInstall
     skips that install. Writes package.json only. Leaves BML files, AGENTS.md,
-    and CLAUDE.md unchanged. Does not load blockml.config.json.
+    and CLAUDE.md unchanged. Does not load the project configuration.
   </documentation>
   <references>
     <see type="cliapi:UpdateProjectOptions" relation="SeeAlso" />

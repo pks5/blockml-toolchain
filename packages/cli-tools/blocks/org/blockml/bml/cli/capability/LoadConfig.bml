@@ -12,10 +12,10 @@
     core:Capability
   </baseType>
   <is>
-    Load blockml.config.json from project root
+    Load project configuration from package.json blockml
   </is>
   <documentation>
-    CLI1: missing blockml.config.json returns DefaultBomConfig defaults. CLI2: targets are not read from this file.
+    CLI1: reads srcDir and extraLibraries from package.json blockml; omitted fields take DefaultBomConfig defaults. blockml.config.json is not read. CLI2: targets are not part of this configuration.
   </documentation>
   <references>
     <see type="clidocumentation:Configuration" relation="SeeAlso" />
@@ -29,7 +29,7 @@
     </cwd>
     <result type="cliapi:BomConfig">
       <documentation>
-        Merged configuration. (required)
+        Project configuration. (required)
       </documentation>
     </result>
   </properties>

@@ -10,10 +10,10 @@
     cli:CliType
   </baseType>
   <is>
-    blockml.config.json project configuration shape (CLI-owned subset)
+    Project configuration shape from package.json blockml (CLI-owned subset)
   </is>
   <documentation>
-    Fields the V1 CLI reads from blockml.config.json. Full schema in clidocumentation:Configuration.
+    Fields the V1 CLI reads from package.json blockml. Full schema in clidocumentation:Configuration.
   </documentation>
   <references>
     <see type="clidocumentation:Configuration" relation="SeeAlso" />

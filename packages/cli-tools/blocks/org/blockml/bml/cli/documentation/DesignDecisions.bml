@@ -13,8 +13,8 @@
   <documentation>
     # Normative CLI decisions CLI1–CLI24
     
-    - CLI1 missing blockml.config.json → DefaultBomConfig.
-    - CLI2 the target set is the invocation package.json dependencies, devDependencies, and optionalDependencies. blockml.config.json has no target list.
+    - CLI1 project configuration is package.json blockml; omitted fields → DefaultBomConfig. blockml.config.json is not read.
+    - CLI2 the target set is the invocation package.json dependencies, devDependencies, and optionalDependencies. The project configuration has no target list.
     - CLI3 bootstrapTargets idempotent.
     - CLI4 no built-in targets. discoverTargets registers each installed package that declares blockml.target.
     - CLI5 compile without a target name, or with an unknown name, exits 2 and lists discovered names.

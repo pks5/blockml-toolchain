@@ -23,7 +23,7 @@
     
     onInitialized: schedule idle analyzeWorkspace (1500ms) for project sources.
     If the client supports dynamic file watchers, register
-    **/*.bml, **/blockml.config.json, **/package.json.
+    **/*.bml, **/package.json.
     onDidChangeWatchedFiles: debounce 400ms, invalidateWorkspace, re-bootstrap,
     re-validate all open documents, then schedule idle analyzeWorkspace.
     node_modules paths are ignored. Workspace pass yields every few files and

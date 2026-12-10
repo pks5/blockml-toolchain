@@ -12,7 +12,7 @@
     Options for initProject
   </is>
   <documentation>
-    Direct scaffold entry. Does not load the TypeRegistry or blockml.config.json.
+    Direct scaffold entry. Does not load the TypeRegistry or the project configuration.
     Does not print CLI usage text.
   </documentation>
   <properties>

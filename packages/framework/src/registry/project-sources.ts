@@ -5,7 +5,6 @@ import type { TypeRegistry } from "./type-registry.js";
 import {
   blockmlPackageBlocksRoot,
   canonicalPath,
-  CONFIG_FILE,
   DEFAULT_SRC_DIR,
   packageDeclaresLibrary,
   packageSrcDir,
@@ -110,4 +109,4 @@ export function registryFilesUnderRoots(registry: TypeRegistry, roots: string[])
   return files.sort();
 }
 
-export { CONFIG_FILE, DEFAULT_SRC_DIR };
+export { DEFAULT_SRC_DIR };
