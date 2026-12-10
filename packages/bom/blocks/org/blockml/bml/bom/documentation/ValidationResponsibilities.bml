@@ -20,7 +20,7 @@
     bml:each explicit id; Sub-Block qualified/FQN refs; generic param ≠ block/sub-block names;
     visibility rules; no duplicate visibility-prefix variants; expression types match;
     instance memberValues and aggregation fills name members that exist on the type;
-    preset properties exist; property value cycles; basePresets resolve without cycles;
+    preset properties exist; property value cycles; basePresets resolve;
     contracts merge order; validateConstraints after resolveEffectiveMembers;
     readOnly enforcement (BML_READONLY_MEMBER_WRITE); library deps resolve.
     Nested libraries are allowed: the nearest Library.bml owns the block.

@@ -9,7 +9,6 @@ export declare function collectLibraryPrefixes(rootFqns: string[]): string[];
 export declare function owningLibraryPrefix(fqn: string, libraryPrefixes: string[]): string | undefined;
 /** Short unique heading for a library prefix among a set of prefixes. */
 export declare function libraryGroupLabel(prefix: string, allPrefixes: string[]): string;
-export declare function blockPathSegments(fqn: string, rootFqn: string): string[];
 export declare function collectPackagePrefixes(rootFqns: string[]): string[];
 export declare function directBlocks(packagePrefix: string, rootFqns: string[]): string[];
 export declare function directSubPackages(packagePrefix: string, rootFqns: string[]): string[];
@@ -25,5 +24,4 @@ export interface SiteNav {
 }
 export declare function resolveSiteNav(rootFqns: string[], options: Required<BlockDocOptions>, libraryPrefix?: string): SiteNav;
 export declare function renderDottedPackagePath(packageFqn: string, pagePath: string, options: Required<BlockDocOptions>, knownFqns: Set<string>): string;
-export declare function renderNavigationBreadcrumb(fqn: string, rootFqn: string, pagePath: string, options: Required<BlockDocOptions>, rootIndexPath: string): string;
 //# sourceMappingURL=navigation.d.ts.map

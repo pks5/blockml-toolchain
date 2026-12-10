@@ -312,7 +312,7 @@ export const documentationBlocks = [
     cross-instance refs to explicit authored id; qualified FQN::id on public aggregations;
     bml:each explicit id; Sub-Block qualified/FQN refs; generic param ≠ block/sub-block names;
     visibility rules; no duplicate visibility-prefix variants; expression types match;
-    preset properties exist; property value cycles; basePresets resolve without cycles;
+    preset properties exist; property value cycles; basePresets resolve;
     contracts merge order; validateConstraints after resolveEffectiveMembers;
     readOnly enforcement (BML_READONLY_MEMBER_WRITE); library deps resolve.
     Nested libraries are allowed: the nearest Library.bml owns the block.
@@ -337,7 +337,7 @@ export const documentationBlocks = [
     BML_UNKNOWN_PROPERTY, BML_UNKNOWN_DIRECTIVE, BML_DIRECTIVE_NOT_ALLOWED,
     BML_PROPERTY_CYCLE, BML_VISIBILITY_*, BML_FINAL_MEMBER_OVERRIDE, BML_OVERRIDE_*,
     BML_ABSTRACT_MEMBER_NOT_IMPLEMENTED, BML_READONLY_MEMBER_WRITE, BML_STANDALONE_COMPOSITION,
-    BML_NESTED_COMPOSITION, BML_NAMESPACE_*, BML_XML_*, BML_PRESET_CYCLE, BML_GENERIC_*, BML_TYPE_BOUND_NOT_SATISFIED,
+    BML_NESTED_COMPOSITION, BML_NAMESPACE_*, BML_XML_*, BML_GENERIC_*, BML_TYPE_BOUND_NOT_SATISFIED,
     BML_UNKNOWN_CONTRACT, BML_CONTRACT_*, BML_EXPR_UNKNOWN_PROPERTY.
 
     Full catalog: org.blockml.bml.diagnostic.* (@blockml/core) and 06_compiler.md.`,

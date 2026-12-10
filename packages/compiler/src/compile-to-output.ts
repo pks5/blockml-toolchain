@@ -46,48 +46,17 @@ function bootstrapForScope(
   }
 
   if (resolved.kind === "library" && resolved.libraries) {
-    const bootstrap = bootstrapTypeRegistry({
+    return bootstrapTypeRegistry({
       libraryPaths: resolved.libraries,
       paths: defaultBootstrapPaths(rootDir),
       rootDir,
     });
-    if (options.typeRegistry) {
-      for (const fqn of bootstrap.registry.keys()) {
-        const doc = bootstrap.registry.get(fqn);
-        if (doc) {
-          options.typeRegistry.register(doc);
-        }
-      }
-      return {
-        registry: options.typeRegistry,
-        diagnostics: bootstrap.diagnostics,
-      };
-    }
-    return bootstrap;
   }
 
-  const roots =
-    resolved.kind === "corpus" && resolved.roots?.length
-      ? resolved.roots
-      : defaultBootstrapPaths(rootDir);
-
-  const bootstrap = bootstrapTypeRegistry({
-    paths: roots,
+  return bootstrapTypeRegistry({
+    paths: resolved.roots ?? [],
     rootDir,
   });
-  if (options.typeRegistry) {
-    for (const fqn of bootstrap.registry.keys()) {
-      const doc = bootstrap.registry.get(fqn);
-      if (doc) {
-        options.typeRegistry.register(doc);
-      }
-    }
-    return {
-      registry: options.typeRegistry,
-      diagnostics: bootstrap.diagnostics,
-    };
-  }
-  return bootstrap;
 }
 
 function diagnostic(

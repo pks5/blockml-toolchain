@@ -688,7 +688,6 @@ BML_XML_DIRECTIVE_NOT_ALLOWED — bml:xml on disallowed host (Stage 1 structural
 BML_XML_RENDERING_INVALID     — <bml:xml> body not an allowed recipe (literal | ${ bml:Self } | ${ #this.name } — Stage 1 D6)
 BML_OUTSIDE_BML_NAMESPACE — Block FQN, xmlns binding, or Library export is outside <domain>.bml.*
 BML_DEPRECATED_MEMBER_NAMESPACE_ATTR — legacy namespace="…" attribute on member element
-BML_PRESET_CYCLE              — circular dependency in basePresets chain
 BML_UNKNOWN_CONTRACT          — contract Block FQN not in TypeRegistry
 BML_CONTRACT_NOT_ON_ROOT      — <contracts> declared on a Sub-Block
 BML_DUPLICATE_CONTRACT        — same contract Block referenced twice
