@@ -19,7 +19,8 @@
     
     XSD14: OASIS xmlns urn:oasis:names:tc:entity:xmlns:xml:catalog;
     one uri per CatalogEntry (name=namespaceUri, uri=CatalogRelativePath).
-    CatalogRelativePath: normalize slashes, strip trailing, return ./outDir/file.
+    CatalogRelativePath: path from session rootDir to outputBasePath, then the file, prefixed ./.
+    Without rootDir, outputBasePath is taken as relative to the project root.
     
     IDE catalog usage is host/docs 15; generation rules live here.
   </documentation>

@@ -14,7 +14,7 @@
     Public RenderTarget entry: TypeRegistry to XSD files and catalog
   </is>
   <documentation>
-    XSD1–XSD3: name xsd; accepts library|corpus|auto; always emit bml.xsd. XSD14–XSD15: always rootFiles catalog.xml; if emitDomainSchemas append types.xsd and service.xsd with catalog entries. Uses session typeRegistry and outputBasePath.
+    XSD1–XSD3: name xsd; accepts library|corpus|auto; always emit bml.xsd. XSD14–XSD15: always rootFiles catalog.xml; if emitDomainSchemas append types.xsd and service.xsd with catalog entries. Uses session typeRegistry, outputBasePath, and rootDir.
   </documentation>
   <references>
     <see type="xsddocumentation:PublicApi" relation="SeeAlso" />

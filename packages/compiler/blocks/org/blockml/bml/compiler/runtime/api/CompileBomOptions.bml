@@ -29,12 +29,12 @@
     </typeRegistry>
     <outputBasePath type="type:Text">
       <documentation>
-        Output base path for session. (optional)
+        Absolute output directory for the session (RenderSession.outputBasePath). (optional)
       </documentation>
     </outputBasePath>
     <rootDir type="type:Text">
       <documentation>
-        Project root for diagnostics source paths. (optional)
+        Project root for diagnostics source paths. Passed on as RenderSession.rootDir. (optional)
       </documentation>
     </rootDir>
     <targetOptions type="type:Text">

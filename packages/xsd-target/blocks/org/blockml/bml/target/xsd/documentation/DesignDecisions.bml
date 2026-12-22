@@ -15,7 +15,7 @@
     
     - XSD1 Always emit bml.xsd.
     - XSD2 accepts library|corpus|auto; registry name xsd.
-    - XSD3 Render uses session typeRegistry and outputBasePath.
+    - XSD3 Render uses session typeRegistry, outputBasePath, and rootDir.
     - XSD4–XSD7 bml.xsd shell: NS, block root, mixed, choice elements, no xs:any, lax anyAttribute.
     - XSD8 Hardcoded D1 identity + container name lists (including isNot and isnot).
     - XSD9 META_DEFINITION_FQNS walk for extras.

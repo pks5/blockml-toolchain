@@ -33,9 +33,14 @@
     </sourceFilePath>
     <outputBasePath type="type:Text">
       <documentation>
-        Output base path. (required)
+        Directory the host writes primary artifacts into. Hosts pass an absolute path, so a target can compare it with source file paths. "." when the host passes none. (required)
       </documentation>
     </outputBasePath>
+    <rootDir type="type:Text">
+      <documentation>
+        Absolute project root from CompileOptions.rootDir. Targets resolve project-relative paths against it, such as root files that point into outputBasePath. Absent when the host passes none. (optional)
+      </documentation>
+    </rootDir>
     <targetName type="type:Text">
       <documentation>
         Registered target name. (required)

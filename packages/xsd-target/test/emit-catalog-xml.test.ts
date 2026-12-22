@@ -36,4 +36,19 @@ describe("catalogRelativePath", () => {
       "./custom/schemas/types.xsd",
     );
   });
+
+  it("resolves an absolute outDir against rootDir", () => {
+    expect(catalogRelativePath("/proj/schemas", "bml.xsd", "/proj")).toBe("./schemas/bml.xsd");
+    expect(catalogRelativePath("/proj", "bml.xsd", "/proj")).toBe("./bml.xsd");
+    expect(catalogRelativePath("/shared/schemas", "bml.xsd", "/proj")).toBe(
+      "./../shared/schemas/bml.xsd",
+    );
+    expect(catalogRelativePath("C:\\proj\\schemas\\", "bml.xsd", "C:\\proj")).toBe(
+      "./schemas/bml.xsd",
+    );
+  });
+
+  it("keeps a relative outDir when rootDir is given", () => {
+    expect(catalogRelativePath("schemas", "bml.xsd", "/proj")).toBe("./schemas/bml.xsd");
+  });
 });

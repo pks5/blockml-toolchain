@@ -63,6 +63,9 @@ function sessionOptionsFromResolved(resolved, registry, targetName, options) {
     if (options.outputBasePath !== undefined) {
         sessionOptions.outputBasePath = options.outputBasePath;
     }
+    if (options.rootDir !== undefined) {
+        sessionOptions.rootDir = options.rootDir;
+    }
     if (resolved.document?.filePath !== undefined) {
         sessionOptions.sourceFilePath = resolved.document.filePath;
     }
@@ -121,6 +124,9 @@ export function compileBomToOutput(document, targetName, options) {
     };
     if (options.outputBasePath !== undefined) {
         sessionOptions.outputBasePath = options.outputBasePath;
+    }
+    if (options.rootDir !== undefined) {
+        sessionOptions.rootDir = options.rootDir;
     }
     return renderWithTarget(target, request, sessionOptions, diagnostics);
 }

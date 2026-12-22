@@ -33,6 +33,7 @@ export function buildRenderSession(
     typeRegistry: RenderSession["typeRegistry"];
     targetName: string;
     outputBasePath?: string;
+    rootDir?: string;
     sourceFilePath?: string;
     scopeKind: RenderSession["scopeKind"];
     libraryPaths?: string[];
@@ -46,6 +47,9 @@ export function buildRenderSession(
     targetName: options.targetName,
     scopeKind: options.scopeKind,
   };
+  if (options.rootDir !== undefined) {
+    session.rootDir = options.rootDir;
+  }
   if (options.libraryPaths !== undefined) {
     session.libraryPaths = options.libraryPaths;
   }

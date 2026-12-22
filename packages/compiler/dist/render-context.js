@@ -22,6 +22,9 @@ export function buildRenderSession(options) {
         targetName: options.targetName,
         scopeKind: options.scopeKind,
     };
+    if (options.rootDir !== undefined) {
+        session.rootDir = options.rootDir;
+    }
     if (options.libraryPaths !== undefined) {
         session.libraryPaths = options.libraryPaths;
     }

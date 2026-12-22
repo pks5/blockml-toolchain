@@ -23,6 +23,7 @@ export class XsdTarget implements RenderTarget {
     const options = resolveXsdOptions(request.targetOptions);
     const registry = ctx.session.typeRegistry;
     const outDir = ctx.session.outputBasePath;
+    const rootDir = ctx.session.rootDir;
 
     const files: { path: string; content: string }[] = [
       {
@@ -34,7 +35,7 @@ export class XsdTarget implements RenderTarget {
     const catalogEntries = [
       {
         namespaceUri: BML_DOCUMENT_NS,
-        relativePath: catalogRelativePath(outDir, "bml.xsd"),
+        relativePath: catalogRelativePath(outDir, "bml.xsd", rootDir),
       },
     ];
 
@@ -52,11 +53,11 @@ export class XsdTarget implements RenderTarget {
       catalogEntries.push(
         {
           namespaceUri: BML_TYPES_NS,
-          relativePath: catalogRelativePath(outDir, "types.xsd"),
+          relativePath: catalogRelativePath(outDir, "types.xsd", rootDir),
         },
         {
           namespaceUri: BML_SERVICE_NS,
-          relativePath: catalogRelativePath(outDir, "service.xsd"),
+          relativePath: catalogRelativePath(outDir, "service.xsd", rootDir),
         },
       );
     }

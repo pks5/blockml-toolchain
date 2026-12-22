@@ -106,6 +106,26 @@ describe("universal targets", () => {
     expect(readFileSync(join(tmpProject, "mock-out", "mock.txt"), "utf8")).toBe("ok");
   });
 
+  it("passes the output directory to the target as an absolute path", async () => {
+    let seen: string | undefined;
+    registerTargetFactory("mock", () => ({
+      name: "mock",
+      accepts: ["library", "corpus", "auto"],
+      render: (_request, ctx) => {
+        seen = ctx.session.outputBasePath;
+        return { files: [{ path: "mock.txt", content: "ok" }] };
+      },
+    }));
+
+    const { code, stderr } = await runCli(
+      ["compile", "mock", "--out", "mock-out", "--libraries", CORE_LIBRARY],
+      tmpProject,
+    );
+
+    expect(code, stderr).toBe(0);
+    expect(seen).toBe(join(tmpProject, "mock-out"));
+  });
+
   it("loads a target package declared as a dependency", async () => {
     writeFileSync(
       join(tmpProject, "package.json"),

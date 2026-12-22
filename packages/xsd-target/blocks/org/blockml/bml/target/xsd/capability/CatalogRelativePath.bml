@@ -12,14 +12,21 @@
     Build catalog uri path for a schema file under outDir
   </is>
   <documentation>
-    XSD14: normalize backslashes to slash; strip trailing slashes; return ./outDir/schemaFileName.
+    XSD14: normalize backslashes to slash; strip trailing slashes.
+    With rootDir and an absolute outDir, the result is ./ plus the path from rootDir to outDir, then schemaFileName.
+    Otherwise outDir is taken as relative to the project root and the result is ./outDir/schemaFileName.
   </documentation>
   <properties>
     <outDir type="type:Text">
       <documentation>
-        Output base path. (required)
+        Session outputBasePath. (required)
       </documentation>
     </outDir>
+    <rootDir type="type:Text">
+      <documentation>
+        Session rootDir; the catalog sits there. (optional)
+      </documentation>
+    </rootDir>
     <schemaFileName type="type:Text">
       <documentation>
         e.g. bml.xsd. (required)

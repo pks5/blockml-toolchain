@@ -660,7 +660,7 @@ async function compileDocumentOnce(
     {
       typeRegistry: bootstrap.registry,
       rootDir,
-      outputBasePath: outDir,
+      outputBasePath: resolve(rootDir, outDir),
     },
   );
 
@@ -831,7 +831,7 @@ async function runCompileCorpus(
     target,
     {
       typeRegistry: bootstrap.registry,
-      outputBasePath: outDir,
+      outputBasePath: resolve(rootDir, outDir),
       rootDir,
     },
     configHints,

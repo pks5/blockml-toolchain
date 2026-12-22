@@ -482,7 +482,7 @@ async function compileDocumentOnce(target, parsed, rootDir, config, lines) {
     }, target, {
         typeRegistry: bootstrap.registry,
         rootDir,
-        outputBasePath: outDir,
+        outputBasePath: resolve(rootDir, outDir),
     });
     const diagnostics = [...bootstrap.diagnostics, ...result.diagnostics];
     printDiagnostics(diagnostics, lines);
@@ -603,7 +603,7 @@ async function runCompileCorpus(target, parsed, rootDir, config, lines) {
         targetOptions: getMergedTargetOptions(target),
     }, target, {
         typeRegistry: bootstrap.registry,
-        outputBasePath: outDir,
+        outputBasePath: resolve(rootDir, outDir),
         rootDir,
     }, configHints);
     const diagnostics = [...bootstrap.diagnostics, ...result.diagnostics];

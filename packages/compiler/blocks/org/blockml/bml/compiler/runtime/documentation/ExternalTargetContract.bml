@@ -20,7 +20,8 @@
     registry when the target looks up by sourceFilePath or FQN.
     
     Stable RenderSession fields for registry targets: typeRegistry, sourceFilePath, outputBasePath,
-    targetName, scopeKind, libraryPaths?, corpusRoots?.
+    rootDir?, targetName, scopeKind, libraryPaths?, corpusRoots?.
+    Hosts pass outputBasePath and rootDir as absolute paths.
     Per-node RenderContext fields (blockFqn, outputRelativePath, child) are for composition renderers;
     registry targets may ignore them.
     

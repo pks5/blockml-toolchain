@@ -65,6 +65,8 @@ export interface RenderSession {
   typeRegistry: TypeRegistry;
   sourceFilePath: string;
   outputBasePath: string;
+  /** Absolute project root when the host passes CompileOptions.rootDir. */
+  rootDir?: string;
   targetName: string;
   /** Resolved scope kind after auto resolution. */
   scopeKind: Exclude<CompileScopeKind, "auto">;

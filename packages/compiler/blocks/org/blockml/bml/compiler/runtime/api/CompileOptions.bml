@@ -27,12 +27,12 @@
     </typeRegistry>
     <outputBasePath type="type:Text">
       <documentation>
-        Output base path for session. (optional)
+        Absolute output directory for the session (RenderSession.outputBasePath). (optional)
       </documentation>
     </outputBasePath>
     <rootDir type="type:Text">
       <documentation>
-        Project root for bootstrap defaults. (optional)
+        Project root for bootstrap defaults. Passed on as RenderSession.rootDir. (optional)
       </documentation>
     </rootDir>
   </properties>

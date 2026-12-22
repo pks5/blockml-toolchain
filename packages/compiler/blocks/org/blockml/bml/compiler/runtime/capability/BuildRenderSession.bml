@@ -15,7 +15,7 @@
   </is>
   <documentation>
     C1: defaults sourceFilePath to the literal placeholder scope (angle brackets),
-    outputBasePath to dot. Session fields are domain-agnostic.
+    outputBasePath to dot. rootDir is set only when the host passes it. Session fields are domain-agnostic.
   </documentation>
   <references>
     <see type="rundocumentation:RenderContextRules" relation="SeeAlso" />
