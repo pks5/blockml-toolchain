@@ -1,6 +1,6 @@
 {
   "name": "@blockml/xsd-target",
-  "version": "0.9.20",
+  "version": "0.9.21",
   "description": "BlockML XSD render target — XML Schema generation",
   "license": "Apache-2.0",
   "repository": {
@@ -39,10 +39,10 @@
     "test": "vitest run packages/xsd-target/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.20",
-    "@blockml/compiler": "^0.9.20",
+    "@blockml/bom": "^0.9.21",
+    "@blockml/compiler": "^0.9.21",
     "@blockml/core": "^1.4.7",
-    "@blockml/framework": "^0.9.20"
+    "@blockml/framework": "^0.9.21"
   },
   "engines": {
     "node": ">=20"
