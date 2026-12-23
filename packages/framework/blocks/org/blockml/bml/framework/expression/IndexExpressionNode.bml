@@ -1,0 +1,37 @@
+<!--Framework — IndexExpressionNode
+  FQN: org.blockml.bml.framework.expression.IndexExpressionNode-->
+<fwexpression:IndexExpressionNode xmlns="http://blockml.org/bml"
+  xmlns:fwexpression="org.blockml.bml.framework.expression"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    fwexpression:ExpressionNode
+  </baseType>
+  <is>
+    Index access expression AST node
+  </is>
+  <documentation>
+    <![CDATA[kind: index. target[index] — postfix on a property, call, array, parenthesized
+    expression, or another index (xs[0], m[i][j]). Index is valid on collections only, not on
+    StructType fields (size.x, not size[0]). index must be an Integer. Out-of-range access
+    yields no value, like #lists.get.]]>
+  </documentation>
+  <properties>
+    <kind type="type:Text">
+      <documentation>
+        kind. TS type: type:Text. (required)
+      </documentation>
+      <value>index</value>
+    </kind>
+    <target type="fwexpression:ExpressionNode">
+      <documentation>
+        target. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </target>
+    <index type="fwexpression:ExpressionNode">
+      <documentation>
+        index. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </index>
+  </properties>
+</fwexpression:IndexExpressionNode>

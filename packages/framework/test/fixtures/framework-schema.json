@@ -234,6 +234,86 @@
       ]
     },
     {
+      "fqn": "org.blockml.bml.framework.expression.UnaryExpressionNode",
+      "tsExport": "UnaryExpressionNode",
+      "pkg": "expression",
+      "abstract": false,
+      "baseType": "fwexpression:ExpressionNode",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "type:Text",
+          "required": true,
+          "value": "unary"
+        },
+        {
+          "name": "operator",
+          "type": "type:Text",
+          "required": true
+        },
+        {
+          "name": "operand",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "fqn": "org.blockml.bml.framework.expression.ConditionalExpressionNode",
+      "tsExport": "ConditionalExpressionNode",
+      "pkg": "expression",
+      "abstract": false,
+      "baseType": "fwexpression:ExpressionNode",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "type:Text",
+          "required": true,
+          "value": "conditional"
+        },
+        {
+          "name": "test",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        },
+        {
+          "name": "consequent",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        },
+        {
+          "name": "alternate",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        }
+      ]
+    },
+    {
+      "fqn": "org.blockml.bml.framework.expression.IndexExpressionNode",
+      "tsExport": "IndexExpressionNode",
+      "pkg": "expression",
+      "abstract": false,
+      "baseType": "fwexpression:ExpressionNode",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "type:Text",
+          "required": true,
+          "value": "index"
+        },
+        {
+          "name": "target",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        },
+        {
+          "name": "index",
+          "type": "fwexpression:ExpressionNode",
+          "required": true
+        }
+      ]
+    },
+    {
       "fqn": "org.blockml.bml.framework.expression.InterpolatedStringNode",
       "tsExport": "InterpolatedStringNode",
       "pkg": "expression",
@@ -1291,6 +1371,7 @@
     "BML_DUPLICATE_MEMBER_VISIBILITY_VARIANT",
     "BML_EMBEDDED_BLOCKS_ON_SUBBLOCK",
     "BML_EXPRESSION_PARSE_ERROR",
+    "BML_EXPR_DIVISION_BY_ZERO",
     "BML_EXPR_NOT_ALLOWED_IN_INTERPOLATION",
     "BML_EXPR_SYNTAX_ERROR",
     "BML_EXPR_TYPE_MISMATCH",

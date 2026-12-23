@@ -1,0 +1,38 @@
+<!--Framework — UnaryExpressionNode
+  FQN: org.blockml.bml.framework.expression.UnaryExpressionNode-->
+<fwexpression:UnaryExpressionNode xmlns="http://blockml.org/bml"
+  xmlns:fwexpression="org.blockml.bml.framework.expression"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    fwexpression:ExpressionNode
+  </baseType>
+  <is>
+    Unary operator expression AST node
+  </is>
+  <documentation>
+    <![CDATA[kind: unary. operator: ! | -. operand: ExpressionNode.
+    ! expects a Boolean operand and yields Boolean. - expects a numeric operand and yields a
+    number. A - directly followed by a digit is a negative number literal (-1 stays
+    kind: literal); -x and -(a + b) are unary. Unary binds tighter than * / % and looser
+    than postfix call and index access.]]>
+  </documentation>
+  <properties>
+    <kind type="type:Text">
+      <documentation>
+        kind. TS type: type:Text. (required)
+      </documentation>
+      <value>unary</value>
+    </kind>
+    <operator type="type:Text">
+      <documentation>
+        operator. TS type: type:Text. (required)
+      </documentation>
+    </operator>
+    <operand type="fwexpression:ExpressionNode">
+      <documentation>
+        operand. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </operand>
+  </properties>
+</fwexpression:UnaryExpressionNode>

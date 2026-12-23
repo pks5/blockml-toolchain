@@ -125,14 +125,12 @@ describe("comparison operators", () => {
     expect(parseExpression("a > = b").ok).toBe(false);
   });
 
-  it("is left-associative and rejects logical operators", () => {
+  it("is left-associative", () => {
     expect(parsed("a < b < c")).toMatchObject({
       operator: "<",
       left: { operator: "<", left: prop("a"), right: prop("b") },
       right: prop("c"),
     });
-    expect(parseExpression("a > 0 && b").ok).toBe(false);
-    expect(parseExpression("!showCap").ok).toBe(false);
   });
 
   it("evaluates a comparison in a pure expression", () => {

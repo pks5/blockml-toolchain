@@ -15,7 +15,17 @@
   <documentation>
     #this is the outer Block property map. Same lookup as full expressions: size ≡ #this.size, this ≡ #this.this, this.x ≡ #this.this.x.
 
-    Evaluates the expression language, including + - * / and comparisons.
+    Evaluates the expression language: + - * / % comparisons && || ! unary - ?: and xs[i].
+    && and || short-circuit; ?: evaluates only the selected branch. Non-Boolean operands of
+    && || ! or a non-Boolean ?: test → BML_EXPR_TYPE_MISMATCH. / 0 and % 0 →
+    BML_EXPR_DIVISION_BY_ZERO. Index on a non-list or with a non-Integer index →
+    BML_EXPR_TYPE_MISMATCH.
+
+    Built-ins follow the lang:TypeScript implementations in @blockml/core services:
+    #math.min/max/abs/floor/ceil/round/round_n/pow/sqrt/clamp, #numbers.formatDecimal,
+    #strings.concat/length/trim/toUpperCase/toLowerCase,
+    #lists.size/get/first/last/sequence/concat. Another #name → BML_EXPR_UNKNOWN_BUILTIN.
+
     The interpolation profile (only + among binary operators) is parseInterpolatedText, not this evaluation.
   </documentation>
   <properties>

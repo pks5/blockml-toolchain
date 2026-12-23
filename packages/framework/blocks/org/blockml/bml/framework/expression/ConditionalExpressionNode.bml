@@ -1,0 +1,42 @@
+<!--Framework — ConditionalExpressionNode
+  FQN: org.blockml.bml.framework.expression.ConditionalExpressionNode-->
+<fwexpression:ConditionalExpressionNode xmlns="http://blockml.org/bml"
+  xmlns:fwexpression="org.blockml.bml.framework.expression"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    fwexpression:ExpressionNode
+  </baseType>
+  <is>
+    Conditional (ternary) expression AST node
+  </is>
+  <documentation>
+    <![CDATA[kind: conditional. test ? consequent : alternate. Lowest precedence,
+    right-associative: a ? b : c ? d : e ≡ a ? b : (c ? d : e). test must be Boolean.
+    Evaluation runs only the selected branch. The result type is the common type of both
+    branches; an empty array [] is compatible with any T[].]]>
+  </documentation>
+  <properties>
+    <kind type="type:Text">
+      <documentation>
+        kind. TS type: type:Text. (required)
+      </documentation>
+      <value>conditional</value>
+    </kind>
+    <test type="fwexpression:ExpressionNode">
+      <documentation>
+        test. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </test>
+    <consequent type="fwexpression:ExpressionNode">
+      <documentation>
+        consequent. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </consequent>
+    <alternate type="fwexpression:ExpressionNode">
+      <documentation>
+        alternate. TS type: fwexpression:ExpressionNode. (required)
+      </documentation>
+    </alternate>
+  </properties>
+</fwexpression:ConditionalExpressionNode>

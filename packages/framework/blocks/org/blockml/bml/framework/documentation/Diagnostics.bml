@@ -29,7 +29,9 @@
     • BML_EXPRESSION_PARSE_ERROR — parseExpression failed on ExpressionValue.raw
     • BML_EXPR_SYNTAX_ERROR — unclosed ${} in interpolated text
     • BML_EXPR_NOT_ALLOWED_IN_INTERPOLATION — hole uses @model, @bean, or a forbidden call
-    • BML_EXPR_TYPE_MISMATCH — interpolated text on a non-Text member
+    • BML_EXPR_TYPE_MISMATCH — interpolated text on a non-Text member, or a ${ } operand whose
+      statically known type does not fit its operator (fwdocumentation:ExpressionParsing)
+    • BML_EXPR_DIVISION_BY_ZERO — / or % with literal operands and a literal 0 divisor
     • BML_INVALID_VALUE — PrimitiveType.parseValue threw on a canonical BML literal
       (property.value, values[namespace=""], instance memberValues, TypeReferenceEntity.value).
       A JSON-like `[…]` payload without `[]` multiplicity is also this code

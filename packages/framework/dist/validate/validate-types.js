@@ -1,4 +1,5 @@
 import { containsUnescapedInterpolation } from "@blockml/parser";
+import { checkExpression } from "../expression/check-expression.js";
 import { parseExpression } from "../expression/parse-expression.js";
 import { parseInterpolatedText } from "../expression/parse-interpolated-text.js";
 import { INTERPOLATION_NOT_ALLOWED } from "../expression/restricted.js";
@@ -129,6 +130,10 @@ function validateMemberValueExpressions(val, label, file, diagnostics, type, typ
         const parsed = parseExpression(expr.raw);
         if (!parsed.ok) {
             diagnostics.push(diag("BML_EXPRESSION_PARSE_ERROR", `${label}: ${parsed.error.message}`, file, expr.source));
+            return;
+        }
+        for (const issue of checkExpression(parsed.result.ast).issues) {
+            diagnostics.push(diag(issue.code, `${label}: ${issue.message}`, file, expr.source));
         }
         return;
     }

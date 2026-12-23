@@ -15,6 +15,7 @@ import type {
 } from "@blockml/bom";
 import { containsUnescapedInterpolation } from "@blockml/parser";
 import type { TypeRegistry } from "../registry/type-registry.js";
+import { checkExpression } from "../expression/check-expression.js";
 import { parseExpression } from "../expression/parse-expression.js";
 import { parseInterpolatedText } from "../expression/parse-interpolated-text.js";
 import { INTERPOLATION_NOT_ALLOWED } from "../expression/restricted.js";
@@ -235,6 +236,10 @@ function validateMemberValueExpressions(
           expr.source,
         ),
       );
+      return;
+    }
+    for (const issue of checkExpression(parsed.result.ast).issues) {
+      diagnostics.push(diag(issue.code, `${label}: ${issue.message}`, file, expr.source));
     }
     return;
   }

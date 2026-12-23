@@ -165,6 +165,7 @@ function readDiagnosticCodesFromSrc(): string[] {
   const codes = new Set<string>();
   for (const rel of [
     "validate/validate-types.ts",
+    "expression/check-expression.ts",
     "validate/validate-references.ts",
     "validate/validate-parse-values.ts",
     "validate/evaluate-parse-value.ts",

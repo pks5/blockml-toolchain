@@ -11,9 +11,12 @@
     Binary operator expression AST node
   </is>
   <documentation>
-    <![CDATA[kind: binary. operator: + | - | * | / | < | > | <= | >= | == | !=.
-    left/right: ExpressionNode. Precedence, left-associative: * / then + - then
-    comparisons. >= <= == != are each one operator. No &&, ||, or !.]]>
+    <![CDATA[kind: binary. operator: + | - | * | / | % | < | > | <= | >= | == | != | && | ||.
+    left/right: ExpressionNode. Precedence, highest first, all left-associative:
+    * / % then + - then < > <= >= then == != then && then ||.
+    >= <= == != && || are each one operator. && and || expect Boolean operands and
+    short-circuit. % is the remainder (sign of the dividend); / 0 and % 0 →
+    BML_EXPR_DIVISION_BY_ZERO.]]>
   </documentation>
   <properties>
     <kind type="type:Text">

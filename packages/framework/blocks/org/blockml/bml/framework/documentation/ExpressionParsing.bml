@@ -26,12 +26,36 @@
     validateTypes re-parses at validation time and emits BML_EXPRESSION_PARSE_ERROR
     or BML_EXPR_NOT_ALLOWED_IN_INTERPOLATION on failure.
 
-    AST node kinds: literal, array, object, property, call, binary, interpolated.
-    Binary operators, lowest precedence last, left-associative: * / then + -
-    then < > <= >= == !=. >= <= == != are each one operator. No &&, ||, or !.
+    AST node kinds: literal, array, object, property, call, index, unary, binary,
+    conditional, interpolated.
+    Precedence, lowest first (doc:Expressions V1 operators):
+      ?:            conditional, right-associative
+      ||            binary, left-associative
+      &&            binary, left-associative
+      == !=         binary, left-associative
+      < > <= >=     binary, left-associative (a < b < c parses as (a < b) < c)
+      + -           binary, left-associative
+      * / %         binary, left-associative
+      ! -           unary prefix
+      f(…) x[i]     postfix call and index
+      primary       literal, array, object, property path, ( … )
+    >= <= == != && || are each one operator; a lone & or | is a parse error.
+    A - directly followed by a digit is a negative number literal (-1); a - after
+    an operand is subtraction (a-1 ≡ a - 1). Member access after an index or a
+    call (xs[0].x) is not supported.
     A comparison is an expression: a whole ${ } value, and bml:if, bml:unless,
     bml:with, bml:each. Interpolated text still allows only + among binary
-    operators (BML_EXPR_NOT_ALLOWED_IN_INTERPOLATION).
+    operators and no unary, conditional, or index nodes
+    (BML_EXPR_NOT_ALLOWED_IN_INTERPOLATION).
+
+    Static checks in validateTypes (no evaluation):
+    • BML_EXPR_TYPE_MISMATCH — an operand whose type is known from literals,
+      arrays, objects, operators, or #built-in output types does not fit the
+      operator: && || ! and the ?: test expect Boolean; - * / % and unary -
+      expect a number; both ?: branches must share a type ([] fits any T[]).
+      Property references are untyped here and never reported.
+    • BML_EXPR_DIVISION_BY_ZERO — / or % with literal operands and a literal 0
+      divisor.
     Optional resultTypeFqn on ParseExpressionResult for typed expression metadata.
 
     Expression AST is a Stage-2 utility — never written back to Urmodell member values.

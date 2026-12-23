@@ -42,10 +42,16 @@ export {
 } from "./expression/evaluate-expression.js";
 export type { ExpressionScope } from "./expression/evaluate-expression.js";
 export type {
+  BinaryExpressionNode,
+  BinaryOperator,
+  ConditionalExpressionNode,
   ExpressionNode,
+  IndexExpressionNode,
   InterpolatedStringNode,
   ParseExpressionResult,
   ParseExpressionOutcome,
+  UnaryExpressionNode,
+  UnaryOperator,
 } from "./expression/types.js";
 export {
   validateTypes,

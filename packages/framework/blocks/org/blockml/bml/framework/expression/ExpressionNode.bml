@@ -11,7 +11,9 @@
     Abstract union of expression AST node variants
   </is>
   <documentation>
-    Discriminated by kind: literal | array | object | property | call | binary | interpolated.
+    Discriminated by kind: literal | array | object | property | call | index | unary | binary |
+    conditional | interpolated. Consumers that switch on kind must tolerate kinds they do not
+    lower; index, unary, and conditional were added after binary.
   </documentation>
   <abstract>
     true

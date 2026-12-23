@@ -35,6 +35,15 @@
     Modules: documentation (narrative specs), registry, expression, config,
     capability (public operations).
     
+    Expression AST changes for consumers that switch on ExpressionNode.kind:
+    • New kinds: unary (! and -), conditional (?:), index (xs[i]) —
+      fwexpression:UnaryExpressionNode, fwexpression:ConditionalExpressionNode,
+      fwexpression:IndexExpressionNode.
+    • New binary operators: %, &&, ||.
+    • -1 stays a literal; -x and -(a + b) are unary.
+    Renderers that do not lower a kind should report it as unsupported rather than
+    assume the previous closed set (fwdocumentation:ExpressionParsing).
+    
     Not in this library: validate() orchestration (@blockml/validator); parse()/serialize() entry points.
   </documentation>
   <references>

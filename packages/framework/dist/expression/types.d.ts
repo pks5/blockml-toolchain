@@ -1,10 +1,27 @@
-export type ExpressionNode = LiteralExpressionNode | ArrayExpressionNode | ObjectExpressionNode | PropertyExpressionNode | CallExpressionNode | BinaryExpressionNode | InterpolatedStringNode;
-export type BinaryOperator = "+" | "-" | "*" | "/" | "<" | ">" | "<=" | ">=" | "==" | "!=";
+export type ExpressionNode = LiteralExpressionNode | ArrayExpressionNode | ObjectExpressionNode | PropertyExpressionNode | CallExpressionNode | IndexExpressionNode | UnaryExpressionNode | BinaryExpressionNode | ConditionalExpressionNode | InterpolatedStringNode;
+export type BinaryOperator = "+" | "-" | "*" | "/" | "%" | "<" | ">" | "<=" | ">=" | "==" | "!=" | "&&" | "||";
+export type UnaryOperator = "!" | "-";
 export interface BinaryExpressionNode {
     kind: "binary";
     operator: BinaryOperator;
     left: ExpressionNode;
     right: ExpressionNode;
+}
+export interface UnaryExpressionNode {
+    kind: "unary";
+    operator: UnaryOperator;
+    operand: ExpressionNode;
+}
+export interface ConditionalExpressionNode {
+    kind: "conditional";
+    test: ExpressionNode;
+    consequent: ExpressionNode;
+    alternate: ExpressionNode;
+}
+export interface IndexExpressionNode {
+    kind: "index";
+    target: ExpressionNode;
+    index: ExpressionNode;
 }
 export interface LiteralExpressionNode {
     kind: "literal";

@@ -12,7 +12,7 @@ export { parseExpression } from "./expression/parse-expression.js";
 export { parseInterpolatedText } from "./expression/parse-interpolated-text.js";
 export { evaluateExpression, evaluateInterpolatedText, ExpressionEvaluationError, } from "./expression/evaluate-expression.js";
 export type { ExpressionScope } from "./expression/evaluate-expression.js";
-export type { ExpressionNode, InterpolatedStringNode, ParseExpressionResult, ParseExpressionOutcome, } from "./expression/types.js";
+export type { BinaryExpressionNode, BinaryOperator, ConditionalExpressionNode, ExpressionNode, IndexExpressionNode, InterpolatedStringNode, ParseExpressionResult, ParseExpressionOutcome, UnaryExpressionNode, UnaryOperator, } from "./expression/types.js";
 export { validateTypes, getPropertyNumericValue, isLiteralValue, } from "./validate/validate-types.js";
 export { evaluateCapability, evaluateParseValue } from "./validate/evaluate-parse-value.js";
 export type { EvaluateCapabilityResult, EvaluateParseValueResult, } from "./validate/evaluate-parse-value.js";
