@@ -1,0 +1,57 @@
+<!--CLI Capability — CompileProject
+  FQN: org.blockml.bml.cli.capability.CompileProject-->
+<clicap:CompileProject xmlns="http://blockml.org/bml"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:clidocumentation="org.blockml.bml.cli.documentation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:runcap="org.blockml.bml.compiler.runtime.capability">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Host API that compiles a project to a target and returns a CompileReport
+  </is>
+  <documentation>
+    # Host API that compiles a project to a target and returns a CompileReport
+
+    Public entry compileProject(options) → Promise of CompileReport. Async because target
+    discovery (BootstrapTargets) is async. Never throws for usage or configuration
+    errors; they become BML_CLI_* diagnostics with origin cli.
+
+    Steps: BootstrapTargets(rootDir) → check target → document-only target: document
+    path (fatblock host defaults, BootstrapProjectTypeRegistry, compileToOutput with scope
+    document) | otherwise corpus path (scope auto with libraries or roots) →
+    WriteOutputFiles when write is true and the run succeeded (cleanOutDir for corpus
+    targets only).
+
+    Registry bootstrap diagnostics get origin bootstrap; compiler diagnostics keep the
+    origin set by compileToOutput. source.file is made absolute against rootDir.
+
+    blockml compile uses this capability for the single-document and corpus paths and
+    CompileProjectPackages for --per-package; human output comes from FormatCompileReport.
+    External hosts (e.g. @machineblocks/cli) call it instead of rebuilding loadConfig →
+    bootstrapProjectTypeRegistry → compileToOutput → writeOutputFiles, pass their own
+    targetOptions, and add their own diagnostics with AppendReportDiagnostics.
+  </documentation>
+  <references>
+    <see type="clicap:RunCompile" relation="SeeAlso" />
+    <see type="clicap:WriteOutputFiles" relation="SeeAlso" />
+    <see type="clicap:FormatCompileReport" relation="SeeAlso" />
+    <see type="runcap:CompileToOutput" relation="SeeAlso" />
+    <see type="clidocumentation:PublicApi" relation="SeeAlso" />
+  </references>
+  <properties>
+    <options type="cliapi:CompileProjectOptions">
+      <documentation>
+        rootDir, target, and optional file, outDir, src, libraries, targetOptions, write. (required)
+      </documentation>
+    </options>
+    <result type="cliapi:CompileReport">
+      <documentation>
+        CompileReport. (required)
+      </documentation>
+    </result>
+  </properties>
+</clicap:CompileProject>

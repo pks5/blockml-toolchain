@@ -1,0 +1,35 @@
+<!--CLI API — WriteOutputResult
+  FQN: org.blockml.bml.cli.api.WriteOutputResult-->
+<cliapi:WriteOutputResult xmlns="http://blockml.org/bml"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Result of writeOutputFiles
+  </is>
+  <documentation>
+    filesWritten and rootFilesWritten are kept for compatibility; files adds the absolute
+    path of every written file, including rootFiles.
+  </documentation>
+  <properties>
+    <filesWritten type="type:Integer">
+      <documentation>
+        Number of RenderOutput.files written under outDir. (required)
+      </documentation>
+    </filesWritten>
+    <rootFilesWritten type="type:Text[]">
+      <documentation>
+        Relative paths of written rootFiles. (required)
+      </documentation>
+    </rootFilesWritten>
+    <files type="cliapi:OutputFileEntry[]">
+      <documentation>
+        Every written file with path, absolutePath, and rootFile; no content. (required)
+      </documentation>
+    </files>
+  </properties>
+</cliapi:WriteOutputResult>

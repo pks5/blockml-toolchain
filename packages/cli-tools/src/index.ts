@@ -7,8 +7,33 @@ export {
   type TargetCliHints,
 } from "./bootstrap-targets.js";
 export { bootstrapProjectTypeRegistry } from "./bootstrap-type-registry.js";
-export { writeOutputFiles, type WriteOutputOptions, type WriteOutputResult } from "./write-output.js";
+export {
+  writeOutputFiles,
+  type OutputFileEntry,
+  type WriteOutputOptions,
+  type WriteOutputResult,
+} from "./write-output.js";
 export { parseArgs, runCli, formatDiagnostic, type ParsedArgs, type CliRunOptions } from "./cli.js";
+export {
+  appendReportDiagnostics,
+  compileProject,
+  compileProjectPackages,
+  compileReportExitCode,
+  formatCompileReport,
+  formatPerPackageCompileReport,
+  perPackageCompileReportExitCode,
+  type CompileProjectOptions,
+  type CompileReport,
+  type PackageCompileReport,
+  type PerPackageCompileReport,
+} from "./compile-project.js";
+export {
+  formatValidateReport,
+  validateProject,
+  validateReportExitCode,
+  type ValidateProjectOptions,
+  type ValidateReport,
+} from "./validate-project.js";
 export {
   initProject,
   type InitProjectOptions,

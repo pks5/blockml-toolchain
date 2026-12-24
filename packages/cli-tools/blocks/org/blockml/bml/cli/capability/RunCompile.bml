@@ -20,6 +20,9 @@
     - After CLI17 diagnostics, always print a status line:
     - Compilation succeeded. Wrote …  |  Compilation failed with K error(s).
     - No files and no error diagnostics → Compilation failed: no output files produced.
+    - Delegates to CompileProject (write true) or CompileProjectPackages; prints
+      FormatCompileReport lines, or with --json only the report JSON. Exit code is
+      compileReportExitCode of the report.
   </documentation>
   <references>
     <see type="clidocumentation:CompileCommand" relation="SeeAlso" />

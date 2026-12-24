@@ -13,7 +13,7 @@
     Success flag, diagnostics, and optional output
   </is>
   <documentation>
-    Generic envelope CompilerResult of T. success is false if any error diagnostic, including target output.diagnostics folded by renderWithTarget.
+    Generic envelope CompilerResult of T. success is false if any error diagnostic, including target output.diagnostics folded by renderWithTarget. Diagnostics from compileToOutput and compileBomToOutput carry Diagnostic.origin (rundocumentation:Diagnostics).
   </documentation>
   <references>
     <see type="rundocumentation:PublicApi" relation="SeeAlso" />

@@ -82,10 +82,14 @@ export interface XmlRenderingMember {
 
 export type DiagnosticSeverity = "error" | "warning" | "info" | "recommendation";
 
+/** Pipeline stage that produced a diagnostic; set by compiler runtime and CLI. */
+export type DiagnosticOrigin = "bootstrap" | "validate" | "target" | "cli";
+
 /** Compiler result diagnostic — distinct from org.blockml.bml.core.Diagnostic BML branch. */
 export interface Diagnostic {
   severity: DiagnosticSeverity;
   code: string;
   message: string;
   source: SourceLocation;
+  origin?: DiagnosticOrigin;
 }

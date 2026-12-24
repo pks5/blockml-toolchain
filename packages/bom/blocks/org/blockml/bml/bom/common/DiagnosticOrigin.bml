@@ -1,0 +1,34 @@
+<!--BOM Urmodell — DiagnosticOrigin
+  FQN: org.blockml.bml.bom.common.DiagnosticOrigin-->
+<bomcommon:DiagnosticOrigin xmlns="http://blockml.org/bml"
+  xmlns:bom="org.blockml.bml.bom"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    bom:UrmodellType
+  </baseType>
+  <is>
+    Pipeline stage that produced a compiler diagnostic
+  </is>
+  <documentation>
+    String-literal union: "bootstrap" | "validate" | "target" | "cli".
+
+    • bootstrap — TypeRegistry construction (library resolution, corpus parse)
+    • validate — parse and semantic validation of the compiled documents
+    • target — RenderTarget.validateRequest and render output diagnostics
+    • cli — usage and configuration errors of the compile request (unknown target,
+      empty scope, missing host file, flag conflicts)
+
+    Set by the compiler runtime and the CLI where the diagnostic arises. Parser and
+    validator leave it unset; hosts that already receive validation diagnostics elsewhere
+    (for example from the language server) filter on origin.
+  </documentation>
+  <properties>
+    <value type="type:Text">
+      <documentation>
+        value (required). TS type: type:Text.
+      </documentation>
+    </value>
+  </properties>
+</bomcommon:DiagnosticOrigin>

@@ -44,14 +44,26 @@
       (clicap:GenerateAgentsMd; blockml agents-md generate)
     • runTransform via blockml transform apply (delegates to @blockml/transformer)
     • writeOutputFiles(output, outDir, rootDir?, options?) → WriteOutputResult
+      ({ filesWritten, rootFilesWritten, files[] with absolutePath })
+    • compileProject(options) → Promise<CompileReport> (clicap:CompileProject;
+      host API behind blockml compile; write defaults to false)
+    • compileProjectPackages(options) → Promise<PerPackageCompileReport>
+      (clicap:CompileProjectPackages; blockml compile --per-package)
+    • validateProject(options) → ValidateReport (clicap:ValidateProject)
+    • formatCompileReport(report) / formatValidateReport(report) → CliOutputLine[]
+    • compileReportExitCode(report) / validateReportExitCode(report) → 0 | 1 | 2
+    • appendReportDiagnostics(report, diagnostics) → CompileReport
     Bin: blockml → dist/cli.js (direct run invokes WriteCliOutput after executeCli;
     CLI21 realpath so node_modules/.bin/blockml symlink matches).
     
     BML counterparts: clicap:RunCli, ParseArgs, LoadConfig, BootstrapTargets,
     RegisterTargetFactory, BootstrapProjectTypeRegistry, InitProject, GenerateAgentsMd,
     InitProjectOptions, InitProjectResult, UpdateProject, UpdateProjectOptions,
-    UpdateProjectResult, WriteOutputFiles,
-    WriteCliOutput, FormatDiagnostic.
+    UpdateProjectResult, WriteOutputFiles, WriteOutputResult, OutputFileEntry,
+    CompileProject, CompileProjectPackages, CompileProjectOptions, CompileReport,
+    PerPackageCompileReport, PackageCompileReport, ValidateProject,
+    ValidateProjectOptions, ValidateReport, FormatCompileReport, FormatValidateReport,
+    AppendReportDiagnostics, WriteCliOutput, FormatDiagnostic.
     ]]>
   </documentation>
   <references>

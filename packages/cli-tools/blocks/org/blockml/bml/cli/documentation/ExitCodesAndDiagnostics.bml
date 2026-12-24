@@ -26,6 +26,18 @@
     transform — Transformed SUCCEEDED-FQN then Elapsed …  |  resolve/config error (exit 2) or failed execution (exit 1, FAILED-FQN, Elapsed …).
     Uncaught exception — Internal CLI error: message (exit 2; no stack dump).
     runCli joins uncolored lines with newlines in CliResult.stderr.
+
+    compile and validate --json: the only output is one info line holding the
+    CompileReport / PerPackageCompileReport / ValidateReport JSON (stdout on the bin).
+    Exit codes are derived from the report and equal the text mode. CLI-layer usage and
+    configuration errors are diagnostics with origin cli and these codes (exit 2):
+    • BML_CLI_USAGE — flag conflicts (file with --all, --per-package with file or --src,
+      --per-package for a non-fatblock target)
+    • BML_CLI_MISSING_TARGET, BML_CLI_UNKNOWN_TARGET, BML_CLI_TARGET_BOOTSTRAP
+    • BML_CLI_MISSING_HOST_FILE, BML_CLI_MISSING_SRC, BML_CLI_FILE_NOT_FOUND
+    • BML_CLI_NO_PACKAGES — --per-package without local blockml.library packages
+    • BML_CLI_INTERNAL_ERROR — uncaught exception in compile or validate
+    In text mode BML_CLI_* diagnostics print as their plain message.
     Direct bin entry uses WriteCliOutput (CLI24): red error, yellow warning,
     blue recommendation, default/white info, green success. error and warning
     write to stderr; info, success, and recommendation write to stdout.

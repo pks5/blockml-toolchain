@@ -1,0 +1,40 @@
+<!--CLI Capability — CompileProjectPackages
+  FQN: org.blockml.bml.cli.capability.CompileProjectPackages-->
+<clicap:CompileProjectPackages xmlns="http://blockml.org/bml"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Per-package compile of document targets into one PerPackageCompileReport
+  </is>
+  <documentation>
+    # Per-package compile of document targets into one PerPackageCompileReport
+
+    Public entry compileProjectPackages(options) → Promise of PerPackageCompileReport.
+    Backs blockml compile --per-package (CLI23). Only for document-only targets with
+    defaultHostFromPackageLibrary (fatblock); file or src in options → BML_CLI_USAGE.
+    Runs the CompileProject document path once per local package with blockml.library,
+    rootDir set to the package directory and outDir resolved against the invocation
+    rootDir (default: rootDir).
+  </documentation>
+  <references>
+    <see type="clicap:CompileProject" relation="SeeAlso" />
+    <see type="clicap:RunCompileFatBlock" relation="SeeAlso" />
+  </references>
+  <properties>
+    <options type="cliapi:CompileProjectOptions">
+      <documentation>
+        Same options as CompileProject without file and src. (required)
+      </documentation>
+    </options>
+    <result type="cliapi:PerPackageCompileReport">
+      <documentation>
+        PerPackageCompileReport. (required)
+      </documentation>
+    </result>
+  </properties>
+</clicap:CompileProjectPackages>

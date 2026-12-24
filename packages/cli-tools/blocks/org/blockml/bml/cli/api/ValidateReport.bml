@@ -1,0 +1,46 @@
+<!--CLI API — ValidateReport
+  FQN: org.blockml.bml.cli.api.ValidateReport-->
+<cliapi:ValidateReport xmlns="http://blockml.org/bml"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Machine-readable outcome of blockml validate
+  </is>
+  <documentation>
+    Returned by validateProject and printed by blockml validate --json for every variant
+    (default project sources, --all, single file).
+
+    The status line "Validation succeeded|failed. Tested N …" is formatted from this report.
+
+    Usage errors (file with --all, file not found) yield success false, blocksTested 0,
+    and a BML_CLI_* diagnostic of origin cli; exit code 2.
+  </documentation>
+  <properties>
+    <success type="type:Boolean">
+      <documentation>
+        True when no error diagnostic exists. (required)
+      </documentation>
+    </success>
+    <blocksTested type="type:Integer">
+      <documentation>
+        Documents validated (1 for a single file). (required)
+      </documentation>
+    </blocksTested>
+    <blocksWithErrors type="type:Integer">
+      <documentation>
+        Unique source files among error diagnostics — the M of the status line. (required)
+      </documentation>
+    </blocksWithErrors>
+    <diagnostics type="bomcommon:Diagnostic[]">
+      <documentation>
+        Diagnostics with origin bootstrap, validate, or cli and absolute source.file. (required)
+      </documentation>
+    </diagnostics>
+  </properties>
+</cliapi:ValidateReport>

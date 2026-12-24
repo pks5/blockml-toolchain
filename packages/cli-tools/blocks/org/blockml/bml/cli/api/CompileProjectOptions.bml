@@ -1,0 +1,62 @@
+<!--CLI API — CompileProjectOptions
+  FQN: org.blockml.bml.cli.api.CompileProjectOptions-->
+<cliapi:CompileProjectOptions xmlns="http://blockml.org/bml"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Options for compileProject and compileProjectPackages
+  </is>
+  <documentation>
+    Host-facing equivalent of the blockml compile flags. Relative paths resolve against
+    rootDir. Does not print anything.
+  </documentation>
+  <properties>
+    <rootDir type="type:Text">
+      <documentation>
+        Project root (the CLI passes its working directory). (required)
+      </documentation>
+    </rootDir>
+    <target type="type:Text">
+      <documentation>
+        Registered target name. Empty → BML_CLI_MISSING_TARGET. (required)
+      </documentation>
+    </target>
+    <file type="type:Text">
+      <documentation>
+        Host document for document targets (CLI positional file). (optional)
+      </documentation>
+    </file>
+    <outDir type="type:Text">
+      <documentation>
+        Output directory (--out). Defaults per target as in blockml compile. (optional)
+      </documentation>
+    </outDir>
+    <src type="type:Text">
+      <documentation>
+        srcDir override (--src). (optional)
+      </documentation>
+    </src>
+    <libraries type="type:Text[]">
+      <documentation>
+        Library seed override (--libraries). (optional)
+      </documentation>
+    </libraries>
+    <targetOptions type="type:Text">
+      <documentation>
+        Record merged over the target's package.json options; host keys win. The CLI
+        passes --include here as include. (optional)
+      </documentation>
+    </targetOptions>
+    <write type="type:Boolean">
+      <documentation>
+        Write files to disk. Default false: nothing is written and CompileReport.files
+        carries content. (optional)
+      </documentation>
+    </write>
+  </properties>
+</cliapi:CompileProjectOptions>

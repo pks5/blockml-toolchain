@@ -1,0 +1,39 @@
+<!--CLI Capability — ValidateProject
+  FQN: org.blockml.bml.cli.capability.ValidateProject-->
+<clicap:ValidateProject xmlns="http://blockml.org/bml"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Host API that validates a project and returns a ValidateReport
+  </is>
+  <documentation>
+    # Host API that validates a project and returns a ValidateReport
+
+    Public entry validateProject(options) → ValidateReport (synchronous). Same validate
+    sets as RunValidate: default project sources, all = entire registry, file = parse +
+    compileBmlToBom against the full registry. Bootstrap diagnostics get origin bootstrap,
+    parse and semantic diagnostics origin validate. file with all, or a missing file,
+    yield BML_CLI_USAGE / BML_CLI_FILE_NOT_FOUND with origin cli.
+  </documentation>
+  <references>
+    <see type="clicap:RunValidate" relation="SeeAlso" />
+    <see type="clicap:FormatValidateReport" relation="SeeAlso" />
+  </references>
+  <properties>
+    <options type="cliapi:ValidateProjectOptions">
+      <documentation>
+        rootDir and optional file, all, src, libraries. (required)
+      </documentation>
+    </options>
+    <result type="cliapi:ValidateReport">
+      <documentation>
+        ValidateReport. (required)
+      </documentation>
+    </result>
+  </properties>
+</clicap:ValidateProject>

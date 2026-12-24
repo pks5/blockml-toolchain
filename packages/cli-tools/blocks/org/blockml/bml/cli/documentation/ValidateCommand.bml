@@ -14,7 +14,7 @@
   <documentation>
     <![CDATA[
     Syntax:
-        blockml validate [file] [--all] [--src dir] [--libraries a,b] [--verbose]
+        blockml validate [file] [--all] [--src dir] [--libraries a,b] [--verbose] [--json]
     
         Single file: parse + compileBmlToBom against the full project registry.
         Default (no file, no --all): semantic-validate project sources only (this package srcDir
@@ -31,9 +31,13 @@
         Exit 0 on success; 1 on diagnostic errors; 2 on config errors.
         After diagnostics, always: Validation succeeded|failed. Tested N block(s), M with errors, W warning(s), R recommendation(s).
         M is unique filePaths among printed error diagnostics (parse + semantic), not only semantic validate() failures.
+
+        All variants run through clicap:ValidateProject and produce a cliapi:ValidateReport.
+        Text output is clicap:FormatValidateReport of that report; --json prints the report
+        as the only stdout content (--verbose ignored), with unchanged exit codes.
     
     Printed help:
-    Usage: blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose]
+    Usage: blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose] [--json]
            blockml validate --help
     
     When: check the model after edits. Ordinary project work.
@@ -49,11 +53,17 @@
     Flags:
       --all         entire reachable corpus, including npm
       --verbose     print srcDir, seeds, index, graph, validate set, registry files
+      --json        print one ValidateReport JSON document on stdout instead of text (--verbose is ignored)
       --src / --libraries   corpus overrides
     
     Exit 0 on success; 1 on diagnostic errors; 2 on config errors.
     After diagnostics: Validation succeeded|failed. Tested N block(s), M with errors, W warning(s), R recommendation(s).
     Do not ignore validation errors caused by your changes.
+
+    JSON (--json), for every variant and also on exit 1 and 2:
+      { success, blocksTested, blocksWithErrors, diagnostics[] }
+      diagnostics[]: { severity, code, message, source { file, line, column }, origin }
+      source.file is absolute. origin: bootstrap | validate | cli (usage errors, code BML_CLI_*).
     
     Related: search, inspect.
     ]]>

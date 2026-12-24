@@ -358,6 +358,66 @@ describe("compileToOutput rendering", () => {
       expect(result.success).toBe(true);
     }
   });
+
+  it("tags diagnostic origins where they arise", () => {
+    const origins = (diagnostics: Diagnostic[]) =>
+      Object.fromEntries(diagnostics.map((d) => [d.code, d.origin]));
+
+    const document = compileBmlToOutput(
+      { source: block("com.test.doc", "Solo", "core:NoSuchType"), filePath: "Solo.bml" },
+      "session",
+      { typeRegistry: new TypeRegistry() },
+    );
+    expect(origins(document.diagnostics)).toMatchObject({
+      BML_UNKNOWN_BASE_TYPE: "validate",
+      BML_SESSION_REQUEST: "target",
+    });
+
+    writeFileSync(join(TMP, "blocks/com/test/lib/Broken.bml"), "<block");
+    const corpus = compileToOutput(
+      { scope: { kind: "corpus", roots: [join(TMP, "blocks")] } },
+      "session",
+      { rootDir: TMP },
+    );
+    const broken = corpus.diagnostics.filter((d) => d.source.file.endsWith("Broken.bml"));
+    expect(broken.length).toBeGreaterThan(0);
+    expect(broken.every((d) => d.origin === "bootstrap")).toBe(true);
+
+    const empty = compileToOutput({ scope: { kind: "corpus" } }, "session", {}, { rootDir: TMP });
+    expect(empty.diagnostics).toEqual([
+      expect.objectContaining({ code: "BML_COMPILE_SCOPE_EMPTY", origin: "cli" }),
+    ]);
+    const unknown = compileToOutput({ scope: { kind: "corpus", roots: ["x"] } }, "missing");
+    expect(unknown.diagnostics).toEqual([
+      expect.objectContaining({ code: "BML_UNKNOWN_TARGET", origin: "cli" }),
+    ]);
+  });
+
+  it("keeps an origin a target already set", () => {
+    clearTargets();
+    registerTarget({
+      name: "preset",
+      accepts: ["document"],
+      render: () => ({
+        files: [{ path: "x.txt", content: "x" }],
+        diagnostics: [
+          {
+            severity: "warning",
+            code: "BML_PRESET",
+            message: "preset",
+            source: { file: "<memory>", line: 1, column: 1 },
+            origin: "cli",
+          },
+        ],
+      }),
+    });
+    const result = compileBmlToOutput(
+      { source: block("com.test.doc", "Solo"), filePath: "Solo.bml" },
+      "preset",
+      { typeRegistry: new TypeRegistry() },
+    );
+    expect(result.diagnostics.find((d) => d.code === "BML_PRESET")?.origin).toBe("cli");
+  });
 });
 
 describe("compileBomToOutput", () => {

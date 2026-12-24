@@ -262,6 +262,20 @@
       ]
     },
     {
+      "fqn": "org.blockml.bml.bom.common.DiagnosticOrigin",
+      "tsExport": "DiagnosticOrigin",
+      "pkg": "common",
+      "abstract": false,
+      "baseType": "bom:UrmodellType",
+      "fields": [
+        {
+          "name": "value",
+          "type": "type:Text",
+          "required": true
+        }
+      ]
+    },
+    {
       "fqn": "org.blockml.bml.bom.common.Diagnostic",
       "tsExport": "Diagnostic",
       "pkg": "common",
@@ -287,6 +301,11 @@
           "name": "source",
           "type": "bomcommon:SourceLocation",
           "required": true
+        },
+        {
+          "name": "origin",
+          "type": "bomcommon:DiagnosticOrigin",
+          "required": false
         }
       ]
     },
@@ -2169,7 +2188,8 @@
     "XmlNodeKind": "string-literal-union",
     "CharacterDataForm": "string-literal-union",
     "EmptyElementForm": "string-literal-union",
-    "DiagnosticSeverity": "string-literal-union"
+    "DiagnosticSeverity": "string-literal-union",
+    "DiagnosticOrigin": "string-literal-union"
   },
   "unions": {
     "MemberDefinition": [

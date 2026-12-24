@@ -1,9 +1,9 @@
 /** Short syntax printed on configuration errors. Not the --help page. */
 export const USAGE =
-  "Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b]\n" +
-  "       blockml compile fatblock [--include a,b] [--out dir] [--per-package]\n" +
-  "       blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir]\n" +
-  "       blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose]\n" +
+  "Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b] [--json]\n" +
+  "       blockml compile fatblock [--include a,b] [--out dir] [--per-package] [--json]\n" +
+  "       blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir] [--json]\n" +
+  "       blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose] [--json]\n" +
   "       blockml search <query> [--json] [--limit n] [--src dir] [--libraries a,b]\n" +
   "       blockml search index [--force] [--src dir] [--libraries a,b]\n" +
   "       blockml graph index [--force] [--src dir] [--libraries a,b]\n" +
@@ -90,13 +90,15 @@ Commands:
   agents-md   Rewrite AGENTS.md from AgentInstructions blocks.
               blockml agents-md generate [--src dir]
   validate    Parser + semantic check. Default: project sources, not npm.
-              blockml validate [--all] [<file>]
+              blockml validate [--all] [<file>] [--json]
   compile     Render derived output for a registered target.
-              blockml compile blockdoc|xsd|fatblock
+              blockml compile blockdoc|xsd|fatblock [--json]
   transform   Run a ModelTransformation.
               blockml transform apply <execution-fqn> [--library path]
 
 Shared flags: --src dir, --libraries a,b, --json, --help / -h
+--json prints exactly one JSON document on stdout: results for search, scan, inspect, and graph;
+a report { success, diagnostics[], … } for validate and compile, also on exit 1 and 2. Exit codes are unchanged.
 Corpus for search, scan, inspect, and graph is the same as validate --all.
 Exit codes: 0 success, 1 diagnostic errors, 2 usage or configuration error.
 
@@ -222,7 +224,7 @@ graph schema names the Ladybug Cypher subset (no type(), no shortestPath()) and 
 Related: search, inspect.`;
 
 /** Printed help. SSOT: org.blockml.bml.cli.documentation.ValidateCommand */
-export const VALIDATE_HELP = `Usage: blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose]
+export const VALIDATE_HELP = `Usage: blockml validate [--all] [<file>] [--src dir] [--libraries a,b] [--verbose] [--json]
        blockml validate --help
 
 When: check the model after edits. Ordinary project work.
@@ -238,18 +240,24 @@ No target bootstrap. No output files written.
 Flags:
   --all         entire reachable corpus, including npm
   --verbose     print srcDir, seeds, index, graph, validate set, registry files
+  --json        print one ValidateReport JSON document on stdout instead of text (--verbose is ignored)
   --src / --libraries   corpus overrides
 
 Exit 0 on success; 1 on diagnostic errors; 2 on config errors.
 After diagnostics: Validation succeeded|failed. Tested N block(s), M with errors, W warning(s), R recommendation(s).
 Do not ignore validation errors caused by your changes.
 
+JSON (--json), for every variant and also on exit 1 and 2:
+  { success, blocksTested, blocksWithErrors, diagnostics[] }
+  diagnostics[]: { severity, code, message, source { file, line, column }, origin }
+  source.file is absolute. origin: bootstrap | validate | cli (usage errors, code BML_CLI_*).
+
 Related: search, inspect.`;
 
 /** Printed help. SSOT: org.blockml.bml.cli.documentation.CompileCommand */
-export const COMPILE_HELP = `Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b]
-       blockml compile fatblock [--include a,b] [--out dir] [--per-package]
-       blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir]
+export const COMPILE_HELP = `Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b] [--json]
+       blockml compile fatblock [--include a,b] [--out dir] [--per-package] [--json]
+       blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir] [--json]
        blockml compile --help
 
 When: a companion is a compile target. Change BML first, then recompile. Do not patch compile output to fix the model. Companions with no target are updated by direct edit after the BML change.
@@ -261,8 +269,17 @@ Flags:
   --src / --libraries   corpus overrides
   --include a,b     fatblock embed include patterns
   --per-package     one {hostFqn}.fat.bml per local package with blockml.library (fatblock only; not with host file or --src)
+  --json            print one CompileReport JSON document on stdout instead of text
 
 fatblock without a host file uses package.json blockml.library as host.
+
+JSON (--json), also on exit 1 and 2 (usage and configuration errors):
+  { success, target, rootDir, outDir?, written, diagnostics[], files[] }
+  files[]: { path, absolutePath, rootFile } — path is relative to outDir, or to the project root when rootFile is true
+  diagnostics[]: { severity, code, message, source { file, line, column }, origin }
+  source.file is absolute. origin: bootstrap | validate | target | cli (usage and configuration, code BML_CLI_* for exit 2)
+  --per-package --json: { success, target, diagnostics[], packages: [{ package, packageDir, report }] }
+Exit codes are the same with and without --json.
 
 Related: validate.`;
 

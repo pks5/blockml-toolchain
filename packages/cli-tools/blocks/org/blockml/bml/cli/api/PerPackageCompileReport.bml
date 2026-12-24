@@ -1,0 +1,51 @@
+<!--CLI API — PerPackageCompileReport
+  FQN: org.blockml.bml.cli.api.PerPackageCompileReport-->
+<cliapi:PerPackageCompileReport xmlns="http://blockml.org/bml"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Machine-readable outcome of blockml compile --per-package
+  </is>
+  <documentation>
+    <![CDATA[
+    Printed by blockml compile <target> --per-package --json and returned by
+    compileProjectPackages.
+
+    Always this object shape — also for usage errors, which leave packages empty and put
+    the BML_CLI_* diagnostic into diagnostics.
+
+    Exit code:
+    • 2 — BML_CLI_* error at this level
+    • otherwise the worst package exit code
+    • 1 — all packages succeeded but none produced a file
+    ]]>
+  </documentation>
+  <properties>
+    <success type="type:Boolean">
+      <documentation>
+        True when every package report succeeded and at least one file was written or planned. (required)
+      </documentation>
+    </success>
+    <target type="type:Text">
+      <documentation>
+        Requested target name. (required)
+      </documentation>
+    </target>
+    <diagnostics type="bomcommon:Diagnostic[]">
+      <documentation>
+        Run-level diagnostics (origin cli) not tied to one package. (required)
+      </documentation>
+    </diagnostics>
+    <packages type="cliapi:PackageCompileReport[]">
+      <documentation>
+        One entry per local package with blockml.library, in package order. (required)
+      </documentation>
+    </packages>
+  </properties>
+</cliapi:PerPackageCompileReport>

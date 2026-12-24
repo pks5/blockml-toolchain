@@ -11,6 +11,7 @@ export type {
   XmlRenderingBlock,
   XmlRenderingMember,
   DiagnosticSeverity,
+  DiagnosticOrigin,
   Diagnostic,
 } from "./types/common.js";
 

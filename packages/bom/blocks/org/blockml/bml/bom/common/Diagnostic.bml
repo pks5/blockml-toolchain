@@ -35,5 +35,10 @@
         source (required). TS type: bomcommon:SourceLocation.
       </documentation>
     </source>
+    <origin type="bomcommon:DiagnosticOrigin">
+      <documentation>
+        Producing pipeline stage; set by compiler runtime and CLI. (optional)
+      </documentation>
+    </origin>
   </properties>
 </bomcommon:Diagnostic>

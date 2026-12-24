@@ -45,6 +45,14 @@ const EXPECTED_API_BLOCKS = [
   "CliBootstrapOptions",
   "InitProjectOptions",
   "InitProjectResult",
+  "OutputFileEntry",
+  "WriteOutputResult",
+  "CompileProjectOptions",
+  "CompileReport",
+  "PackageCompileReport",
+  "PerPackageCompileReport",
+  "ValidateProjectOptions",
+  "ValidateReport",
 ];
 
 const EXPECTED_CAPABILITIES = [
@@ -70,6 +78,12 @@ const EXPECTED_CAPABILITIES = [
   "WriteOutputFiles",
   "DefaultOutDir",
   "WorkspaceRoot",
+  "CompileProject",
+  "CompileProjectPackages",
+  "ValidateProject",
+  "FormatCompileReport",
+  "FormatValidateReport",
+  "AppendReportDiagnostics",
 ];
 
 function walkBmlFiles(dir: string): string[] {
@@ -150,6 +164,11 @@ describe("CLI BML library", () => {
     expect(index).toContain("formatDiagnostic");
     expect(index).toContain("writeCliOutput");
     expect(index).toContain("validateFilesAgainstXsd");
+    expect(index).toContain("compileProject");
+    expect(index).toContain("compileProjectPackages");
+    expect(index).toContain("validateProject");
+    expect(index).toContain("formatCompileReport");
+    expect(index).toContain("appendReportDiagnostics");
 
     const loadConfig = readFileSync(join(pkgRoot, "src/load-config.ts"), "utf8");
     expect(loadConfig).toContain("packageSrcDirName");

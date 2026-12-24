@@ -25,6 +25,9 @@
     Registry is passed through unchanged; host owns registry contents.
     
     Synthetic CompileRequest uses scope kind document and optional targetOptions.
+
+    Diagnostic.origin: cli for missing registry, unknown target, and scope mismatch;
+    validate for ValidateRegistryDocuments; target for validateRequest and render.
   </documentation>
   <references>
     <see type="runcap:CompileToOutput" relation="SeeAlso" />

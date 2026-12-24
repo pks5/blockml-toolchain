@@ -1,0 +1,42 @@
+<!--CLI API — OutputFileEntry
+  FQN: org.blockml.bml.cli.api.OutputFileEntry-->
+<cliapi:OutputFileEntry xmlns="http://blockml.org/bml"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    One written or planned RenderOutput file with its absolute location
+  </is>
+  <documentation>
+    Shared by WriteOutputResult.files and CompileReport.files. Order: RenderOutput.files,
+    then rootFiles.
+  </documentation>
+  <properties>
+    <path type="type:Text">
+      <documentation>
+        RenderOutputFile.path as emitted by the target — relative to outDir, or to rootDir
+        when rootFile is true. (required)
+      </documentation>
+    </path>
+    <absolutePath type="type:Text">
+      <documentation>
+        Absolute file system path. (required)
+      </documentation>
+    </absolutePath>
+    <rootFile type="type:Boolean">
+      <documentation>
+        True for RenderOutput.rootFiles entries (e.g. catalog.xml). (required)
+      </documentation>
+    </rootFile>
+    <content type="type:Text">
+      <documentation>
+        File content. Only on CompileReport.files when the report was produced with
+        write false. (optional)
+      </documentation>
+    </content>
+  </properties>
+</cliapi:OutputFileEntry>

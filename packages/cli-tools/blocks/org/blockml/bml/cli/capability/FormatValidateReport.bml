@@ -1,0 +1,39 @@
+<!--CLI Capability — FormatValidateReport
+  FQN: org.blockml.bml.cli.capability.FormatValidateReport-->
+<clicap:FormatValidateReport xmlns="http://blockml.org/bml"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Human-readable validate lines and exit code from a ValidateReport
+  </is>
+  <documentation>
+    # Human-readable validate lines and exit code from a ValidateReport
+
+    formatValidateReport(report) → CliOutputLine[]; validateReportExitCode(report) → 0|1|2.
+    Diagnostics first (BML_CLI_* as plain message), then unless a BML_CLI_* error exists:
+    Validation succeeded|failed. Tested N block(s), M with errors, W warning(s),
+    R recommendation(s). M is report.blocksWithErrors.
+  </documentation>
+  <references>
+    <see type="clicap:ValidateProject" relation="SeeAlso" />
+    <see type="clicap:RunValidate" relation="SeeAlso" />
+  </references>
+  <properties>
+    <report type="cliapi:ValidateReport">
+      <documentation>
+        ValidateReport. (required)
+      </documentation>
+    </report>
+    <lines type="type:Text">
+      <documentation>
+        CliOutputLine[] with kind and uncolored text. (required)
+      </documentation>
+    </lines>
+  </properties>
+</clicap:FormatValidateReport>

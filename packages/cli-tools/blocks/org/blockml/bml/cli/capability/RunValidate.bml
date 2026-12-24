@@ -30,6 +30,9 @@
     Block = unique filePath. M counts unique filePaths among error diagnostics
     (parse + semantic). W and R count warning/recommendation diagnostics.
     XSD is not part of this command.
+
+    Delegates to ValidateProject and prints FormatValidateReport lines, or with --json only
+    the ValidateReport JSON (no --verbose sections). Exit code is validateReportExitCode.
   </documentation>
   <references>
     <see type="clidocumentation:ValidateCommand" relation="SeeAlso" />

@@ -15,6 +15,12 @@
   </is>
   <documentation>
     C2: getTarget → optional validateRequest → ResolveScope → scopeAccepts → bootstrapForScope → (document: ValidateRegistryDocuments) → BuildRenderSession → CreateRenderContext → target.render. Emits BML_UNKNOWN_TARGET / BML_TARGET_SCOPE_MISMATCH.
+
+    Tags every diagnostic with Diagnostic.origin:
+    • cli — request and scope errors
+    • bootstrap — library/corpus registry
+    • validate — host document and ValidateRegistryDocuments
+    • target — validateRequest and render
   </documentation>
   <references>
     <see type="rundocumentation:PublicApi" relation="SeeAlso" />

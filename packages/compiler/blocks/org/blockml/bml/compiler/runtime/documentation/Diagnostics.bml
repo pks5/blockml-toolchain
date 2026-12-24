@@ -24,6 +24,17 @@
     BML_MISSING_TYPE_REGISTRY — compileBomToOutput called without typeRegistry.
     
     Parse/validate diagnostics are forwarded from parser/validator.
+
+    ## Origin
+
+    compileToOutput, compileBomToOutput, and renderWithTarget set Diagnostic.origin
+    (bomcommon:DiagnosticOrigin) where a diagnostic arises; an origin set upstream is kept:
+
+    - cli — BML_UNKNOWN_TARGET, BML_TARGET_SCOPE_MISMATCH, BML_COMPILE_SCOPE_EMPTY,
+      BML_MISSING_TYPE_REGISTRY (request and configuration errors)
+    - bootstrap — bootstrapTypeRegistry for library and corpus scope
+    - validate — host document compileBmlToBom and ValidateRegistryDocuments
+    - target — validateRequest and RenderOutput.diagnostics
     
     success on CompilerResult is false if any diagnostic has severity error.
     

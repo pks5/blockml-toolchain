@@ -1,0 +1,70 @@
+<!--CLI API — CompileReport
+  FQN: org.blockml.bml.cli.api.CompileReport-->
+<cliapi:CompileReport xmlns="http://blockml.org/bml"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clidocumentation="org.blockml.bml.cli.documentation"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Machine-readable outcome of one compile run
+  </is>
+  <documentation>
+    Returned by compileProject and printed by blockml compile --json. Plain JSON data.
+    The human-readable compile output is formatted from this report (formatCompileReport),
+    and the exit code follows from it:
+
+    • 2 — a diagnostic with a BML_CLI_* code and severity error (usage or configuration)
+    • 0 — success
+    • 1 — otherwise
+
+    Usage and configuration errors still yield a report with success false and a
+    Diagnostic of origin cli.
+  </documentation>
+  <references>
+    <see type="clidocumentation:ExitCodesAndDiagnostics" relation="SeeAlso" />
+  </references>
+  <properties>
+    <success type="type:Boolean">
+      <documentation>
+        True when no error diagnostic exists and the target produced output. (required)
+      </documentation>
+    </success>
+    <target type="type:Text">
+      <documentation>
+        Requested target name; empty when none was given. (required)
+      </documentation>
+    </target>
+    <rootDir type="type:Text">
+      <documentation>
+        Absolute project root the run was resolved against. (required)
+      </documentation>
+    </rootDir>
+    <outDir type="type:Text">
+      <documentation>
+        Absolute output directory; omitted when the run stopped before resolving it. (optional)
+      </documentation>
+    </outDir>
+    <written type="type:Boolean">
+      <documentation>
+        True when files were written to disk. False with write false or on failure. (required)
+      </documentation>
+    </written>
+    <diagnostics type="bomcommon:Diagnostic[]">
+      <documentation>
+        All diagnostics with Diagnostic.origin set and source.file absolute (resolved
+        against rootDir). Pseudo-files in angle brackets (e.g. &lt;memory&gt;) are kept. (required)
+      </documentation>
+    </diagnostics>
+    <files type="cliapi:OutputFileEntry[]">
+      <documentation>
+        Written (written true) or planned files; empty when the target produced no
+        output. content is set only when the run used write false. (required)
+      </documentation>
+    </files>
+  </properties>
+</cliapi:CompileReport>

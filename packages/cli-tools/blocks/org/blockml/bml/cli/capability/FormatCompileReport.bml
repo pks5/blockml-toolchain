@@ -1,0 +1,53 @@
+<!--CLI Capability — FormatCompileReport
+  FQN: org.blockml.bml.cli.capability.FormatCompileReport-->
+<clicap:FormatCompileReport xmlns="http://blockml.org/bml"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Human-readable compile lines and exit code from a CompileReport
+  </is>
+  <documentation>
+    # Human-readable compile lines and exit code from a CompileReport
+
+    formatCompileReport(report) → CliOutputLine[]; compileReportExitCode(report) → 0|1|2.
+    Same text blockml compile prints without --json:
+
+    - BML_CLI_* diagnostics print as their plain message; other diagnostics via
+      FormatDiagnostic (CLI17).
+    - No status line after a BML_CLI_* error.
+    - Success: Compilation succeeded. Wrote ABSOLUTE-PATH for exactly one file, else
+      Wrote N file(s) to OUTDIR/ and ROOT-FILES.
+    - Failure: Compilation failed with K error(s). No files and no error diagnostics →
+      Compilation failed: no output files produced.
+
+    Exit code: 2 on a BML_CLI_* error, 0 on success, else 1. The CLI adds its USAGE text
+    after BML_CLI_USAGE, BML_CLI_MISSING_HOST_FILE, and BML_CLI_MISSING_SRC.
+
+    For cliapi:PerPackageCompileReport: formatPerPackageCompileReport(report) prints a
+    TARGET PACKAGE: header before each package's lines (no per-package success line) and
+    one summary line; perPackageCompileReportExitCode(report) follows the rules on
+    PerPackageCompileReport. Without write, the success lines say Planned instead of Wrote.
+  </documentation>
+  <references>
+    <see type="clicap:FormatDiagnostic" relation="SeeAlso" />
+    <see type="clicap:CompileProject" relation="SeeAlso" />
+  </references>
+  <properties>
+    <report type="cliapi:CompileReport">
+      <documentation>
+        CompileReport. (required)
+      </documentation>
+    </report>
+    <lines type="type:Text">
+      <documentation>
+        CliOutputLine[] with kind and uncolored text. (required)
+      </documentation>
+    </lines>
+  </properties>
+</clicap:FormatCompileReport>

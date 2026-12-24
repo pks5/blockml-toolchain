@@ -1,0 +1,44 @@
+<!--CLI Capability — AppendReportDiagnostics
+  FQN: org.blockml.bml.cli.capability.AppendReportDiagnostics-->
+<clicap:AppendReportDiagnostics xmlns="http://blockml.org/bml"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:clicap="org.blockml.bml.cli.capability"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Add host diagnostics to a CompileReport
+  </is>
+  <documentation>
+    # Add host diagnostics to a CompileReport
+
+    appendReportDiagnostics(report, diagnostics) → new CompileReport. For external hosts
+    that run their own checks before or after compileProject. Appends the diagnostics
+    with source.file made absolute against report.rootDir; success becomes false when an
+    appended diagnostic has severity error. Does not mutate the input. The host chooses
+    Diagnostic.origin.
+  </documentation>
+  <references>
+    <see type="clicap:CompileProject" relation="SeeAlso" />
+  </references>
+  <properties>
+    <report type="cliapi:CompileReport">
+      <documentation>
+        Report to extend. (required)
+      </documentation>
+    </report>
+    <diagnostics type="bomcommon:Diagnostic[]">
+      <documentation>
+        Host diagnostics. (required)
+      </documentation>
+    </diagnostics>
+    <result type="cliapi:CompileReport">
+      <documentation>
+        Extended report. (required)
+      </documentation>
+    </result>
+  </properties>
+</clicap:AppendReportDiagnostics>

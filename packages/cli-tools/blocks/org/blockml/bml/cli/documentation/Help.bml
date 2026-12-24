@@ -57,13 +57,15 @@
       agents-md   Rewrite AGENTS.md from AgentInstructions blocks.
                   blockml agents-md generate [--src dir]
       validate    Parser + semantic check. Default: project sources, not npm.
-                  blockml validate [--all] [<file>]
+                  blockml validate [--all] [<file>] [--json]
       compile     Render derived output for a registered target.
-                  blockml compile blockdoc|xsd|fatblock
+                  blockml compile blockdoc|xsd|fatblock [--json]
       transform   Run a ModelTransformation.
                   blockml transform apply <execution-fqn> [--library path]
     
     Shared flags: --src dir, --libraries a,b, --json, --help / -h
+    --json prints exactly one JSON document on stdout: results for search, scan, inspect, and graph;
+    a report { success, diagnostics[], … } for validate and compile, also on exit 1 and 2. Exit codes are unchanged.
     Corpus for search, scan, inspect, and graph is the same as validate --all.
     Exit codes: 0 success, 1 diagnostic errors, 2 usage or configuration error.
     

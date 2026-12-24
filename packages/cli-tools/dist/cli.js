@@ -1,14 +1,12 @@
 #!/usr/bin/env node
-import { bootstrapFullProjectRegistry, rootFqnByFilePath, } from "@blockml/framework";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { rootFqnByFilePath } from "@blockml/framework";
+import { realpathSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileBmlToBom, compileToOutput, getTarget, registeredTargetNames, validateRegistryDocuments, } from "@blockml/compiler";
-import { bootstrapTargets, getMergedTargetOptions, getTargetCliHints, } from "./bootstrap-targets.js";
-import { bootstrapProjectTypeRegistry, projectIdentityLibraryPath, projectLibrarySeeds, shouldSeedWorkspaceCore, workspaceCoreLibraryPath, } from "./bootstrap-type-registry.js";
-import { diagnosticKind, formatCliOutput, pushLines, writeCliOutput, } from "./cli-style.js";
+import { formatCliOutput, pushLines, writeCliOutput } from "./cli-style.js";
+import { compileProject, compileProjectPackages, compileReportExitCode, formatCompileReport, formatPerPackageCompileReport, perPackageCompileReportExitCode, } from "./compile-project.js";
 import { loadConfig } from "./load-config.js";
-import { projectLibraryPackageDirs, projectLibraryPackageRoots, projectSourceRoots, registryFilesUnderRoots } from "./project-sources.js";
+import { cliDiagnostic, formatDiagnostic, USAGE_CLI_CODES } from "./reports.js";
 import { runSearch } from "./run-search.js";
 import { runScan } from "./run-scan.js";
 import { runGraph } from "./run-graph.js";
@@ -18,21 +16,8 @@ import { initProject } from "./run-init.js";
 import { updateProject } from "./run-update.js";
 import { generateAgentsMd } from "./run-agents-md.js";
 import { defaultTransformAgent, runTransform } from "./run-transform.js";
-import { writeOutputFiles } from "./write-output.js";
+import { formatValidateReport, runValidateProject, validateReportExitCode, } from "./validate-project.js";
 import { AGENTS_MD_USAGE, GRAPH_USAGE, INSPECT_USAGE, SCAN_USAGE, SEARCH_USAGE, USAGE, helpFor, } from "./help.js";
-function workspaceRoot(from) {
-    let dir = resolve(from);
-    for (;;) {
-        if (existsSync(join(dir, "node_modules/@blockml/core"))) {
-            return dir;
-        }
-        const parent = dirname(dir);
-        if (parent === dir) {
-            return from;
-        }
-        dir = parent;
-    }
-}
 export function parseArgs(argv) {
     const args = [...argv];
     const result = {};
@@ -239,52 +224,7 @@ export function parseArgs(argv) {
     }
     return result;
 }
-export function formatDiagnostic(d) {
-    const loc = d.source ? `${d.source.file}:${d.source.line}` : "";
-    return `${d.severity} ${d.code} ${loc} — ${d.message}`;
-}
-function printDiagnostics(diagnostics, lines) {
-    for (const d of diagnostics) {
-        pushLines(lines, formatDiagnostic(d), diagnosticKind(d.severity));
-    }
-}
-function errorCount(diagnostics) {
-    return diagnostics.filter((d) => d.severity === "error").length;
-}
-function countBySeverity(diagnostics, severity) {
-    return diagnostics.filter((d) => d.severity === severity).length;
-}
-/** Unique files with error diagnostics (parse + semantic). Unlocated errors count as one block. */
-function countBlocksWithErrors(diagnostics) {
-    const files = new Set();
-    let unlocated = 0;
-    for (const d of diagnostics) {
-        if (d.severity !== "error") {
-            continue;
-        }
-        const file = d.source?.file;
-        if (file) {
-            files.add(file);
-        }
-        else {
-            unlocated += 1;
-        }
-    }
-    if (files.size > 0) {
-        return files.size;
-    }
-    return unlocated > 0 ? 1 : 0;
-}
-function printValidateOutcome(lines, blocksTested, failed, diagnostics) {
-    const word = blocksTested === 1 ? "block" : "blocks";
-    const status = failed ? "failed" : "succeeded";
-    const blocksWithErrors = countBlocksWithErrors(diagnostics);
-    const warnings = countBySeverity(diagnostics, "warning");
-    const recommendations = countBySeverity(diagnostics, "recommendation");
-    const warningWord = warnings === 1 ? "warning" : "warnings";
-    const recWord = recommendations === 1 ? "recommendation" : "recommendations";
-    pushLines(lines, `Validation ${status}. Tested ${blocksTested} ${word}, ${blocksWithErrors} with errors, ${warnings} ${warningWord}, ${recommendations} ${recWord}.`, failed ? "error" : "success");
-}
+export { formatDiagnostic };
 function printNamedList(lines, title, items) {
     pushLines(lines, `${title}:`, "info");
     if (items.length === 0) {
@@ -295,379 +235,108 @@ function printNamedList(lines, title, items) {
         pushLines(lines, `  ${item}`, "info");
     }
 }
-function printValidateSources(lines, srcDir, bootstrap, validateFiles) {
-    const trace = bootstrap.trace;
+function printValidateSources(lines, trace) {
+    const { bootstrap, validateFiles } = trace;
+    const bootstrapTrace = bootstrap.trace;
     const registryFiles = [...rootFqnByFilePath(bootstrap.registry).keys()].sort();
-    pushLines(lines, `srcDir: ${srcDir}`, "info");
-    printNamedList(lines, "seeds", trace?.seeds ?? []);
-    printNamedList(lines, "index (search only)", trace?.searchRoots ?? []);
-    printNamedList(lines, "graph", trace?.librariesVisited ?? []);
+    pushLines(lines, `srcDir: ${trace.srcDir}`, "info");
+    printNamedList(lines, "seeds", bootstrapTrace?.seeds ?? []);
+    printNamedList(lines, "index (search only)", bootstrapTrace?.searchRoots ?? []);
+    printNamedList(lines, "graph", bootstrapTrace?.librariesVisited ?? []);
     printNamedList(lines, `validate (${validateFiles.length})`, validateFiles);
     printNamedList(lines, `registry (${registryFiles.length})`, registryFiles);
-    if (trace?.skippedCoveredRoots.length) {
-        printNamedList(lines, "skipped (covered by srcDir)", trace.skippedCoveredRoots);
+    if (bootstrapTrace?.skippedCoveredRoots.length) {
+        printNamedList(lines, "skipped (covered by srcDir)", bootstrapTrace.skippedCoveredRoots);
     }
 }
-function printCompileSuccess(lines, wrote) {
-    pushLines(lines, `Compilation succeeded. ${wrote}`, "success");
+function pushJson(lines, value) {
+    pushLines(lines, JSON.stringify(value, null, 2), "info");
 }
-function printCompileFailure(lines, diagnostics, noOutput) {
-    const errors = errorCount(diagnostics);
-    if (noOutput && errors === 0) {
-        pushLines(lines, "Compilation failed: no output files produced.", "error");
-        return;
+function pushUsageIfNeeded(lines, diagnostics) {
+    if (diagnostics.some((d) => d.severity === "error" && USAGE_CLI_CODES.has(d.code))) {
+        pushLines(lines, USAGE, "info");
     }
-    pushLines(lines, `Compilation failed with ${errors} error(s).`, "error");
-}
-function bootstrapOptsFromParsed(parsed, config, rootDir) {
-    const bootstrapOpts = { config, rootDir };
-    if (parsed.srcDir !== undefined) {
-        bootstrapOpts.srcDirOverride = parsed.srcDir;
-    }
-    if (parsed.libraries !== undefined) {
-        bootstrapOpts.librariesOverride = parsed.libraries;
-    }
-    return bootstrapOpts;
-}
-function isDocumentOnlyTarget(target) {
-    return (target.accepts.includes("document") &&
-        !target.accepts.some((kind) => kind === "library" || kind === "corpus" || kind === "auto"));
-}
-function resolveDefaultOutDir(target) {
-    return getTargetCliHints(target)?.outputDir ?? ".";
-}
-function resolveDocumentOutDir(target, parsed, rootDir, hostPath) {
-    if (parsed.outDir) {
-        return parsed.outDir;
-    }
-    const hints = getTargetCliHints(target);
-    if (hints?.outputDir) {
-        return hints.outputDir;
-    }
-    const hostDir = dirname(hostPath);
-    const rel = relative(rootDir, hostDir);
-    return rel || ".";
-}
-function applyDocumentTargetDefaults(target, parsed, rootDir) {
-    const hints = getTargetCliHints(target);
-    if (!parsed.file && hints?.defaultHostFromPackageLibrary) {
-        const identity = projectIdentityLibraryPath(rootDir);
-        if (identity) {
-            parsed.file = identity;
-        }
-    }
-    if (!parsed.srcDir && parsed.file && hints?.defaultSrcFromHostDir) {
-        const hostPath = resolve(rootDir, parsed.file);
-        const rel = relative(rootDir, dirname(hostPath));
-        parsed.srcDir = rel === "" ? "." : rel;
-    }
-}
-function bootstrapDocumentTypeRegistry(documentBootstrap, parsed, config, rootDir, wsRoot) {
-    if (documentBootstrap === "workspace-core") {
-        const extras = [
-            ...(parsed.libraries !== undefined
-                ? parsed.libraries
-                : (config.libraries ?? [])),
-        ];
-        const coreLibrary = workspaceCoreLibraryPath(wsRoot);
-        if (coreLibrary &&
-            shouldSeedWorkspaceCore(projectIdentityLibraryPath(rootDir), coreLibrary)) {
-            extras.push(coreLibrary);
-        }
-        const bootstrapOpts = { config, rootDir, librariesOverride: extras };
-        if (parsed.srcDir !== undefined) {
-            bootstrapOpts.srcDirOverride = parsed.srcDir;
-        }
-        return bootstrapProjectTypeRegistry(bootstrapOpts);
-    }
-    return bootstrapProjectTypeRegistry(bootstrapOptsFromParsed(parsed, config, rootDir));
-}
-function buildDocumentTargetOptions(target, parsed, wsRoot, absSrc) {
-    const base = { ...(getMergedTargetOptions(target) ?? {}) };
-    if (absSrc) {
-        base.srcDir = absSrc;
-        base.rootDir = wsRoot;
-    }
-    if (parsed.include !== undefined) {
-        base.include = parsed.include;
-    }
-    return base;
 }
 function runValidate(parsed, rootDir, lines) {
-    if (parsed.file && parsed.all) {
-        pushLines(lines, "Specify either <file> or --all, not both.", "error");
-        pushLines(lines, USAGE, "info");
-        return 2;
-    }
-    const config = loadConfig(rootDir);
-    const srcDir = parsed.srcDir ?? config.srcDir ?? "blocks";
-    const projectRoots = projectSourceRoots(rootDir, srcDir);
-    const bootstrap = bootstrapFullProjectRegistry({
+    const { report, trace } = runValidateProject({
         rootDir,
-        srcDir,
-        libraries: parsed.libraries ?? config.libraries ?? [],
+        ...(parsed.file !== undefined ? { file: parsed.file } : {}),
+        ...(parsed.all ? { all: true } : {}),
+        ...(parsed.srcDir !== undefined ? { src: parsed.srcDir } : {}),
+        ...(parsed.libraries !== undefined ? { libraries: parsed.libraries } : {}),
     });
-    const registryFiles = [...rootFqnByFilePath(bootstrap.registry).keys()].sort();
-    let validateFiles;
-    if (parsed.file) {
-        validateFiles = [resolve(rootDir, parsed.file)];
+    if (parsed.json) {
+        pushJson(lines, report);
+        return validateReportExitCode(report);
     }
-    else if (parsed.all) {
-        validateFiles = registryFiles;
+    if (parsed.verbose && trace) {
+        printValidateSources(lines, trace);
     }
-    else {
-        validateFiles = registryFilesUnderRoots(bootstrap.registry, projectRoots);
-    }
-    if (parsed.verbose) {
-        printValidateSources(lines, resolve(rootDir, srcDir), bootstrap, validateFiles);
-    }
-    if (parsed.file) {
-        const filePath = resolve(rootDir, parsed.file);
-        if (!existsSync(filePath)) {
-            pushLines(lines, `File not found: ${parsed.file}`, "error");
-            return 2;
-        }
-        const source = readFileSync(filePath, "utf8");
-        const result = compileBmlToBom({ source, filePath }, { typeRegistry: bootstrap.registry, rootDir });
-        const diagnostics = [...bootstrap.diagnostics, ...result.diagnostics];
-        printDiagnostics(diagnostics, lines);
-        const failed = diagnostics.some((d) => d.severity === "error");
-        printValidateOutcome(lines, 1, failed, diagnostics);
-        return failed ? 1 : 0;
-    }
-    const validated = parsed.all
-        ? validateRegistryDocuments(bootstrap.registry)
-        : validateRegistryDocuments(bootstrap.registry, validateFiles);
-    const diagnostics = [...bootstrap.diagnostics, ...validated.diagnostics];
-    printDiagnostics(diagnostics, lines);
-    const failed = diagnostics.some((d) => d.severity === "error");
-    printValidateOutcome(lines, validated.blocksTested, failed, diagnostics);
-    return failed ? 1 : 0;
+    lines.push(...formatValidateReport(report));
+    pushUsageIfNeeded(lines, report.diagnostics);
+    return validateReportExitCode(report);
 }
-function perPackageOutDir(parsed, invocationRoot) {
-    if (parsed.outDir) {
-        return resolve(invocationRoot, parsed.outDir);
-    }
-    return resolve(invocationRoot);
-}
-async function compileDocumentOnce(target, parsed, rootDir, config, lines) {
-    applyDocumentTargetDefaults(target, parsed, rootDir);
-    const hints = getTargetCliHints(target);
-    if (hints?.requiresHostFile && !parsed.file) {
-        pushLines(lines, hints.defaultHostFromPackageLibrary
-            ? `${target} requires a host <file> argument or package.json blockml.library.`
-            : `${target} requires a host <file> argument.`, "error");
-        pushLines(lines, USAGE, "info");
-        return { code: 2 };
-    }
-    if (hints?.requiresSrcDir && !parsed.srcDir) {
-        pushLines(lines, `${target} requires --src <dir> for the embed candidate pool.`, "error");
-        pushLines(lines, USAGE, "info");
-        return { code: 2 };
-    }
-    const hostPath = resolve(rootDir, parsed.file);
-    if (!existsSync(hostPath)) {
-        pushLines(lines, `File not found: ${parsed.file}`, "error");
-        return { code: 2 };
-    }
-    const wsRoot = workspaceRoot(rootDir);
-    const absSrc = parsed.srcDir ? resolve(rootDir, parsed.srcDir) : undefined;
-    const bootstrap = bootstrapDocumentTypeRegistry(hints?.documentBootstrap, parsed, config, rootDir, wsRoot);
-    const source = readFileSync(hostPath, "utf8");
-    const outDir = resolveDocumentOutDir(target, parsed, rootDir, hostPath);
-    const targetOptions = buildDocumentTargetOptions(target, parsed, wsRoot, absSrc);
-    const result = compileToOutput({
-        scope: { kind: "document", document: { source, filePath: hostPath } },
-        targetOptions,
-    }, target, {
-        typeRegistry: bootstrap.registry,
+function compileOptionsFromParsed(parsed, rootDir) {
+    return {
         rootDir,
-        outputBasePath: resolve(rootDir, outDir),
-    });
-    const diagnostics = [...bootstrap.diagnostics, ...result.diagnostics];
-    printDiagnostics(diagnostics, lines);
-    const output = result.output;
-    const hasErrors = diagnostics.some((d) => d.severity === "error");
-    if (!result.success || hasErrors || !output?.files.length) {
-        printCompileFailure(lines, diagnostics, !output?.files.length && !hasErrors);
-        return { code: 1 };
-    }
-    writeOutputFiles(output, outDir, rootDir, {
-        cleanOutDir: false,
-    });
-    const wrote = resolve(rootDir, outDir, output.files[0].path);
-    return { code: 0, wrote };
-}
-async function runCompileDocument(target, parsed, rootDir, config, lines) {
-    const result = await compileDocumentOnce(target, parsed, rootDir, config, lines);
-    if (result.code === 0 && result.wrote) {
-        printCompileSuccess(lines, `Wrote ${result.wrote}`);
-    }
-    return result.code;
-}
-async function runCompilePerPackage(target, parsed, rootDir, lines) {
-    if (parsed.file) {
-        pushLines(lines, "--per-package cannot be combined with a host <file> argument.", "error");
-        pushLines(lines, USAGE, "info");
-        return 2;
-    }
-    if (parsed.srcDir) {
-        pushLines(lines, "--per-package cannot be combined with --src.", "error");
-        pushLines(lines, USAGE, "info");
-        return 2;
-    }
-    const packageDirs = projectLibraryPackageDirs(rootDir);
-    if (packageDirs.length === 0) {
-        pushLines(lines, "No packages with package.json blockml.library found.", "error");
-        return 2;
-    }
-    const wrote = [];
-    let worst = 0;
-    for (const pkgDir of packageDirs) {
-        const pkgParsed = { ...parsed };
-        delete pkgParsed.perPackage;
-        delete pkgParsed.file;
-        delete pkgParsed.srcDir;
-        pkgParsed.outDir = perPackageOutDir(parsed, rootDir);
-        const pkgConfig = loadConfig(pkgDir);
-        const label = relative(rootDir, pkgDir) || ".";
-        const pkgLines = [];
-        const result = await compileDocumentOnce(target, pkgParsed, pkgDir, pkgConfig, pkgLines);
-        if (pkgLines.length > 0) {
-            pushLines(lines, `${target} ${label}:`, "info");
-            lines.push(...pkgLines);
-        }
-        if (result.wrote) {
-            wrote.push(result.wrote);
-        }
-        if (result.code > worst) {
-            worst = result.code;
-        }
-    }
-    if (worst === 0) {
-        if (wrote.length === 0) {
-            printCompileFailure(lines, [], true);
-            return 1;
-        }
-        const summary = wrote.length === 1
-            ? `Wrote ${wrote[0]}`
-            : `Wrote ${wrote.length} file(s):\n${wrote.map((p) => `  ${p}`).join("\n")}`;
-        printCompileSuccess(lines, summary);
-        return 0;
-    }
-    if (wrote.length > 0) {
-        pushLines(lines, `Wrote ${wrote.length} file(s) before failure.`, "info");
-    }
-    return worst;
-}
-function isProjectLibraryScan(target, parsed, config) {
-    const hints = getTargetCliHints(target);
-    return (hints?.projectLibraryScan === true &&
-        parsed.srcDir === undefined &&
-        parsed.libraries === undefined &&
-        !(config.libraries && config.libraries.length > 0));
-}
-async function runCompileCorpus(target, parsed, rootDir, config, lines) {
-    const srcDir = parsed.srcDir ?? config.srcDir ?? "blocks";
-    const libraries = projectLibrarySeeds({
-        config,
-        rootDir,
-        ...(parsed.libraries !== undefined ? { librariesOverride: parsed.libraries } : {}),
-    });
-    const projectRoots = isProjectLibraryScan(target, parsed, config)
-        ? projectLibraryPackageRoots(rootDir)
-        : undefined;
-    const bootstrap = bootstrapProjectTypeRegistry({
-        ...bootstrapOptsFromParsed(parsed, config, rootDir),
-        ...(projectRoots && projectRoots.length > 0 ? { corpusPaths: projectRoots } : {}),
-    });
-    const outDir = parsed.outDir ?? resolveDefaultOutDir(target);
-    const scope = { kind: "auto" };
-    const configHints = {
-        rootDir,
+        target: parsed.target ?? "",
+        write: true,
+        ...(parsed.file !== undefined ? { file: parsed.file } : {}),
+        ...(parsed.outDir !== undefined ? { outDir: parsed.outDir } : {}),
+        ...(parsed.srcDir !== undefined ? { src: parsed.srcDir } : {}),
+        ...(parsed.libraries !== undefined ? { libraries: parsed.libraries } : {}),
+        ...(parsed.include !== undefined ? { targetOptions: { include: parsed.include } } : {}),
     };
-    if (projectRoots && projectRoots.length > 0) {
-        scope.roots = projectRoots;
-        configHints.roots = projectRoots;
-    }
-    else if (libraries.length > 0) {
-        scope.libraries = libraries;
-        configHints.libraries = libraries;
-    }
-    else {
-        scope.roots = [srcDir];
-        configHints.roots = [srcDir];
-    }
-    const result = compileToOutput({
-        scope,
-        targetOptions: getMergedTargetOptions(target),
-    }, target, {
-        typeRegistry: bootstrap.registry,
-        outputBasePath: resolve(rootDir, outDir),
-        rootDir,
-    }, configHints);
-    const diagnostics = [...bootstrap.diagnostics, ...result.diagnostics];
-    printDiagnostics(diagnostics, lines);
-    const output = result.output;
-    const hasErrors = diagnostics.some((d) => d.severity === "error");
-    const noOutput = !output || (output.files.length === 0 && !(output.rootFiles?.length));
-    if (!result.success || hasErrors || !output || noOutput) {
-        printCompileFailure(lines, diagnostics, noOutput && !hasErrors);
-        return 1;
-    }
-    const writeResult = writeOutputFiles(output, outDir, rootDir, {
-        cleanOutDir: true,
-    });
-    const rootNote = writeResult.rootFilesWritten.length > 0
-        ? ` and ${writeResult.rootFilesWritten.join(", ")}`
-        : "";
-    printCompileSuccess(lines, `Wrote ${writeResult.filesWritten} file(s) to ${outDir}/${rootNote}`);
-    return 0;
-}
-function formatDiscoveredTargets() {
-    const names = registeredTargetNames().slice().sort();
-    if (names.length === 0) {
-        return "No render targets are installed.";
-    }
-    return `Discovered targets: ${names.join(", ")}`;
 }
 async function runCompile(parsed, rootDir, lines) {
-    const config = loadConfig(rootDir);
-    try {
-        await bootstrapTargets(rootDir);
-    }
-    catch (e) {
-        pushLines(lines, e instanceof Error ? e.message : String(e), "error");
-        return 2;
-    }
-    if (!parsed.target) {
-        pushLines(lines, `Compile requires a target name. ${formatDiscoveredTargets()}`, "error");
-        return 2;
-    }
-    const target = parsed.target;
-    const registered = getTarget(target);
-    if (!registered) {
-        pushLines(lines, `Unknown target: ${target}. ${formatDiscoveredTargets()}`, "error");
-        return 2;
-    }
+    const options = compileOptionsFromParsed(parsed, rootDir);
     if (parsed.perPackage) {
-        const hints = getTargetCliHints(target);
-        if (!isDocumentOnlyTarget(registered) || !hints?.defaultHostFromPackageLibrary) {
-            pushLines(lines, "--per-package is only valid for fatblock.", "error");
-            pushLines(lines, USAGE, "info");
-            return 2;
+        const report = await compileProjectPackages(options);
+        if (parsed.json) {
+            pushJson(lines, report);
         }
-        return runCompilePerPackage(target, parsed, rootDir, lines);
+        else {
+            lines.push(...formatPerPackageCompileReport(report));
+            pushUsageIfNeeded(lines, report.diagnostics);
+        }
+        return perPackageCompileReportExitCode(report);
     }
-    if (isDocumentOnlyTarget(registered)) {
-        return runCompileDocument(target, parsed, rootDir, config, lines);
+    const report = await compileProject(options);
+    if (parsed.json) {
+        pushJson(lines, report);
     }
-    return runCompileCorpus(target, parsed, rootDir, config, lines);
+    else {
+        lines.push(...formatCompileReport(report));
+        pushUsageIfNeeded(lines, report.diagnostics);
+    }
+    return compileReportExitCode(report);
+}
+function internalErrorReport(parsed, rootDir, message) {
+    const diagnostic = cliDiagnostic("BML_CLI_INTERNAL_ERROR", message, resolve(rootDir));
+    if (parsed.command === "validate") {
+        return { success: false, blocksTested: 0, blocksWithErrors: 0, diagnostics: [diagnostic] };
+    }
+    if (parsed.command !== "compile") {
+        return undefined;
+    }
+    const target = parsed.target ?? "";
+    if (parsed.perPackage) {
+        return { success: false, target, diagnostics: [diagnostic], packages: [] };
+    }
+    return {
+        success: false,
+        target,
+        rootDir: resolve(rootDir),
+        written: false,
+        diagnostics: [diagnostic],
+        files: [],
+    };
 }
 async function executeCli(argv, cwd, options = {}) {
     const lines = [];
+    let parsed;
     try {
-        const parsed = parseArgs(argv);
+        parsed = parseArgs(argv);
         if (parsed.help || parsed.command === "help" || parsed.subcommand === "help") {
             const command = parsed.command === "help" ? undefined : parsed.command;
             pushLines(lines, helpFor(command), "info");
@@ -766,6 +435,12 @@ async function executeCli(argv, cwd, options = {}) {
     }
     catch (e) {
         const message = e instanceof Error ? e.message : String(e);
+        const report = parsed?.json ? internalErrorReport(parsed, cwd, message) : undefined;
+        if (report) {
+            lines.length = 0;
+            pushJson(lines, report);
+            return { code: 2, lines };
+        }
         pushLines(lines, `Internal CLI error: ${message}`, "error");
         return { code: 2, lines };
     }

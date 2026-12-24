@@ -1,0 +1,31 @@
+<!--CLI API — PackageCompileReport
+  FQN: org.blockml.bml.cli.api.PackageCompileReport-->
+<cliapi:PackageCompileReport xmlns="http://blockml.org/bml"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    CompileReport of one local package in a per-package run
+  </is>
+  <properties>
+    <package type="type:Text">
+      <documentation>
+        Package directory relative to the invocation directory; "." for the root package. (required)
+      </documentation>
+    </package>
+    <packageDir type="type:Text">
+      <documentation>
+        Absolute package directory. (required)
+      </documentation>
+    </packageDir>
+    <report type="cliapi:CompileReport">
+      <documentation>
+        Report of compiling this package's blockml.library host. (required)
+      </documentation>
+    </report>
+  </properties>
+</cliapi:PackageCompileReport>

@@ -13,9 +13,9 @@
   <documentation>
     <![CDATA[
     Syntax (V1 minimal CLI):
-        blockml compile blockdoc|xsd [--out dir] [--src dir] [--libraries a,b]
-        blockml compile fatblock [--include a,b] [--out dir] [--per-package]
-        blockml compile file.bml fatblock [--src dir] [--include a,b] [--out dir]
+        blockml compile blockdoc|xsd [--out dir] [--src dir] [--libraries a,b] [--json]
+        blockml compile fatblock [--include a,b] [--out dir] [--per-package] [--json]
+        blockml compile file.bml fatblock [--src dir] [--include a,b] [--out dir] [--json]
     
         The target name is required (CLI12). A missing or unknown name exits 2 and lists discovered names.
         Default outDir: blockdoc (blockdoc), schemas (xsd), invocation directory (fatblock) (CLI13).
@@ -32,11 +32,18 @@
         After diagnostics, always a status line: Compilation succeeded. Wrote … or
         Compilation failed with K error(s). Empty output without errors:
         Compilation failed: no output files produced.
+
+        Every path runs through clicap:CompileProject (per-package: CompileProjectPackages)
+        and produces a cliapi:CompileReport. Text output is clicap:FormatCompileReport of
+        that report; --json prints the report itself (PerPackageCompileReport for
+        --per-package) as the only stdout content, with unchanged exit codes. Usage and
+        configuration errors become BML_CLI_* diagnostics of origin cli, so stdout always
+        parses under --json.
     
     Printed help:
-    Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b]
-           blockml compile fatblock [--include a,b] [--out dir] [--per-package]
-           blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir]
+    Usage: blockml compile <target> [--out dir] [--src dir] [--libraries a,b] [--json]
+           blockml compile fatblock [--include a,b] [--out dir] [--per-package] [--json]
+           blockml compile <file> <document-target> [--src dir] [--include a,b] [--out dir] [--json]
            blockml compile --help
     
     When: a companion is a compile target. Change BML first, then recompile. Do not patch compile output to fix the model. Companions with no target are updated by direct edit after the BML change.
@@ -48,8 +55,17 @@
       --src / --libraries   corpus overrides
       --include a,b     fatblock embed include patterns
       --per-package     one {hostFqn}.fat.bml per local package with blockml.library (fatblock only; not with host file or --src)
+      --json            print one CompileReport JSON document on stdout instead of text
     
     fatblock without a host file uses package.json blockml.library as host.
+
+    JSON (--json), also on exit 1 and 2 (usage and configuration errors):
+      { success, target, rootDir, outDir?, written, diagnostics[], files[] }
+      files[]: { path, absolutePath, rootFile } — path is relative to outDir, or to the project root when rootFile is true
+      diagnostics[]: { severity, code, message, source { file, line, column }, origin }
+      source.file is absolute. origin: bootstrap | validate | target | cli (usage and configuration, code BML_CLI_* for exit 2)
+      --per-package --json: { success, target, diagnostics[], packages: [{ package, packageDir, report }] }
+    Exit codes are the same with and without --json.
     
     Related: validate.
     ]]>

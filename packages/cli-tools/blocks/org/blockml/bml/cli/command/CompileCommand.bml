@@ -36,5 +36,11 @@
         Document targets only — loop srcDir. (optional)
       </documentation>
     </all>
+    <json type="type:Boolean">
+      <documentation>
+        Print the CompileReport (PerPackageCompileReport with --per-package) as the only
+        stdout content. Exit codes unchanged. (optional)
+      </documentation>
+    </json>
   </properties>
 </clicommand:CompileCommand>

@@ -1,0 +1,41 @@
+<!--CLI API — ValidateProjectOptions
+  FQN: org.blockml.bml.cli.api.ValidateProjectOptions-->
+<cliapi:ValidateProjectOptions xmlns="http://blockml.org/bml"
+  xmlns:cli="org.blockml.bml.cli"
+  xmlns:cliapi="org.blockml.bml.cli.api"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    cli:CliType
+  </baseType>
+  <is>
+    Options for validateProject
+  </is>
+  <properties>
+    <rootDir type="type:Text">
+      <documentation>
+        Project root. (required)
+      </documentation>
+    </rootDir>
+    <file type="type:Text">
+      <documentation>
+        Single file to validate; mutually exclusive with all. (optional)
+      </documentation>
+    </file>
+    <all type="type:Boolean">
+      <documentation>
+        Validate the entire registry including npm. (optional)
+      </documentation>
+    </all>
+    <src type="type:Text">
+      <documentation>
+        srcDir override (--src). (optional)
+      </documentation>
+    </src>
+    <libraries type="type:Text[]">
+      <documentation>
+        Library seed override (--libraries). (optional)
+      </documentation>
+    </libraries>
+  </properties>
+</cliapi:ValidateProjectOptions>

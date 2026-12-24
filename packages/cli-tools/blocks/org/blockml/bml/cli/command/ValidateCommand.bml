@@ -31,5 +31,11 @@
         Validate every document in the registry, including npm libraries. (optional)
       </documentation>
     </all>
+    <json type="type:Boolean">
+      <documentation>
+        Print the ValidateReport as the only stdout content; --verbose is ignored. Exit
+        codes unchanged. (optional)
+      </documentation>
+    </json>
   </properties>
 </clicommand:ValidateCommand>

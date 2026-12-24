@@ -3,6 +3,10 @@ import { compileBmlToBom, validateRegistryDocuments } from "./compile-bml-to-bom
 import { buildRenderSession, createRenderContext } from "./render-context.js";
 import { resolveScope, scopeAccepts } from "./scope.js";
 import { getTarget } from "./target-registry.js";
+/** Sets origin on diagnostics that do not carry one yet. */
+function withOrigin(diagnostics, origin) {
+    return diagnostics.map((d) => (d.origin ? d : { ...d, origin }));
+}
 function bootstrapForScope(resolved, options) {
     const rootDir = options.rootDir ?? process.cwd();
     if (options.typeRegistry &&
@@ -18,19 +22,22 @@ function bootstrapForScope(resolved, options) {
         if (bomResult.output?.block.type) {
             registry.register(bomResult.output);
         }
-        return { registry, diagnostics: bomResult.diagnostics };
+        return { registry, diagnostics: withOrigin(bomResult.diagnostics, "validate") };
     }
-    if (resolved.kind === "library" && resolved.libraries) {
-        return bootstrapTypeRegistry({
+    const bootstrap = resolved.kind === "library" && resolved.libraries
+        ? bootstrapTypeRegistry({
             libraryPaths: resolved.libraries,
             paths: defaultBootstrapPaths(rootDir),
             rootDir,
+        })
+        : bootstrapTypeRegistry({
+            paths: resolved.roots ?? [],
+            rootDir,
         });
-    }
-    return bootstrapTypeRegistry({
-        paths: resolved.roots ?? [],
-        rootDir,
-    });
+    return {
+        registry: bootstrap.registry,
+        diagnostics: withOrigin(bootstrap.diagnostics, "bootstrap"),
+    };
 }
 function diagnostic(code, message, file) {
     return {
@@ -38,18 +45,19 @@ function diagnostic(code, message, file) {
         code,
         message,
         source: { file, line: 1, column: 1 },
+        origin: "cli",
     };
 }
 function renderWithTarget(target, request, sessionOptions, priorDiagnostics) {
     const diagnostics = [...priorDiagnostics];
     if (target.validateRequest) {
-        diagnostics.push(...target.validateRequest(request));
+        diagnostics.push(...withOrigin(target.validateRequest(request), "target"));
     }
     const session = buildRenderSession(sessionOptions);
     const ctx = createRenderContext(session);
     const output = target.render(request, ctx);
     if (output.diagnostics) {
-        diagnostics.push(...output.diagnostics);
+        diagnostics.push(...withOrigin(output.diagnostics, "target"));
     }
     const success = !diagnostics.some((d) => d.severity === "error");
     return { output, diagnostics, success };
@@ -109,9 +117,7 @@ export function compileBomToOutput(document, targetName, options) {
     }
     const registry = options.typeRegistry;
     const sourceFilePath = document.source?.filePath ?? "<memory>";
-    const diagnostics = [
-        ...validateRegistryDocuments(registry, [sourceFilePath]).diagnostics,
-    ];
+    const diagnostics = withOrigin(validateRegistryDocuments(registry, [sourceFilePath]).diagnostics, "validate");
     const request = { scope: { kind: "document" } };
     if (options.targetOptions !== undefined) {
         request.targetOptions = options.targetOptions;
@@ -158,7 +164,7 @@ export function compileToOutput(request, targetName, options = {}, configHints =
         scopeHints.roots = configHints.roots;
     }
     const { resolved, diagnostics: scopeDiagnostics } = resolveScope(request.scope, scopeHints);
-    diagnostics.push(...scopeDiagnostics);
+    diagnostics.push(...withOrigin(scopeDiagnostics, "cli"));
     if (!resolved) {
         return { output: null, diagnostics, success: false };
     }
@@ -171,7 +177,7 @@ export function compileToOutput(request, targetName, options = {}, configHints =
     // Stage-2 validation is reported via blockml validate; BlockDoc control gate renders
     // the corpus for structural review without failing on semantic validation gaps.
     if (resolved.kind === "document" && resolved.document) {
-        diagnostics.push(...validateRegistryDocuments(registry, [resolved.document.filePath]).diagnostics);
+        diagnostics.push(...withOrigin(validateRegistryDocuments(registry, [resolved.document.filePath]).diagnostics, "validate"));
     }
     return renderWithTarget(target, request, sessionOptionsFromResolved(resolved, registry, targetName, options), diagnostics);
 }
