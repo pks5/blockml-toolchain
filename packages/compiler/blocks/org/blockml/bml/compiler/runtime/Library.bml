@@ -46,5 +46,10 @@
         <validator:Library />
       </composition>
     </dependencies>
+    <todos override="true">
+      <composition>
+        <runtime:TODOS />
+      </composition>
+    </todos>
   </aggregations>
 </runtime:Library>

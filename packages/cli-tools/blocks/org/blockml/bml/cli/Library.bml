@@ -62,5 +62,10 @@
         <transformer:Library />
       </composition>
     </dependencies>
+    <todos override="true">
+      <composition>
+        <cli:TODOS />
+      </composition>
+    </todos>
   </aggregations>
 </cli:Library>

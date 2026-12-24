@@ -1,0 +1,48 @@
+<!--BlockML CLI — open todos of the CLI library
+
+  FQN: org.blockml.bml.cli.TODOS-->
+<cli:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:cli="org.blockml.bml.cli">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML CLI library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML CLI library. Library.bml points here via the optional
+    todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="bootstrapTargetsPerRootDir">
+          <summary><![CDATA[Discover render targets per rootDir instead of once per process]]></summary>
+          <description><![CDATA[BootstrapTargets is a global one-shot: the first call discovers the targets of its rootDir, every later call in the same process reuses them. CompileProject and CompileProjectPackages inherit this, so a host (e.g. @machineblocks/cli or a language server) that compiles several projects in one process only sees the targets of the first project.
+
+Target: target discovery is keyed by rootDir (or the host passes an explicit target set), without breaking resetBootstrapTargets in tests.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="reuseRegistryAcrossCompiles">
+          <summary><![CDATA[Stop rebuilding the type registry for every compile and every package]]></summary>
+          <description><![CDATA[CompileProject bootstraps the project type registry on each call, and CompileProjectPackages (blockml compile --per-package) does it again for every package although the packages share most libraries. ValidateProject also bootstraps from scratch. This is the main runtime cost of compile and validate.
+
+Target: let hosts pass a prepared registry or share one bootstrap across packages. Caching and workers were explicitly out of scope for the CompileReport change.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="perPackageUsageText">
+          <summary><![CDATA[Print USAGE for usage errors inside a --per-package run]]></summary>
+          <description><![CDATA[In text mode, blockml compile --per-package prints the USAGE text only for top-level BML_CLI_* errors. A package-level BML_CLI_MISSING_HOST_FILE or BML_CLI_MISSING_SRC is printed under the package header without USAGE. Rare in practice, because packages are discovered via package.json blockml.library.
+
+Target: decide whether package-level usage errors get USAGE once after the run, and align FormatCompileReport.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</cli:TODOS>

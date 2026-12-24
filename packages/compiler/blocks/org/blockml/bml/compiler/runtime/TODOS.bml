@@ -1,0 +1,36 @@
+<!--BlockML Compiler Runtime — open todos of the compiler runtime library
+
+  FQN: org.blockml.bml.compiler.runtime.TODOS-->
+<runtime:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:runtime="org.blockml.bml.compiler.runtime">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML compiler runtime library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML compiler runtime library. Library.bml points here via
+    the optional todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="singleHostDocumentValidation">
+          <summary><![CDATA[Validate the host document only once in the document compile path]]></summary>
+          <description><![CDATA[For scope document, CompileToOutput runs compileBmlToBom on the host document (parse and validate) and then ValidateRegistryDocuments on the same file again. The host document is validated twice per compile; the second pass costs time and can repeat diagnostics.
+
+Target: one validation pass for the host document, with the origin validate kept on its diagnostics.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</runtime:TODOS>

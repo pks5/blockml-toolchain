@@ -48,5 +48,10 @@
         <framework:Library />
       </composition>
     </dependencies>
+    <todos override="true">
+      <composition>
+        <lsp:TODOS />
+      </composition>
+    </todos>
   </aggregations>
 </lsp:Library>

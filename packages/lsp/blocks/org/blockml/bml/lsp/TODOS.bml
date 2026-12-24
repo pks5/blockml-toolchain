@@ -1,0 +1,40 @@
+<!--BlockML LSP — open todos of the Language Server library
+
+  FQN: org.blockml.bml.lsp.TODOS-->
+<lsp:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML Language Server library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML Language Server library. Library.bml points here via the
+    optional todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="compileRequest">
+          <summary><![CDATA[Add a blockml/compile request on top of compileProject]]></summary>
+          <description><![CDATA[compileProject from @blockml/cli with write false already returns a CompileReport with file contents and absolute diagnostics, so a blockml/compile request can reuse it instead of rebuilding the compile pipeline.
+
+Open before it fits a language server:
+- BootstrapTargets is a process-wide one-shot, so only the targets of the first rootDir are discovered.
+- Registry bootstrap runs synchronously and blocks the server while it runs.
+- There is no cancellation.
+- The request would make @blockml/lsp depend on @blockml/cli; decide whether compileProject moves to a shared package instead.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</lsp:TODOS>
