@@ -49,5 +49,10 @@
         <parser:Library />
       </composition>
     </dependencies>
+    <todos override="true">
+      <composition>
+        <framework:TODOS />
+      </composition>
+    </todos>
   </aggregations>
 </framework:Library>

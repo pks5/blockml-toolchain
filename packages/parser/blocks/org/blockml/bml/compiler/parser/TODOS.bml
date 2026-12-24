@@ -1,0 +1,36 @@
+<!--BlockML Parser — open todos of the parser library
+
+  FQN: org.blockml.bml.compiler.parser.TODOS-->
+<parser:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:parser="org.blockml.bml.compiler.parser">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML parser library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML parser library. Library.bml points here via the optional
+    todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="typedLiteralAttributes">
+          <summary><![CDATA[Clarify whether literal attributes are converted according to the declared type]]></summary>
+          <description><![CDATA[From the machineblocks renderer work: a literal attribute with a struct-list type and no \${ } expression, e.g. connectors="[{...}]", stays a raw string in the BOM and is not parsed as a list.
+
+Check whether parser or BOM should convert literals according to the declared property type (or whether this belongs to framework/validator, which know the type), and document the rule in the model, including what happens on a value that does not match the type.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</parser:TODOS>

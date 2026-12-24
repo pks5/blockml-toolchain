@@ -15,6 +15,13 @@
   <documentation>
     Concrete Todos block for the BlockML CLI library. Library.bml points here via the optional
     todos aggregation.
+
+    Most entries come from integrating @blockml/cli 0.9.24 into @machineblocks/cli, which now uses
+    compileProject, validateProject, writeOutputFiles, registerTargetFactory,
+    resetBootstrapTargets, appendReportDiagnostics, compileReportExitCode, and
+    formatCompileReport / formatValidateReport. For each entry: check source and model first
+    (org.blockml.bml.cli.*, e.g. api.CompileReport, documentation.ExitCodesAndDiagnostics), then
+    fix, document, or reject with a reason. BML first, then code.
   </documentation>
   <references>
     <see type="core:Todos" relation="Extends">
@@ -24,17 +31,73 @@
   <aggregations>
     <todos override="true">
       <composition>
-        <core:Todos.Todo bml:id="bootstrapTargetsPerRootDir">
-          <summary><![CDATA[Discover render targets per rootDir instead of once per process]]></summary>
-          <description><![CDATA[BootstrapTargets is a global one-shot: the first call discovers the targets of its rootDir, every later call in the same process reuses them. CompileProject and CompileProjectPackages inherit this, so a host (e.g. @machineblocks/cli or a language server) that compiles several projects in one process only sees the targets of the first project.
+        <core:Todos.Todo bml:id="multiDocumentCompile">
+          <summary><![CDATA[Compile many documents in one compileProject call, or accept a prepared registry]]></summary>
+          <description><![CDATA[compileProject handles one document per call and rebuilds config and registry every time (loadConfig, bootstrapProjectTypeRegistry). CompileProjectPackages and ValidateProject bootstrap from scratch as well.
 
-Target: target discovery is keyed by rootDir (or the host passes an explicit target set), without breaking resetBootstrapTargets in tests.]]></description>
+Measured in machineblocks-renderer, selector with N blocks, own pipeline (before) versus compileProject once per document (after):
+- N=1: 1.9 s before, 3.4 s after.
+- N=20: 1.9 s before, 32 s after (about 1.5 s per extra document).
+
+Wanted: several files in one call (e.g. files: string[]) or a prepared registry passed in. Check whether compileProjectPackages already covers the case; if so, document it. Result: one CompileReport for all documents, written only when everything is error-free.
+
+Deliver a before/after measurement.]]></description>
         </core:Todos.Todo>
-        <core:Todos.Todo bml:id="reuseRegistryAcrossCompiles">
-          <summary><![CDATA[Stop rebuilding the type registry for every compile and every package]]></summary>
-          <description><![CDATA[CompileProject bootstraps the project type registry on each call, and CompileProjectPackages (blockml compile --per-package) does it again for every package although the packages share most libraries. ValidateProject also bootstraps from scratch. This is the main runtime cost of compile and validate.
+        <core:Todos.Todo bml:id="bootstrapDiagnosticsOnce">
+          <summary><![CDATA[Report bootstrap diagnostics once instead of on every compileProject call]]></summary>
+          <description><![CDATA[Follows from multiDocumentCompile: each compileProject call returns the same bootstrap diagnostics (origin bootstrap) again, so the host has to deduplicate them by key. A multi-document call removes the need.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="nonBlockingCompile">
+          <summary><![CDATA[compileProject is async but runs fully synchronously and blocks the event loop]]></summary>
+          <description><![CDATA[Only target discovery awaits; registry bootstrap, validation, and rendering run synchronously. Effects seen in @machineblocks/cli:
+- vitest reported "[vitest-worker]: Timeout calling onTaskUpdate".
+- An editor host (VS Code extension with compile-on-save) freezes.
 
-Target: let hosts pass a prepared registry or share one bootstrap across packages. Caching and workers were explicitly out of scope for the CompileReport change.]]></description>
+The host currently yields itself with setImmediate between documents. Check whether compileProject can yield internally between documents or phases; otherwise document the behavior on CompileProject.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="bootstrapTargetsPerRootDir">
+          <summary><![CDATA[Cache discovered targets per rootDir instead of once per process]]></summary>
+          <description><![CDATA[bootstrapTargets caches per process (flag bootstrapped in packages/cli-tools/src/bootstrap-targets.ts), not per rootDir. resetBootstrapTargets clears all targets, hints, and merged options. A host that serves several projects in one process (editor, @machineblocks/cli, a language server) must reset and re-register before every run.
+
+Wanted: a cache keyed by rootDir, or a reset for one project only, without breaking resetBootstrapTargets in tests.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="catchConfigErrors">
+          <summary><![CDATA[Catch configuration errors in compileProject and validateProject and report them as diagnostics]]></summary>
+          <description><![CDATA["Nothing throws" is not fully true: loadConfig / packageTargetOverrides throw, e.g. for "blockml": {"targets": []} ("blockml.targets must be an object keyed by target name"). This happens inside compileProject and validateProject and is not caught there.
+
+Wanted: catch it and report a diagnostic with package.json as source.file. See framework TODOS packageConfigErrors for the throwing side.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="brokenPackageJsonDiagnostic">
+          <summary><![CDATA[Report a broken package.json as a clear configuration diagnostic]]></summary>
+          <description><![CDATA[A broken package.json (e.g. content "{") does not throw. It is silently ignored, and the error only shows up later as BML_CLI_USAGE from scanTypes.
+
+Wanted: a clear configuration diagnostic with package.json as source.file. See framework TODOS packageConfigErrors (readJson swallows parse errors).]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="cliConfigCode">
+          <summary><![CDATA[Add a BML_CLI_* code for configuration errors (exit 2)]]></summary>
+          <description><![CDATA[There is no BML_CLI_* code for configuration errors, so hosts fall back to BML_CLI_INTERNAL_ERROR. Proposal: BML_CLI_CONFIG (or similar) in the model (documentation.ExitCodesAndDiagnostics, api.CompileReport) and in the code; use it for catchConfigErrors and brokenPackageJsonDiagnostic.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="exportHostHelpers">
+          <summary><![CDATA[Export the helpers and code constants hosts need, or give a reason why not]]></summary>
+          <description><![CDATA[Not exported, but needed by hosts, which therefore duplicate strings and logic:
+- cliDiagnostic
+- normalizeDiagnostics
+- plannedOutputFiles
+- hasCliError
+- getMergedTargetOptions
+- the BML_CLI_* code constants (BML_CLI_USAGE, BML_CLI_FILE_NOT_FOUND, BML_CLI_INTERNAL_ERROR, BML_CLI_TARGET_BOOTSTRAP, BML_CLI_UNKNOWN_TARGET, …)
+
+Export them with BML counterparts (documentation.PublicApi), or state why not.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="exitCodePrefixRule">
+          <summary><![CDATA[Make clear that the BML_CLI_ prefix decides exit code 2, not origin cli]]></summary>
+          <description><![CDATA[compileReportExitCode and validateReportExitCode return 2 based on the code prefix BML_CLI_, not on origin "cli". This matches documentation.ExitCodesAndDiagnostics but is easy to misread, because compiler configuration errors carry origin cli with exit 1.
+
+Clarify in the model that the prefix decides and origin is informational only. Alternative: switch to origin, with a migration.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="styleDiagnosticsInCompile">
+          <summary><![CDATA[Decide whether compileProject should report style diagnostics]]></summary>
+          <description><![CDATA[compileProject also reports style warnings and recommendations from validation (e.g. BML_STYLE_UNUSED_NAMESPACE). Clarify whether that is intended. If yes, document it on CompileProject and CompileReport. If not, add an option that returns only errors or compile-relevant diagnostics.]]></description>
         </core:Todos.Todo>
         <core:Todos.Todo bml:id="perPackageUsageText">
           <summary><![CDATA[Print USAGE for usage errors inside a --per-package run]]></summary>

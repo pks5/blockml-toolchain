@@ -43,5 +43,10 @@
         <bom:Library />
       </composition>
     </dependencies>
+    <todos override="true">
+      <composition>
+        <parser:TODOS />
+      </composition>
+    </todos>
   </aggregations>
 </parser:Library>

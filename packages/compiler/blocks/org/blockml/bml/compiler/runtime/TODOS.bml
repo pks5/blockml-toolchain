@@ -30,6 +30,12 @@
 
 Target: one validation pass for the host document, with the origin validate kept on its diagnostics.]]></description>
         </core:Todos.Todo>
+        <core:Todos.Todo bml:id="transitiveTargetDiscovery">
+          <summary><![CDATA[Decide and document whether discoverTargets should find transitively installed targets]]></summary>
+          <description><![CDATA[discoverTargets (packages/compiler/src/discover-targets.ts) reads only the direct dependencies, devDependencies, and optionalDependencies of the project package.json. A target installed only transitively (e.g. @machineblocks/render-target via @machineblocks/cli) is not found, so the host has to call registerTargetFactory.
+
+Decide whether this is intended (explicit declaration as the rule) and document it on DiscoverTargets and BootstrapTargets, or extend discovery. Reported from the @machineblocks/cli integration of @blockml/cli 0.9.24.]]></description>
+        </core:Todos.Todo>
       </composition>
     </todos>
   </aggregations>

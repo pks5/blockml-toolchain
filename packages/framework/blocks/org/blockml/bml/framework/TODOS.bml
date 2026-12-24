@@ -1,0 +1,38 @@
+<!--BlockML Framework — open todos of the framework library
+
+  FQN: org.blockml.bml.framework.TODOS-->
+<framework:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:framework="org.blockml.bml.framework">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML framework library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML framework library. Library.bml points here via the
+    optional todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="packageConfigErrors">
+          <summary><![CDATA[Return package.json configuration errors as data instead of throwing or swallowing them]]></summary>
+          <description><![CDATA[Two inconsistent behaviors in packages/framework/src/registry/package-paths.ts:
+- packageTargetOverrides throws for an invalid blockml.targets (e.g. "targets": []), so callers such as compileProject and validateProject fail with an exception.
+- readJson swallows JSON parse errors, so a broken package.json (e.g. "{") is silently treated as missing and only surfaces later as an unrelated error.
+
+Target: a way to read package.json blockml config that reports errors with the package.json path, so the CLI can turn them into diagnostics (CLI TODOS catchConfigErrors, brokenPackageJsonDiagnostic, cliConfigCode). Reported from the @machineblocks/cli integration of @blockml/cli 0.9.24.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</framework:TODOS>
