@@ -31,9 +31,25 @@ export {
   type WorkspaceAnalysisResult,
 } from "./language-service.js";
 export {
+  blockInfoFor,
+  blockModelFor,
+  BLOCK_INFO_REQUEST,
+  BLOCK_MODEL_REQUEST,
+  MODEL_CHANGED_NOTIFICATION,
+  type BlockInfo,
+  type BlockInfoOptions,
+  type BlockInfoParams,
+  type BlockModel,
+  type BlockModelOptions,
+  type BlockModelParams,
+  type BlockStatus,
+  type ModelChangedParams,
+} from "./block-model.js";
+export {
   bomLocationToRange,
   bomSeverityToLsp,
   diagnosticToLsp,
+  type LspDiagnostic,
 } from "./positions.js";
 export {
   createWorkspace,

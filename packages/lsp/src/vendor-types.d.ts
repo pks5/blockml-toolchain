@@ -78,7 +78,9 @@ declare module "vscode-languageserver/node.js" {
         on: (handler: (params: SemanticTokensParams) => SemanticTokens) => void;
       };
     };
+    onRequest: <P, R>(method: string, handler: (params: P) => R) => void;
     sendDiagnostics: (params: { uri: string; diagnostics: Diagnostic[] }) => void;
+    sendNotification: <P>(method: string, params: P) => Promise<void>;
     listen: () => void;
   }
 
@@ -103,6 +105,7 @@ declare module "vscode-languageserver/node.js" {
       definitionProvider?: boolean;
       referencesProvider?: boolean;
       semanticTokensProvider?: SemanticTokensOptions;
+      experimental?: unknown;
     };
   }
 

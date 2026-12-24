@@ -1,0 +1,27 @@
+<!--LSP — ModelChangedParams
+  FQN: org.blockml.bml.lsp.ModelChangedParams-->
+<lsp:ModelChangedParams xmlns="http://blockml.org/bml"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    Payload of the blockml/modelChanged server notification
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript ModelChangedParams (packages/lsp/src/block-model.ts).
+    Sent after a workspace refresh rebuilt the TypeRegistry. Clients re-request
+    blockml/blockInfo and blockml/blockModel for the listed URIs, or for all URIs on null.
+  </documentation>
+  <properties>
+    <uris type="type:Text[]">
+      <documentation>
+        Affected document URIs, or null when the whole model was reloaded. The server sends
+        null today: a change to one file can alter the resolved model of every descendant
+        and contract user, and package.json changes the library set. (required, nullable)
+      </documentation>
+    </uris>
+  </properties>
+</lsp:ModelChangedParams>

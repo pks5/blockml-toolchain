@@ -26,6 +26,7 @@ interface LspDiagnostic {
 interface Session {
   client: MessageConnection;
   diagnostics: Map<string, LspDiagnostic[]>;
+  modelChanges: Array<{ uris: string[] | null }>;
   logs: string[];
   registrations: unknown[];
   waitFor<T>(probe: () => T | undefined, timeoutMs?: number): Promise<T>;
@@ -54,6 +55,10 @@ function startSession(): Session {
   const diagnostics = new Map<string, LspDiagnostic[]>();
   const logs: string[] = [];
   const registrations: unknown[] = [];
+  const modelChanges: Array<{ uris: string[] | null }> = [];
+  client.onNotification("blockml/modelChanged", (params: { uris: string[] | null }) => {
+    modelChanges.push(params);
+  });
   client.onNotification(
     "textDocument/publishDiagnostics",
     (params: { uri: string; diagnostics: LspDiagnostic[] }) => {
@@ -72,6 +77,7 @@ function startSession(): Session {
   const session: Session = {
     client,
     diagnostics,
+    modelChanges,
     logs,
     registrations,
     async waitFor(probe, timeoutMs = 8000) {
@@ -131,6 +137,7 @@ describe("language server over JSON-RPC", () => {
       definitionProvider: true,
       referencesProvider: true,
       semanticTokensProvider: { full: true, range: false },
+      experimental: { blockml: { blockInfo: 1, blockModel: 1 } },
     });
     await session.waitFor(() =>
       session.logs.find((m) => m.includes("does not support dynamic file watchers")),
@@ -272,5 +279,80 @@ describe("language server over JSON-RPC", () => {
       changes: [{ uri: GOOD_URI, type: 2 }],
     });
     expect(await session.waitFor(() => session.diagnostics.get(GOOD_URI))).toEqual([]);
+    expect(await session.waitFor(() => session.modelChanges[0])).toEqual({ uris: null });
+  });
+
+  it("answers blockml/blockInfo and blockml/blockModel for a file that is not open", async () => {
+    const session = startSession();
+    await session.initialize();
+    const uri = pathToFileURL(join(LSPTEST_DIR, "BrokenValidate.bml")).href;
+
+    const info = (await session.client.sendRequest("blockml/blockInfo", {
+      textDocument: { uri },
+    })) as { status: string; version: number | null; fqn?: string; baseTypeChain: string[] };
+    expect(info).toMatchObject({
+      uri,
+      version: null,
+      status: "ok",
+      fqn: "org.blockml.bml.lsptest.BrokenValidate",
+      baseTypeChain: ["org.blockml.bml.core.Block"],
+    });
+
+    const model = (await session.client.sendRequest("blockml/blockModel", {
+      textDocument: { uri },
+    })) as {
+      status: string;
+      document?: { block: { type: string } };
+      effectiveMembers?: unknown[];
+      diagnostics: LspDiagnostic[];
+    };
+    expect(model.status).toBe("ok");
+    expect(model.document?.block.type).toBe("org.blockml.bml.lsptest.BrokenValidate");
+    expect(model.effectiveMembers?.length).toBeGreaterThan(0);
+    expect(model.diagnostics.length).toBeGreaterThan(0);
+
+    const lean = (await session.client.sendRequest("blockml/blockModel", {
+      textDocument: { uri },
+      includeEffectiveMembers: false,
+    })) as { effectiveMembers?: unknown[] };
+    expect(lean.effectiveMembers).toBeUndefined();
+
+    const unparsable = (await session.client.sendRequest("blockml/blockModel", {
+      textDocument: { uri: pathToFileURL(join(LSPTEST_DIR, "BrokenParse.bml")).href },
+    })) as { status: string; diagnostics: LspDiagnostic[] };
+    expect(unparsable.status).toBe("parseError");
+    expect(unparsable.diagnostics.length).toBeGreaterThan(0);
+
+    const missing = await session.client.sendRequest("blockml/blockInfo", {
+      textDocument: { uri: pathToFileURL(join(LSPTEST_DIR, "Missing.bml")).href },
+    });
+    expect(missing).toMatchObject({ status: "notABlock", version: null, baseTypeChain: [] });
+  });
+
+  it("answers blockml/blockInfo from the open buffer, including untitled documents", async () => {
+    const session = startSession();
+    await session.initialize();
+    session.open(GOOD_URI, GOOD_TEXT.replace("core:Block", "core:Capability"));
+
+    const info = (await session.client.sendRequest("blockml/blockInfo", {
+      textDocument: { uri: GOOD_URI },
+    })) as { version: number | null; baseTypeChain: string[] };
+    expect(info.version).toBe(1);
+    expect(info.baseTypeChain).toEqual([
+      "org.blockml.bml.core.Capability",
+      "org.blockml.bml.core.Block",
+    ]);
+
+    const untitled = "untitled:Untitled-1";
+    session.open(untitled, GOOD_TEXT.replace(/Good/g, "Scratch"));
+    expect(
+      await session.client.sendRequest("blockml/blockInfo", { textDocument: { uri: untitled } }),
+    ).toMatchObject({ uri: untitled, version: 1, status: "ok", fqn: "org.blockml.bml.lsptest.Scratch" });
+
+    expect(
+      await session.client.sendRequest("blockml/blockInfo", {
+        textDocument: { uri: "untitled:Closed-2" },
+      }),
+    ).toMatchObject({ status: "notABlock", version: null });
   });
 });

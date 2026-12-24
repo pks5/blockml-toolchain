@@ -1,0 +1,64 @@
+<!--LSP — BlockModel
+  FQN: org.blockml.bml.lsp.BlockModel-->
+<lsp:BlockModel xmlns="http://blockml.org/bml"
+  xmlns:bomdoc="org.blockml.bml.bom.document"
+  xmlns:bommember="org.blockml.bml.bom.member"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    Full resolved model of the Block in one BML file
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript BlockModel (packages/lsp/src/block-model.ts).
+    Result of blockml/blockModel. Heavy — parse, validate, and resolveEffectiveMembers.
+
+    JSON-serializable plain data:
+    • BomDocument and MemberDefinition are plain object trees without Maps, cycles,
+      or class instances
+    • JSON.parse(JSON.stringify(document)) equals the original including provenance
+  </documentation>
+  <properties>
+    <uri type="type:Text">
+      <documentation>
+        Same as info.uri. (required)
+      </documentation>
+    </uri>
+    <version type="type:Integer">
+      <documentation>
+        Same as info.version. (required, nullable)
+      </documentation>
+    </version>
+    <status type="type:Text">
+      <documentation>
+        Same as info.status. (required)
+      </documentation>
+    </status>
+    <info type="lsp:BlockInfo">
+      <documentation>
+        The blockml/blockInfo result for the same text. (required)
+      </documentation>
+    </info>
+    <document type="bomdoc:BomDocument">
+      <documentation>
+        Parsed document unchanged, with source positions (no stripProvenance). Omitted
+        when parse cannot produce a document. (optional)
+      </documentation>
+    </document>
+    <effectiveMembers type="bommember:MemberDefinition[]">
+      <documentation>
+        resolveEffectiveMembers on the overlaid TypeRegistry. Omitted when
+        includeEffectiveMembers is false or there is no Block. (optional)
+      </documentation>
+    </effectiveMembers>
+    <diagnostics type="lsp:LspDiagnostic[]">
+      <documentation>
+        Error-severity diagnostics only — bootstrap errors, parse, and validate — in the
+        publishDiagnostics format (diagnosticToLsp). (required)
+      </documentation>
+    </diagnostics>
+  </properties>
+</lsp:BlockModel>

@@ -13,6 +13,8 @@
   <documentation>
     Out of scope:
     • IDE extension UI, TextMate grammar, token colors, and file associations — external packages
+    • Preview renderers, renderer registration, and renderer selection — the client picks a
+      renderer from blockml/blockInfo; the server knows no renderers or add-on extensions
     • BomBuilder structural authoring (V3)
     • Completion, workspace/symbol
     • Range formatting, tab indent

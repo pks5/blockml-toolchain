@@ -83,6 +83,34 @@
       "pkg": "root",
       "abstract": false,
       "baseType": "lsp:LspType"
+    },
+    {
+      "fqn": "org.blockml.bml.lsp.LspDiagnostic",
+      "tsExport": "LspDiagnostic",
+      "pkg": "root",
+      "abstract": false,
+      "baseType": "lsp:LspType"
+    },
+    {
+      "fqn": "org.blockml.bml.lsp.BlockInfo",
+      "tsExport": "BlockInfo",
+      "pkg": "root",
+      "abstract": false,
+      "baseType": "lsp:LspType"
+    },
+    {
+      "fqn": "org.blockml.bml.lsp.BlockModel",
+      "tsExport": "BlockModel",
+      "pkg": "root",
+      "abstract": false,
+      "baseType": "lsp:LspType"
+    },
+    {
+      "fqn": "org.blockml.bml.lsp.ModelChangedParams",
+      "tsExport": "ModelChangedParams",
+      "pkg": "root",
+      "abstract": false,
+      "baseType": "lsp:LspType"
     }
   ],
   "capabilities": [
@@ -300,6 +328,41 @@
         "type": "lsp:SemanticTokensResult",
         "required": true,
         "doc": "LSP encoded semantic tokens."
+      }
+    },
+    {
+      "name": "BlockInfoFor",
+      "tsExport": "blockInfoFor",
+      "fqn": "org.blockml.bml.lsp.capability.BlockInfoFor",
+      "inputs": [
+        { "name": "text", "type": "type:Text", "required": true },
+        { "name": "filePath", "type": "type:Text", "required": true },
+        { "name": "workspace", "type": "lsp:WorkspaceState", "required": true },
+        { "name": "uri", "type": "type:Text", "required": false },
+        { "name": "version", "type": "type:Integer", "required": false }
+      ],
+      "output": {
+        "name": "result",
+        "type": "lsp:BlockInfo",
+        "required": true
+      }
+    },
+    {
+      "name": "BlockModelFor",
+      "tsExport": "blockModelFor",
+      "fqn": "org.blockml.bml.lsp.capability.BlockModelFor",
+      "inputs": [
+        { "name": "text", "type": "type:Text", "required": true },
+        { "name": "filePath", "type": "type:Text", "required": true },
+        { "name": "workspace", "type": "lsp:WorkspaceState", "required": true },
+        { "name": "uri", "type": "type:Text", "required": false },
+        { "name": "version", "type": "type:Integer", "required": false },
+        { "name": "includeEffectiveMembers", "type": "type:Boolean", "required": false }
+      ],
+      "output": {
+        "name": "result",
+        "type": "lsp:BlockModel",
+        "required": true
       }
     },
     {

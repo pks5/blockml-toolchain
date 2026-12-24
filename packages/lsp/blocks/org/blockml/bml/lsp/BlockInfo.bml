@@ -1,0 +1,68 @@
+<!--LSP — BlockInfo
+  FQN: org.blockml.bml.lsp.BlockInfo-->
+<lsp:BlockInfo xmlns="http://blockml.org/bml"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    Resolved type identity of the Block in one BML file
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript BlockInfo (packages/lsp/src/block-model.ts).
+    Result of blockml/blockInfo. Lightweight — no validator, no effective members.
+    JSON-serializable plain data.
+  </documentation>
+  <properties>
+    <uri type="type:Text">
+      <documentation>
+        Document URI the request was made for. (required)
+      </documentation>
+    </uri>
+    <version type="type:Integer">
+      <documentation>
+        Open buffer version; null when the text was read from disk. (required, nullable)
+      </documentation>
+    </version>
+    <status type="type:Text">
+      <documentation>
+        String-literal union: "ok" | "parseError" | "notABlock". parseError — the parser
+        reported errors; when it still produced a document, the remaining fields are filled
+        best-effort. notABlock — no workspace root, unreadable or unsupported URI, or the
+        document has no Block type; arrays are empty. (required)
+      </documentation>
+    </status>
+    <fqn type="type:Text">
+      <documentation>
+        FQN of the root Block. (optional)
+      </documentation>
+    </fqn>
+    <baseTypeChain type="type:Text[]">
+      <documentation>
+        baseType FQNs from collectBaseTypeChain, nearest ancestor first, without the Block
+        itself. Stops at the first baseType missing from the TypeRegistry. (required)
+      </documentation>
+    </baseTypeChain>
+    <contracts type="type:Text[]">
+      <documentation>
+        Contract FQNs declared on the Block and on every resolved ancestor, Block first,
+        then nearest ancestor first, without duplicates. Contracts of contracts are not
+        followed. Descriptive listing: satisfiesTypeBound counts direct contracts only and
+        resolveEffectiveMembers merges direct contracts only. (required)
+      </documentation>
+    </contracts>
+    <abstract type="type:Boolean">
+      <documentation>
+        BlockDefinition.abstract of the Block itself; false when omitted. (required)
+      </documentation>
+    </abstract>
+    <unresolvedBaseTypes type="type:Text[]">
+      <documentation>
+        baseType FQNs at which the chain stops because the TypeRegistry has no such type.
+        Omitted when the chain resolves to its root. (optional)
+      </documentation>
+    </unresolvedBaseTypes>
+  </properties>
+</lsp:BlockInfo>

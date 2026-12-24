@@ -1,0 +1,44 @@
+<!--LSP — LspDiagnostic
+  FQN: org.blockml.bml.lsp.LspDiagnostic-->
+<lsp:LspDiagnostic xmlns="http://blockml.org/bml"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    LSP diagnostic as published by textDocument/publishDiagnostics
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript LspDiagnostic (packages/lsp/src/positions.ts),
+    the output of diagnosticToLsp.
+  </documentation>
+  <properties>
+    <severity type="type:Integer">
+      <documentation>
+        LSP DiagnosticSeverity 1–4 from bomSeverityToLsp. (optional)
+      </documentation>
+    </severity>
+    <code type="type:Text">
+      <documentation>
+        BOM diagnostic code, e.g. BML_UNKNOWN_PROPERTY. (optional)
+      </documentation>
+    </code>
+    <message type="type:Text">
+      <documentation>
+        message (required). TS type: type:Text.
+      </documentation>
+    </message>
+    <range type="lsp:LspRange">
+      <documentation>
+        range (required). TS type: lsp:LspRange.
+      </documentation>
+    </range>
+    <source type="type:Text">
+      <documentation>
+        Always "blockml". (optional)
+      </documentation>
+    </source>
+  </properties>
+</lsp:LspDiagnostic>

@@ -1,0 +1,70 @@
+<!--LSP Capability — BlockModelFor
+  FQN: org.blockml.bml.lsp.capability.BlockModelFor-->
+<lspcap:BlockModelFor xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:valcap="org.blockml.bml.compiler.validator.capability"
+  xmlns:lsp="org.blockml.bml.lsp"
+  xmlns:lspcap="org.blockml.bml.lsp.capability"
+  xmlns:lspdocumentation="org.blockml.bml.lsp.documentation">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Full resolved model of the Block in one BML file for previews
+  </is>
+  <documentation>
+    # Full resolved model of the Block in one BML file for previews
+
+    Backs the custom request blockml/blockModel. Parses text once, overlays it on the
+    TypeRegistry, validates against the overlaid registry, and returns the BlockInfo,
+    the unchanged BomDocument with provenance, resolveEffectiveMembers, and
+    error-severity diagnostics in publishDiagnostics format (workspace bootstrap errors
+    included). Parse errors yield status parseError with diagnostics — never an LSP error.
+  </documentation>
+  <references>
+    <see type="lspdocumentation:PublicApi" relation="SeeAlso" />
+    <see type="lspcap:BlockInfoFor" relation="SeeAlso" />
+    <see type="valcap:Validate" relation="SeeAlso" />
+    <see type="fwcap:ResolveEffectiveMembers" relation="SeeAlso" />
+  </references>
+  <properties>
+    <text type="type:Text">
+      <documentation>
+        BML source — open buffer or disk content. (required)
+      </documentation>
+    </text>
+    <filePath type="type:Text">
+      <documentation>
+        Absolute file path, or the URI for non-file buffers (untitled:). (required)
+      </documentation>
+    </filePath>
+    <workspace type="lsp:WorkspaceState">
+      <documentation>
+        workspace. TS type: lsp:WorkspaceState. (required)
+      </documentation>
+    </workspace>
+    <uri type="type:Text">
+      <documentation>
+        Reported uri; defaults to the file URL of filePath. (optional)
+      </documentation>
+    </uri>
+    <version type="type:Integer">
+      <documentation>
+        Reported buffer version; defaults to null (disk). (optional)
+      </documentation>
+    </version>
+    <includeEffectiveMembers type="type:Boolean">
+      <documentation>
+        Compute effectiveMembers. Default true. (optional)
+      </documentation>
+    </includeEffectiveMembers>
+    <result type="lsp:BlockModel">
+      <documentation>
+        BlockModel. (required)
+      </documentation>
+    </result>
+  </properties>
+</lspcap:BlockModelFor>

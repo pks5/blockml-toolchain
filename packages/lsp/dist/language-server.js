@@ -3,6 +3,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { TextDocumentSyncKind, } from "vscode-languageserver/node.js";
 import { TextDocument } from "vscode-languageserver-textdocument";
+import { BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, blockInfoFor, blockModelFor, MODEL_CHANGED_NOTIFICATION, notABlockInfo, notABlockModel, } from "./block-model.js";
 import { hoverAt } from "./hover.js";
 import { analyzeDocument, analyzeProjectWorkspaceFile, formatDocument, listProjectWorkspaceFiles, } from "./language-service.js";
 import { definitionAt, referencesAt } from "./navigation.js";
@@ -108,8 +109,28 @@ export function startLanguageServer(connection) {
             for (const doc of documents.values()) {
                 publishForDocument(doc);
             }
+            const changed = { uris: null };
+            void connection.sendNotification(MODEL_CHANGED_NOTIFICATION, changed);
             scheduleWorkspaceDiagnostics();
         }, DEBOUNCE_MS);
+    }
+    /** Open buffer for any URI scheme; otherwise disk content for file: URIs. */
+    function readRequestSource(uri) {
+        try {
+            const doc = documents.get(uri);
+            if (doc) {
+                const filePath = uri.startsWith("file:") ? uriToFilePath(uri) : uri;
+                return { text: doc.getText(), filePath, version: doc.version };
+            }
+            if (!uri.startsWith("file:")) {
+                return undefined;
+            }
+            const filePath = uriToFilePath(uri);
+            return { text: readFileSync(filePath, "utf8"), filePath, version: null };
+        }
+        catch {
+            return undefined;
+        }
     }
     function scheduleWorkspaceDiagnostics() {
         if (!workspaceRoot || shutdownRequested) {
@@ -204,6 +225,9 @@ export function startLanguageServer(connection) {
                     legend: SEMANTIC_TOKEN_LEGEND,
                     full: true,
                     range: false,
+                },
+                experimental: {
+                    blockml: { blockInfo: 1, blockModel: 1 },
                 },
             },
         };
@@ -331,6 +355,29 @@ export function startLanguageServer(connection) {
         }
         const workspace = createWorkspace(workspaceRoot);
         return referencesAt(doc.getText(), uriToFilePath(doc.uri), params.position, workspace, params.context.includeDeclaration);
+    });
+    connection.onRequest(BLOCK_INFO_REQUEST, (params) => {
+        const uri = params.textDocument.uri;
+        const source = readRequestSource(uri);
+        if (!source || !workspaceRoot) {
+            return notABlockInfo(uri, source?.version ?? null);
+        }
+        return blockInfoFor(source.text, source.filePath, createWorkspace(workspaceRoot), {
+            uri,
+            version: source.version,
+        });
+    });
+    connection.onRequest(BLOCK_MODEL_REQUEST, (params) => {
+        const uri = params.textDocument.uri;
+        const source = readRequestSource(uri);
+        if (!source || !workspaceRoot) {
+            return notABlockModel(uri, source?.version ?? null);
+        }
+        return blockModelFor(source.text, source.filePath, createWorkspace(workspaceRoot), {
+            uri,
+            version: source.version,
+            includeEffectiveMembers: params.includeEffectiveMembers !== false,
+        });
     });
 }
 //# sourceMappingURL=language-server.js.map

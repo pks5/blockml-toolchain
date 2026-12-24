@@ -17,6 +17,20 @@ import {
   type ReferenceParams,
 } from "vscode-languageserver/node.js";
 import { TextDocument } from "vscode-languageserver-textdocument";
+import {
+  BLOCK_INFO_REQUEST,
+  BLOCK_MODEL_REQUEST,
+  blockInfoFor,
+  blockModelFor,
+  MODEL_CHANGED_NOTIFICATION,
+  notABlockInfo,
+  notABlockModel,
+  type BlockInfo,
+  type BlockInfoParams,
+  type BlockModel,
+  type BlockModelParams,
+  type ModelChangedParams,
+} from "./block-model.js";
 import { hoverAt } from "./hover.js";
 import {
   analyzeDocument,
@@ -59,6 +73,12 @@ function resolveWorkspaceRoot(params: InitializeParams): string | undefined {
 
 function clientSupportsFileWatchers(params: InitializeParams): boolean {
   return params.capabilities?.workspace?.didChangeWatchedFiles?.dynamicRegistration === true;
+}
+
+interface RequestSource {
+  text: string;
+  filePath: string;
+  version: number | null;
 }
 
 function fullDocumentRange(text: string): { start: { line: number; character: number }; end: { line: number; character: number } } {
@@ -148,8 +168,28 @@ export function startLanguageServer(connection: Connection): void {
       for (const doc of documents.values()) {
         publishForDocument(doc);
       }
+      const changed: ModelChangedParams = { uris: null };
+      void connection.sendNotification(MODEL_CHANGED_NOTIFICATION, changed);
       scheduleWorkspaceDiagnostics();
     }, DEBOUNCE_MS);
+  }
+
+  /** Open buffer for any URI scheme; otherwise disk content for file: URIs. */
+  function readRequestSource(uri: string): RequestSource | undefined {
+    try {
+      const doc = documents.get(uri);
+      if (doc) {
+        const filePath = uri.startsWith("file:") ? uriToFilePath(uri) : uri;
+        return { text: doc.getText(), filePath, version: doc.version };
+      }
+      if (!uri.startsWith("file:")) {
+        return undefined;
+      }
+      const filePath = uriToFilePath(uri);
+      return { text: readFileSync(filePath, "utf8"), filePath, version: null };
+    } catch {
+      return undefined;
+    }
   }
 
   function scheduleWorkspaceDiagnostics(): void {
@@ -250,6 +290,9 @@ export function startLanguageServer(connection: Connection): void {
           legend: SEMANTIC_TOKEN_LEGEND,
           full: true,
           range: false,
+        },
+        experimental: {
+          blockml: { blockInfo: 1, blockModel: 1 },
         },
       },
     };
@@ -406,5 +449,30 @@ export function startLanguageServer(connection: Connection): void {
       workspace,
       params.context.includeDeclaration,
     );
+  });
+
+  connection.onRequest(BLOCK_INFO_REQUEST, (params: BlockInfoParams): BlockInfo => {
+    const uri = params.textDocument.uri;
+    const source = readRequestSource(uri);
+    if (!source || !workspaceRoot) {
+      return notABlockInfo(uri, source?.version ?? null);
+    }
+    return blockInfoFor(source.text, source.filePath, createWorkspace(workspaceRoot), {
+      uri,
+      version: source.version,
+    });
+  });
+
+  connection.onRequest(BLOCK_MODEL_REQUEST, (params: BlockModelParams): BlockModel => {
+    const uri = params.textDocument.uri;
+    const source = readRequestSource(uri);
+    if (!source || !workspaceRoot) {
+      return notABlockModel(uri, source?.version ?? null);
+    }
+    return blockModelFor(source.text, source.filePath, createWorkspace(workspaceRoot), {
+      uri,
+      version: source.version,
+      includeEffectiveMembers: params.includeEffectiveMembers !== false,
+    });
   });
 }

@@ -1,0 +1,68 @@
+<!--LSP Capability — BlockInfoFor
+  FQN: org.blockml.bml.lsp.capability.BlockInfoFor-->
+<lspcap:BlockInfoFor xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:parcap="org.blockml.bml.compiler.parser.capability"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp"
+  xmlns:lspcap="org.blockml.bml.lsp.capability"
+  xmlns:lspdocumentation="org.blockml.bml.lsp.documentation">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Base-type chain and contracts of the Block in one BML file
+  </is>
+  <documentation>
+    # Base-type chain and contracts of the Block in one BML file
+
+    Backs the custom request blockml/blockInfo. Parse-only (no validator). Parses text
+    once and overlays the document on the TypeRegistry (workspaceForOpenText semantics),
+    so unsaved buffer content is visible. Walks collectBaseTypeChain on the overlaid
+    registry and collects declared contracts of the Block and its ancestors.
+
+    Status: parser errors → parseError (fields best-effort when a document exists);
+    document without Block type → notABlock with empty arrays. Never throws for
+    malformed input. The server knows no renderers — selection happens in the client.
+  </documentation>
+  <references>
+    <see type="lspdocumentation:PublicApi" relation="SeeAlso" />
+    <see type="parcap:Parse" relation="SeeAlso" />
+    <see type="fwcap:CollectBaseTypeChain" relation="SeeAlso" />
+    <see type="lspcap:BlockModelFor" relation="SeeAlso" />
+  </references>
+  <properties>
+    <text type="type:Text">
+      <documentation>
+        BML source — open buffer or disk content. (required)
+      </documentation>
+    </text>
+    <filePath type="type:Text">
+      <documentation>
+        Absolute file path, or the URI for non-file buffers (untitled:). (required)
+      </documentation>
+    </filePath>
+    <workspace type="lsp:WorkspaceState">
+      <documentation>
+        workspace. TS type: lsp:WorkspaceState. (required)
+      </documentation>
+    </workspace>
+    <uri type="type:Text">
+      <documentation>
+        Reported uri; defaults to the file URL of filePath. (optional)
+      </documentation>
+    </uri>
+    <version type="type:Integer">
+      <documentation>
+        Reported buffer version; defaults to null (disk). (optional)
+      </documentation>
+    </version>
+    <result type="lsp:BlockInfo">
+      <documentation>
+        BlockInfo. (required)
+      </documentation>
+    </result>
+  </properties>
+</lspcap:BlockInfoFor>

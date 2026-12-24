@@ -25,7 +25,8 @@
     If the client supports dynamic file watchers, register
     **/*.bml, **/package.json.
     onDidChangeWatchedFiles: debounce 400ms, invalidateWorkspace, re-bootstrap,
-    re-validate all open documents, then schedule idle analyzeWorkspace.
+    re-validate all open documents, send blockml/modelChanged { uris: null }, then
+    schedule idle analyzeWorkspace.
     node_modules paths are ignored. Workspace pass yields every few files and
     skips URIs that have an open buffer. Refresh uses the disk snapshot —
     unsaved buffers are not overlaid into the registry.
@@ -54,6 +55,13 @@
     block re-enters L1. Unused root xmlns prefixes set the unnecessary modifier.
     Legend token types map to *.bml TextMate scopes in the client.
     
+    blockml/blockInfo / blockml/blockModel: blockInfoFor / blockModelFor. Open buffer
+    text and version when the URI is open (any scheme, including untitled:); otherwise
+    file: URIs are read from disk with version null. No workspace root, unreadable
+    file, or closed non-file URI → status notABlock. Never null, never an LSP error
+    for malformed BML. Advertised as capabilities.experimental.blockml
+    { blockInfo: 1, blockModel: 1 }.
+
     Bootstrap errors (BML_LIBRARY_*) published once per workspace on each document until fixed.
   </documentation>
   <references>

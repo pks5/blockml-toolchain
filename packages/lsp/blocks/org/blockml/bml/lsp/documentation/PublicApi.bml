@@ -20,6 +20,10 @@
     definitionAt(text, filePath, position, workspace): LspLocationLink[] | null
     referencesAt(text, filePath, position, workspace, includeDeclaration?): LspLocation[] | null
     semanticTokensFor(text): SemanticTokensResult
+    blockInfoFor(text, filePath, workspace, options?): BlockInfo
+    blockModelFor(text, filePath, workspace, options?): BlockModel
+    (options: uri?, version?; blockModelFor also includeEffectiveMembers?, default true)
+    BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, MODEL_CHANGED_NOTIFICATION — custom LSP method names
     createWorkspace(rootDir): WorkspaceState
     loadBomConfig(rootDir): BomConfig
     invalidateWorkspace(rootDir): void
@@ -39,6 +43,8 @@
     <see type="lspcap:DefinitionAt" relation="Defines" />
     <see type="lspcap:ReferencesAt" relation="Defines" />
     <see type="lspcap:SemanticTokensFor" relation="Defines" />
+    <see type="lspcap:BlockInfoFor" relation="Defines" />
+    <see type="lspcap:BlockModelFor" relation="Defines" />
     <see type="lspdocumentation:DesignDecisions" relation="ReadNext" />
   </references>
 </lspdocumentation:PublicApi>
