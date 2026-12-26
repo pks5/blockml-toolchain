@@ -1,6 +1,6 @@
 {
   "name": "@blockml/fatblock-target",
-  "version": "0.9.25",
+  "version": "0.9.26",
   "description": "BlockML FatBlock render target — portable .bml folder bundles",
   "license": "Apache-2.0",
   "repository": {
@@ -44,12 +44,12 @@
     "test": "vitest run packages/fatblock-target/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.25",
-    "@blockml/compiler": "^0.9.25",
+    "@blockml/bom": "^0.9.26",
+    "@blockml/compiler": "^0.9.26",
     "@blockml/core": "^1.4.7",
-    "@blockml/framework": "^0.9.25",
-    "@blockml/parser": "^0.9.25",
-    "@blockml/serializer": "^0.9.25"
+    "@blockml/framework": "^0.9.26",
+    "@blockml/parser": "^0.9.26",
+    "@blockml/serializer": "^0.9.26"
   },
   "engines": {
     "node": ">=20"
