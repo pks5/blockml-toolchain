@@ -9,6 +9,8 @@ export { locateOwningLibrary } from "./registry/library-membership.js";
 export { forkBom } from "./fork/fork-bom.js";
 export { resolveEffectiveMembers, resolveContracts, collectBaseTypeChain, memberIdentityKey, findLocalMember, } from "./resolve/resolve-effective-members.js";
 export { collectNamedTypeFqns, classifyValueTypeKind, collectEnumValues, collectStructFields, collectTypeDescriptions, TYPE_DESCRIPTION_DOC_TRUNCATE, DEFAULT_MAX_TYPE_DESCRIPTIONS, } from "./resolve/collect-type-descriptions.js";
+export { resolvePresets } from "./resolve/resolve-presets.js";
+export type { ResolvedPreset, ResolvePresetsOptions, ResolvePresetsResult, UnresolvedPresetProperty, } from "./resolve/resolve-presets.js";
 export type { CollectTypeDescriptionsOptions, TypeDescription, TypeDescriptionEnumValue, TypeDescriptionResult, TypeDescriptionStructField, ValueTypeKind, } from "./resolve/collect-type-descriptions.js";
 export { parseExpression } from "./expression/parse-expression.js";
 export { parseInterpolatedText } from "./expression/parse-interpolated-text.js";

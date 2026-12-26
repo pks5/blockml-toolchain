@@ -468,3 +468,54 @@ describe("blockModelFor type descriptions", () => {
     );
   });
 });
+
+describe("blockModelFor resolved presets", () => {
+  const catalogPath = "/tmp/PresetCatalog.bml";
+  const catalogSource = [
+    '<block xmlns="http://blockml.org/bml"',
+    ' xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"',
+    ' xmlns:core="org.blockml.bml.core"',
+    ' xmlns:test="com.blockml.test.presets">',
+    "  <type>test:Catalog</type>",
+    "  <baseType>core:Block</baseType>",
+    "  <is>catalog fixture</is>",
+    "  <aggregations>",
+    "    <presets>",
+    "      <composition>",
+    '        <core:Block bml:id="brick_1x1" name="Brick 1x1" size="{x:1,y:1,z:3}" />',
+    '        <core:Block bml:id="color_red" name="Red" baseColor="#D65745" />',
+    '        <core:Block bml:id="brick_1x1_red" name="Brick 1x1 Red">',
+    "          <basePresets>brick_1x1</basePresets>",
+    "          <basePresets>color_red</basePresets>",
+    "        </core:Block>",
+    "      </composition>",
+    "    </presets>",
+    "  </aggregations>",
+    "</block>",
+  ].join("\n");
+
+  it("omits resolvedPresets unless includeResolvedPresets is true", () => {
+    const workspace = createWorkspace(ROOT);
+    const plain = blockModelFor(catalogSource, catalogPath, workspace);
+    const flaggedFalse = blockModelFor(catalogSource, catalogPath, workspace, {
+      includeResolvedPresets: false,
+    });
+    expect(plain.resolvedPresets).toBeUndefined();
+    expect(JSON.stringify(flaggedFalse)).toBe(JSON.stringify(plain));
+  });
+
+  it("resolves preset aggregations when includeResolvedPresets is true", () => {
+    const model = blockModelFor(catalogSource, catalogPath, createWorkspace(ROOT), {
+      includeResolvedPresets: true,
+    });
+    expect(model.resolvedPresets?.presets?.find((preset) => preset.id === "brick_1x1_red")).toEqual({
+      id: "brick_1x1_red",
+      name: "Brick 1x1 Red",
+      values: {
+        name: "Brick 1x1 Red",
+        size: { x: 1, y: 1, z: 3 },
+        baseColor: "#D65745",
+      },
+    });
+  });
+});

@@ -42,6 +42,13 @@ export {
   TYPE_DESCRIPTION_DOC_TRUNCATE,
   DEFAULT_MAX_TYPE_DESCRIPTIONS,
 } from "./resolve/collect-type-descriptions.js";
+export { resolvePresets } from "./resolve/resolve-presets.js";
+export type {
+  ResolvedPreset,
+  ResolvePresetsOptions,
+  ResolvePresetsResult,
+  UnresolvedPresetProperty,
+} from "./resolve/resolve-presets.js";
 export type {
   CollectTypeDescriptionsOptions,
   TypeDescription,

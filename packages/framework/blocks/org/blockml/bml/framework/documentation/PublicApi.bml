@@ -40,6 +40,7 @@
     collectEnumValues(typeFqn, registry) → { id, label?, documentation? }[] | undefined
     collectStructFields(typeFqn, registry, typeArguments?) → struct fields with generics applied
     collectTypeDescriptions(members, registry, options?) → { types, unresolvedTypes, truncated }
+    resolvePresets(instances, options?) → { presets, diagnostics }
     parseExpression(source) → ParseExpressionOutcome
     parseInterpolatedText(source) → ParseExpressionOutcome
     evaluateExpression(node, scope) → value
@@ -56,7 +57,7 @@
     scanTypes(selectors, registry) → matching type FQNs or parse error
     scanPackages(selectors, registry) → matching package identifiers or parse error
     
-    Types: BootstrapResult, BootstrapTrace, BootstrapOptions, ExpressionNode, ParseExpressionResult, ParseExpressionOutcome
+    Types: BootstrapResult, BootstrapTrace, BootstrapOptions, ExpressionNode, ParseExpressionResult, ParseExpressionOutcome, ResolvedPreset, ResolvePresetsResult
     
     Not exported from index: getLiteralNumericValue (internal helper in validate-types.ts).
     ]]>

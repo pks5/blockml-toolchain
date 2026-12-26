@@ -1,0 +1,30 @@
+<!--LSP — FindTypesHit
+  FQN: org.blockml.bml.lsp.FindTypesHit-->
+<lsp:FindTypesHit xmlns="http://blockml.org/bml"
+  xmlns:lsp="org.blockml.bml.lsp"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    One concrete type found by blockml/findTypes
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript FindTypesHit
+    (packages/lsp/src/find-types.ts). One entry of the blockml/findTypes result.
+    uri is loadable with blockml/blockModel, including node_modules files.
+  </documentation>
+  <properties>
+    <fqn type="type:Text">
+      <documentation>
+        FQN of the concrete type. (required)
+      </documentation>
+    </fqn>
+    <uri type="type:Text">
+      <documentation>
+        File URL of the BomDocument that defines the type. (required)
+      </documentation>
+    </uri>
+  </properties>
+</lsp:FindTypesHit>

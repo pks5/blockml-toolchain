@@ -1074,6 +1074,28 @@
       }
     },
     {
+      "name": "ResolvePresets",
+      "tsExport": "resolvePresets",
+      "fqn": "org.blockml.bml.framework.capability.ResolvePresets",
+      "inputs": [
+        {
+          "name": "instances",
+          "type": "bomcomp:BlockInstance[]",
+          "required": true
+        },
+        {
+          "name": "file",
+          "type": "type:Text",
+          "required": false
+        }
+      ],
+      "output": {
+        "name": "presets",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
       "name": "ValidatePresets",
       "tsExport": "validatePresets",
       "fqn": "org.blockml.bml.framework.capability.ValidatePresets",
@@ -1459,6 +1481,7 @@
     "BML_OPEN_GENERIC_INSTANCE",
     "BML_OVERRIDE_REQUIRED",
     "BML_OVERRIDE_WITHOUT_PARENT",
+    "BML_PRESET_CYCLE",
     "BML_READONLY_MEMBER_WRITE",
     "BML_SUBBLOCK_TYPE_MISMATCH",
     "BML_TYPE_BOUND_NOT_SATISFIED",

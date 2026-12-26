@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { TextDocumentSyncKind, } from "vscode-languageserver/node.js";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, blockInfoFor, blockModelFor, MODEL_CHANGED_NOTIFICATION, notABlockInfo, notABlockModel, } from "./block-model.js";
+import { FIND_TYPES_REQUEST, findTypesFor, } from "./find-types.js";
 import { hoverAt } from "./hover.js";
 import { analyzeDocument, analyzeProjectWorkspaceFile, formatDocument, listProjectWorkspaceFiles, } from "./language-service.js";
 import { definitionAt, referencesAt } from "./navigation.js";
@@ -227,7 +228,7 @@ export function startLanguageServer(connection) {
                     range: false,
                 },
                 experimental: {
-                    blockml: { blockInfo: 1, blockModel: 2 },
+                    blockml: { blockInfo: 1, blockModel: 3, findTypes: 1 },
                 },
             },
         };
@@ -378,7 +379,14 @@ export function startLanguageServer(connection) {
             version: source.version,
             includeEffectiveMembers: params.includeEffectiveMembers !== false,
             includeTypeDescriptions: params.includeTypeDescriptions === true,
+            includeResolvedPresets: params.includeResolvedPresets === true,
         });
+    });
+    connection.onRequest(FIND_TYPES_REQUEST, (params) => {
+        if (!workspaceRoot) {
+            return [];
+        }
+        return findTypesFor(createWorkspace(workspaceRoot), params ?? { baseType: "" });
     });
 }
 //# sourceMappingURL=language-server.js.map

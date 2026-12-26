@@ -31,6 +31,12 @@ import {
   type BlockModelParams,
   type ModelChangedParams,
 } from "./block-model.js";
+import {
+  FIND_TYPES_REQUEST,
+  findTypesFor,
+  type FindTypesHit,
+  type FindTypesParams,
+} from "./find-types.js";
 import { hoverAt } from "./hover.js";
 import {
   analyzeDocument,
@@ -292,7 +298,7 @@ export function startLanguageServer(connection: Connection): void {
           range: false,
         },
         experimental: {
-          blockml: { blockInfo: 1, blockModel: 2 },
+          blockml: { blockInfo: 1, blockModel: 3, findTypes: 1 },
         },
       },
     };
@@ -474,6 +480,14 @@ export function startLanguageServer(connection: Connection): void {
       version: source.version,
       includeEffectiveMembers: params.includeEffectiveMembers !== false,
       includeTypeDescriptions: params.includeTypeDescriptions === true,
+      includeResolvedPresets: params.includeResolvedPresets === true,
     });
+  });
+
+  connection.onRequest(FIND_TYPES_REQUEST, (params: FindTypesParams): FindTypesHit[] => {
+    if (!workspaceRoot) {
+      return [];
+    }
+    return findTypesFor(createWorkspace(workspaceRoot), params ?? { baseType: "" });
   });
 }

@@ -111,6 +111,13 @@
       "pkg": "root",
       "abstract": false,
       "baseType": "lsp:LspType"
+    },
+    {
+      "fqn": "org.blockml.bml.lsp.FindTypesHit",
+      "tsExport": "FindTypesHit",
+      "pkg": "root",
+      "abstract": false,
+      "baseType": "lsp:LspType"
     }
   ],
   "capabilities": [
@@ -358,11 +365,27 @@
         { "name": "uri", "type": "type:Text", "required": false },
         { "name": "version", "type": "type:Integer", "required": false },
         { "name": "includeEffectiveMembers", "type": "type:Boolean", "required": false },
-        { "name": "includeTypeDescriptions", "type": "type:Boolean", "required": false }
+        { "name": "includeTypeDescriptions", "type": "type:Boolean", "required": false },
+        { "name": "includeResolvedPresets", "type": "type:Boolean", "required": false }
       ],
       "output": {
         "name": "result",
         "type": "lsp:BlockModel",
+        "required": true
+      }
+    },
+    {
+      "name": "FindTypesFor",
+      "tsExport": "findTypesFor",
+      "fqn": "org.blockml.bml.lsp.capability.FindTypesFor",
+      "inputs": [
+        { "name": "workspace", "type": "lsp:WorkspaceState", "required": true },
+        { "name": "baseType", "type": "type:Text", "required": true },
+        { "name": "typeArgument", "type": "type:Text", "required": false }
+      ],
+      "output": {
+        "name": "result",
+        "type": "lsp:FindTypesHit[]",
         "required": true
       }
     },

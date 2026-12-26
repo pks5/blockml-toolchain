@@ -57,11 +57,17 @@
     
     blockml/blockInfo / blockml/blockModel: blockInfoFor / blockModelFor. Open buffer
     text and version when the URI is open (any scheme, including untitled:); otherwise
-    file: URIs are read from disk with version null. No workspace root, unreadable
-    file, or closed non-file URI → status notABlock. Never null, never an LSP error
-    for malformed BML. Advertised as capabilities.experimental.blockml
-    { blockInfo: 1, blockModel: 2 }. blockModel 2 accepts includeTypeDescriptions
-    and may return typeDescriptions.
+    file: URIs are read from disk with version null, including files under
+    node_modules. No workspace root, unreadable file, or closed non-file URI →
+    status notABlock. Never null, never an LSP error for malformed BML.
+    Advertised as capabilities.experimental.blockml
+    { blockInfo: 1, blockModel: 3, findTypes: 1 }. blockModel 2 accepts
+    includeTypeDescriptions and may return typeDescriptions. blockModel 3
+    accepts includeResolvedPresets and may return resolvedPresets.
+
+    blockml/findTypes: findTypesFor on the workspace TypeRegistry. Params
+    { baseType, typeArgument? }. Result [{ fqn, uri }]. Does not take a
+    document URI.
 
     Bootstrap errors (BML_LIBRARY_*) published once per workspace on each document until fixed.
   </documentation>

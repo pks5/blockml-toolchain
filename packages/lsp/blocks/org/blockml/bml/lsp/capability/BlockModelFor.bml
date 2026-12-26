@@ -24,7 +24,9 @@
     error-severity diagnostics in publishDiagnostics format (workspace bootstrap errors
     included). Parse errors yield status parseError with diagnostics — never an LSP error.
     includeTypeDescriptions (default false) adds typeDescriptions from
-    collectTypeDescriptions.
+    collectTypeDescriptions. includeResolvedPresets (default false) adds
+    resolvedPresets from resolvePresets for each aggregation with preset
+    instances.
   </documentation>
   <references>
     <see type="lspdocumentation:PublicApi" relation="SeeAlso" />
@@ -32,6 +34,8 @@
     <see type="valcap:Validate" relation="SeeAlso" />
     <see type="fwcap:ResolveEffectiveMembers" relation="SeeAlso" />
     <see type="fwcap:CollectTypeDescriptions" relation="SeeAlso" />
+    <see type="fwcap:ResolvePresets" relation="SeeAlso" />
+    <see type="lspcap:FindTypesFor" relation="SeeAlso" />
   </references>
   <properties>
     <text type="type:Text">
@@ -71,6 +75,13 @@
         blockModel without this parameter. (optional)
       </documentation>
     </includeTypeDescriptions>
+    <includeResolvedPresets type="type:Boolean">
+      <documentation>
+        Compute resolvedPresets for each aggregation whose composition holds
+        instances with a literal bml:id. Default false. When false, the result
+        stays byte-identical to blockModel without this parameter. (optional)
+      </documentation>
+    </includeResolvedPresets>
     <result type="lsp:BlockModel">
       <documentation>
         BlockModel. (required)

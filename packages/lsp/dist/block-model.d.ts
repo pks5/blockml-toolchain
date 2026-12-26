@@ -1,5 +1,5 @@
 import type { BomDocument, MemberDefinition } from "@blockml/bom";
-import { type TypeDescription } from "@blockml/framework";
+import { type ResolvedPreset, type TypeDescription } from "@blockml/framework";
 import { type LspDiagnostic } from "./positions.js";
 import { type WorkspaceState } from "./workspace.js";
 export declare const BLOCK_INFO_REQUEST = "blockml/blockInfo";
@@ -26,6 +26,7 @@ export interface BlockModel {
     typeDescriptions?: Record<string, TypeDescription>;
     unresolvedTypes?: string[];
     typeDescriptionsTruncated?: boolean;
+    resolvedPresets?: Record<string, ResolvedPreset[]>;
     diagnostics: LspDiagnostic[];
 }
 export interface BlockInfoParams {
@@ -36,6 +37,7 @@ export interface BlockInfoParams {
 export interface BlockModelParams extends BlockInfoParams {
     includeEffectiveMembers?: boolean;
     includeTypeDescriptions?: boolean;
+    includeResolvedPresets?: boolean;
 }
 export interface ModelChangedParams {
     uris: string[] | null;
@@ -47,6 +49,7 @@ export interface BlockInfoOptions {
 export interface BlockModelOptions extends BlockInfoOptions {
     includeEffectiveMembers?: boolean;
     includeTypeDescriptions?: boolean;
+    includeResolvedPresets?: boolean;
 }
 export declare function notABlockInfo(uri: string, version?: number | null): BlockInfo;
 export declare function notABlockModel(uri: string, version?: number | null): BlockModel;

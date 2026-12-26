@@ -24,6 +24,7 @@ const TS_CAPABILITY_EXPORTS = [
   "semanticTokensFor",
   "blockInfoFor",
   "blockModelFor",
+  "findTypesFor",
   "createWorkspace",
   "loadBomConfig",
   "invalidateWorkspace",
@@ -94,6 +95,7 @@ describe("LSP BML ↔ TS parity", () => {
     expect(schemaCaps.has("semanticTokensFor")).toBe(true);
     expect(schemaCaps.has("blockInfoFor")).toBe(true);
     expect(schemaCaps.has("blockModelFor")).toBe(true);
+    expect(schemaCaps.has("findTypesFor")).toBe(true);
     expect(schemaCaps.has("startLanguageServer")).toBe(true);
   });
 

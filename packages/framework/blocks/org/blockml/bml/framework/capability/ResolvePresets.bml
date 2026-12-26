@@ -1,0 +1,75 @@
+<!--Framework Capability — ResolvePresets
+  FQN: org.blockml.bml.framework.capability.ResolvePresets-->
+<fwcap:ResolvePresets xmlns="http://blockml.org/bml"
+  xmlns:bomcommon="org.blockml.bml.bom.common"
+  xmlns:bomcomp="org.blockml.bml.bom.composition"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Merged property values of a composition of preset instances
+  </is>
+  <documentation>
+    <![CDATA[
+    Resolve one composition of preset instances into the property values an editor
+    can write back as BML. Each result is { id, name?, values, unresolved? }.
+    id is the literal bml:id. name is the literal name property when present.
+    values maps each merged property to the authored JSON form of LiteralValue.value
+    (scalars, structs such as {x,y,z}, lists). unresolved lists properties whose
+    authored value is an expression, interpolation, or address, with a reason.
+    basePresets itself is never a key of values.
+
+    Merge order, as documented on BlockPresets: walk basePresets of the instance
+    in authored order; a later base overrides an earlier one on the same property;
+    then the instance's own literals override the merged bases. Nested bases are
+    resolved first. A cycle among those references is diagnostic BML_PRESET_CYCLE.
+
+    basePresets storage — authored BML versus BOM:
+    Authors write sibling ids, one per tag or as a list, in order:
+    repeated <basePresets>brick_1x1</basePresets> then
+    <basePresets>color_red</basePresets>, or the attribute
+    basePresets="brick_1x1_red". The parser stores that association on
+    BlockInstance.memberValues.basePresets as a LiteralValue whose value is a
+    string (one id) or a string array (several ids, authored order). Qualified
+    {PresetsDocumentFQN}::{preset-id} tokens are also legal association values
+    and resolve to the id after :: when that id is in this composition.
+    BlockInstance.basePresets is a leftover Urmodell string slot documented as
+    "{PresetsDocumentFQN}::{preset-id}". The current parser does not populate
+    that slot. resolvePresets reads memberValues.basePresets and falls back to
+    the leftover slot only when the member value is absent.
+
+    Instances without a literal bml:id are omitted. Missing sibling ids leave
+    that base unmerged and record unresolved on basePresets.
+    ]]>
+  </documentation>
+  <references>
+    <see type="fwcap:ValidatePresets" relation="SeeAlso" />
+    <see type="bomcomp:BlockInstance" relation="SeeAlso" />
+  </references>
+  <properties>
+    <instances type="bomcomp:BlockInstance[]">
+      <documentation>
+        Preset instances of one composition, in authored order. (required)
+      </documentation>
+    </instances>
+    <file type="type:Text">
+      <documentation>
+        Source file path for cycle diagnostics. Default &lt;memory&gt;. (optional)
+      </documentation>
+    </file>
+    <presets type="type:Text">
+      <documentation>
+        ResolvedPreset[]: id, name?, values, unresolved?. (required)
+      </documentation>
+    </presets>
+    <diagnostics type="bomcommon:Diagnostic[]">
+      <documentation>
+        BML_PRESET_CYCLE when basePresets form a cycle. (required)
+      </documentation>
+    </diagnostics>
+  </properties>
+</fwcap:ResolvePresets>

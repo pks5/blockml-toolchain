@@ -49,7 +49,15 @@
     </generics>
     <basePresets type="type:Text">
       <documentation>
-        basePresets (optional). TS type: type:Text.
+        Leftover Urmodell slot. Documented historically as a string
+        "{PresetsDocumentFQN}::{preset-id}". The current parser does not
+        populate this field. Authored BML writes sibling ids on the
+        basePresets association — repeated tags in order, or one attribute —
+        and the parser stores that value on memberValues.basePresets as a
+        LiteralValue whose value is a string or a string array. Qualified
+        {PresetsDocumentFQN}::{preset-id} remains a legal association token.
+        resolvePresets reads memberValues.basePresets. (optional). TS type:
+        type:Text.
       </documentation>
     </basePresets>
     <renderGroup type="type:Text">

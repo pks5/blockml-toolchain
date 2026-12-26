@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
-import { collectBaseTypeChain, collectTypeDescriptions, resolveEffectiveMembers, } from "@blockml/framework";
+import { collectBaseTypeChain, collectTypeDescriptions, resolveEffectiveMembers, resolvePresets, } from "@blockml/framework";
 import { parse } from "@blockml/parser";
 import { validate } from "@blockml/validator";
 import { diagnosticToLsp } from "./positions.js";
@@ -25,6 +25,41 @@ export function notABlockModel(uri, version = null) {
         info: notABlockInfo(uri, version),
         diagnostics: [],
     };
+}
+function compositionInstances(template) {
+    const instances = [];
+    const walk = (nodes) => {
+        for (const node of nodes) {
+            if (node.kind === "blockInstance") {
+                instances.push(node.instance);
+            }
+            else {
+                walk(node.children);
+            }
+        }
+    };
+    walk(template.children);
+    return instances;
+}
+function hasLiteralId(instance) {
+    return instance.id?.kind === "literal";
+}
+function resolvedPresetsOf(document, filePath) {
+    const resolvedPresets = {};
+    const diagnostics = [];
+    for (const member of document.block.members) {
+        if (member.kind !== "aggregation" || !member.composition) {
+            continue;
+        }
+        const instances = compositionInstances(member.composition);
+        if (!instances.some(hasLiteralId)) {
+            continue;
+        }
+        const resolved = resolvePresets(instances, { file: filePath });
+        resolvedPresets[member.name] = resolved.presets;
+        diagnostics.push(...resolved.diagnostics);
+    }
+    return { resolvedPresets, diagnostics };
 }
 function parseSource(text, filePath, workspace) {
     const parsed = parse(text, { filePath, continueOnError: true });
@@ -116,6 +151,16 @@ export function blockModelFor(text, filePath, workspace, options = {}) {
                 if (hull.truncated) {
                     model.typeDescriptionsTruncated = true;
                 }
+            }
+        }
+        if (options.includeResolvedPresets === true) {
+            const resolved = resolvedPresetsOf(parsed.document, filePath);
+            model.resolvedPresets = resolved.resolvedPresets;
+            if (resolved.diagnostics.length > 0) {
+                model.diagnostics = [
+                    ...model.diagnostics,
+                    ...resolved.diagnostics.map((diagnostic) => diagnosticToLsp(diagnostic, text)),
+                ];
             }
         }
     }

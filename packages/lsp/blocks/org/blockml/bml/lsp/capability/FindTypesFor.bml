@@ -1,0 +1,70 @@
+<!--LSP Capability — FindTypesFor
+  FQN: org.blockml.bml.lsp.capability.FindTypesFor-->
+<lspcap:FindTypesFor xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:fwcap="org.blockml.bml.framework.capability"
+  xmlns:lsp="org.blockml.bml.lsp"
+  xmlns:lspcap="org.blockml.bml.lsp.capability"
+  xmlns:lspdocumentation="org.blockml.bml.lsp.documentation"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Concrete types whose baseType chain contains a given type
+  </is>
+  <documentation>
+    # Concrete types whose baseType chain contains a given type
+
+    Backs the custom request blockml/findTypes. Walks the workspace TypeRegistry
+    corpus — project sources and installed BlockML libraries, the same set as
+    validate --all. Keeps concrete (non-abstract) types whose collectBaseTypeChain
+    contains baseType. When typeArgument is given, the Block that extends that
+    baseType must bind its first type argument to exactly that FQN.
+
+    For a preset catalog of Block T: baseType
+    com.machineblocks.bml.core.BlockPresets, typeArgument the FQN of T.
+
+    Each hit is { fqn, uri }. uri is the file URL of the type's BomDocument
+    source, including files under node_modules, so getBlockModel(uri) can load
+    that file. Hits are sorted by fqn. Missing workspace or empty baseType
+    yields an empty list.
+
+    Resolved preset values are not part of this request. After findTypes, the
+    client loads each catalog with blockml/blockModel and
+    includeResolvedPresets true. That option is chosen over a second catalog
+    request because the catalog URI is already the getBlockModel key, the
+    resolved values belong to that document, and node_modules catalogs stay
+    loadable through the same disk read as blockModel.
+  </documentation>
+  <references>
+    <see type="lspdocumentation:PublicApi" relation="SeeAlso" />
+    <see type="lspcap:BlockModelFor" relation="SeeAlso" />
+    <see type="fwcap:CollectBaseTypeChain" relation="SeeAlso" />
+    <see type="fwcap:ResolvePresets" relation="SeeAlso" />
+  </references>
+  <properties>
+    <workspace type="lsp:WorkspaceState">
+      <documentation>
+        workspace. TS type: lsp:WorkspaceState. (required)
+      </documentation>
+    </workspace>
+    <baseType type="type:Text">
+      <documentation>
+        FQN that must appear on the candidate's baseType chain. (required)
+      </documentation>
+    </baseType>
+    <typeArgument type="type:Text">
+      <documentation>
+        When set, the first type argument of the matching baseType application
+        must be exactly this FQN. (optional)
+      </documentation>
+    </typeArgument>
+    <result type="lsp:FindTypesHit[]">
+      <documentation>
+        Matching concrete types. (required)
+      </documentation>
+    </result>
+  </properties>
+</lspcap:FindTypesFor>

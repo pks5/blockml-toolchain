@@ -45,6 +45,13 @@ export {
   type BlockStatus,
   type ModelChangedParams,
 } from "./block-model.js";
+export {
+  findTypesFor,
+  FIND_TYPES_REQUEST,
+  type FindTypesHit,
+  type FindTypesParams,
+} from "./find-types.js";
+export type { ResolvedPreset } from "@blockml/framework";
 export type {
   TypeDescription,
   TypeDescriptionEnumValue,

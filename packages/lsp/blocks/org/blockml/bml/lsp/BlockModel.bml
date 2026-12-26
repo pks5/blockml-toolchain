@@ -16,6 +16,8 @@
     BML type gap: stands for TypeScript BlockModel (packages/lsp/src/block-model.ts).
     Result of blockml/blockModel. Heavy — parse, validate, and resolveEffectiveMembers.
     includeTypeDescriptions adds typeDescriptions from collectTypeDescriptions.
+    includeResolvedPresets adds resolvedPresets from resolvePresets, one entry
+    per aggregation whose composition holds instances with a literal bml:id.
 
     JSON-serializable plain data:
     • BomDocument and MemberDefinition are plain object trees without Maps, cycles,
@@ -76,6 +78,14 @@
         includeTypeDescriptions is true and the hull was cut. (optional)
       </documentation>
     </typeDescriptionsTruncated>
+    <resolvedPresets type="type:Text">
+      <documentation>
+        Map of aggregation name to ResolvedPreset[] from resolvePresets.
+        TS type: Record of aggregation name to ResolvedPreset[]. Omitted unless
+        includeResolvedPresets is true. Cycle diagnostics from resolvePresets
+        are appended to diagnostics. (optional)
+      </documentation>
+    </resolvedPresets>
     <diagnostics type="lsp:LspDiagnostic[]">
       <documentation>
         Error-severity diagnostics only — bootstrap errors, parse, and validate — in the

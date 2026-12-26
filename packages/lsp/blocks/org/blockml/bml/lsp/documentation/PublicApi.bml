@@ -23,8 +23,9 @@
     blockInfoFor(text, filePath, workspace, options?): BlockInfo
     blockModelFor(text, filePath, workspace, options?): BlockModel
     (options: uri?, version?; blockModelFor also includeEffectiveMembers?, default true,
-    and includeTypeDescriptions?, default false)
-    BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, MODEL_CHANGED_NOTIFICATION — custom LSP method names
+    includeTypeDescriptions?, default false, and includeResolvedPresets?, default false)
+    findTypesFor(workspace, params): FindTypesHit[]
+    BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, FIND_TYPES_REQUEST, MODEL_CHANGED_NOTIFICATION — custom LSP method names
     createWorkspace(rootDir): WorkspaceState
     loadBomConfig(rootDir): BomConfig
     invalidateWorkspace(rootDir): void
@@ -46,6 +47,7 @@
     <see type="lspcap:SemanticTokensFor" relation="Defines" />
     <see type="lspcap:BlockInfoFor" relation="Defines" />
     <see type="lspcap:BlockModelFor" relation="Defines" />
+    <see type="lspcap:FindTypesFor" relation="Defines" />
     <see type="lspdocumentation:DesignDecisions" relation="ReadNext" />
   </references>
 </lspdocumentation:PublicApi>

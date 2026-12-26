@@ -1,10 +1,20 @@
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { BlockDefinition, BomDocument, Diagnostic, MemberDefinition } from "@blockml/bom";
+import type {
+  BlockDefinition,
+  BlockInstance,
+  BomDocument,
+  CompositionNode,
+  CompositionTemplate,
+  Diagnostic,
+  MemberDefinition,
+} from "@blockml/bom";
 import {
   collectBaseTypeChain,
   collectTypeDescriptions,
   resolveEffectiveMembers,
+  resolvePresets,
+  type ResolvedPreset,
   type TypeDescription,
 } from "@blockml/framework";
 import { parse } from "@blockml/parser";
@@ -39,6 +49,7 @@ export interface BlockModel {
   typeDescriptions?: Record<string, TypeDescription>;
   unresolvedTypes?: string[];
   typeDescriptionsTruncated?: boolean;
+  resolvedPresets?: Record<string, ResolvedPreset[]>;
   diagnostics: LspDiagnostic[];
 }
 
@@ -49,6 +60,7 @@ export interface BlockInfoParams {
 export interface BlockModelParams extends BlockInfoParams {
   includeEffectiveMembers?: boolean;
   includeTypeDescriptions?: boolean;
+  includeResolvedPresets?: boolean;
 }
 
 export interface ModelChangedParams {
@@ -63,6 +75,7 @@ export interface BlockInfoOptions {
 export interface BlockModelOptions extends BlockInfoOptions {
   includeEffectiveMembers?: boolean;
   includeTypeDescriptions?: boolean;
+  includeResolvedPresets?: boolean;
 }
 
 interface ParsedSource {
@@ -91,6 +104,46 @@ export function notABlockModel(uri: string, version: number | null = null): Bloc
     info: notABlockInfo(uri, version),
     diagnostics: [],
   };
+}
+
+function compositionInstances(template: CompositionTemplate): BlockInstance[] {
+  const instances: BlockInstance[] = [];
+  const walk = (nodes: CompositionNode[]): void => {
+    for (const node of nodes) {
+      if (node.kind === "blockInstance") {
+        instances.push(node.instance);
+      } else {
+        walk(node.children);
+      }
+    }
+  };
+  walk(template.children);
+  return instances;
+}
+
+function hasLiteralId(instance: BlockInstance): boolean {
+  return instance.id?.kind === "literal";
+}
+
+function resolvedPresetsOf(
+  document: BomDocument,
+  filePath: string,
+): { resolvedPresets: Record<string, ResolvedPreset[]>; diagnostics: Diagnostic[] } {
+  const resolvedPresets: Record<string, ResolvedPreset[]> = {};
+  const diagnostics: Diagnostic[] = [];
+  for (const member of document.block.members) {
+    if (member.kind !== "aggregation" || !member.composition) {
+      continue;
+    }
+    const instances = compositionInstances(member.composition);
+    if (!instances.some(hasLiteralId)) {
+      continue;
+    }
+    const resolved = resolvePresets(instances, { file: filePath });
+    resolvedPresets[member.name] = resolved.presets;
+    diagnostics.push(...resolved.diagnostics);
+  }
+  return { resolvedPresets, diagnostics };
 }
 
 function parseSource(text: string, filePath: string, workspace: WorkspaceState): ParsedSource {
@@ -201,6 +254,16 @@ export function blockModelFor(
         if (hull.truncated) {
           model.typeDescriptionsTruncated = true;
         }
+      }
+    }
+    if (options.includeResolvedPresets === true) {
+      const resolved = resolvedPresetsOf(parsed.document, filePath);
+      model.resolvedPresets = resolved.resolvedPresets;
+      if (resolved.diagnostics.length > 0) {
+        model.diagnostics = [
+          ...model.diagnostics,
+          ...resolved.diagnostics.map((diagnostic) => diagnosticToLsp(diagnostic, text)),
+        ];
       }
     }
   }

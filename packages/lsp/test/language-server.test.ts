@@ -137,7 +137,7 @@ describe("language server over JSON-RPC", () => {
       definitionProvider: true,
       referencesProvider: true,
       semanticTokensProvider: { full: true, range: false },
-      experimental: { blockml: { blockInfo: 1, blockModel: 2 } },
+      experimental: { blockml: { blockInfo: 1, blockModel: 3, findTypes: 1 } },
     });
     await session.waitFor(() =>
       session.logs.find((m) => m.includes("does not support dynamic file watchers")),
@@ -354,5 +354,22 @@ describe("language server over JSON-RPC", () => {
         textDocument: { uri: "untitled:Closed-2" },
       }),
     ).toMatchObject({ status: "notABlock", version: null });
+  });
+
+  it("answers blockml/findTypes and includeResolvedPresets on blockml/blockModel", async () => {
+    const session = startSession();
+    await session.initialize();
+    const hits = (await session.client.sendRequest("blockml/findTypes", {
+      baseType: "org.blockml.bml.core.Block",
+    })) as Array<{ fqn: string; uri: string }>;
+    expect(Array.isArray(hits)).toBe(true);
+    expect(hits.some((hit) => hit.fqn === "org.blockml.bml.lsptest.Good")).toBe(true);
+    expect(hits.every((hit) => hit.uri.startsWith("file:"))).toBe(true);
+
+    const model = (await session.client.sendRequest("blockml/blockModel", {
+      textDocument: { uri: GOOD_URI },
+      includeResolvedPresets: true,
+    })) as { resolvedPresets?: Record<string, unknown> };
+    expect(model.resolvedPresets).toEqual({});
   });
 });

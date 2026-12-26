@@ -15,7 +15,7 @@
     packages/lsp/dist/server.js:
     • document sync and publishDiagnostics (open buffers and idle project-source workspace pass)
     • textDocument/formatting, hover, documentSymbol, definition, references, semanticTokens/full
-    • custom requests blockml/blockInfo and blockml/blockModel
+    • custom requests blockml/blockInfo, blockml/blockModel, and blockml/findTypes
     • blockml/modelChanged notification
   </documentation>
   <references>

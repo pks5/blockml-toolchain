@@ -61,7 +61,11 @@ export interface BlockInstance {
   scope?: "local" | "context";
   /** From bml:generics — binds genericTypes on this instance (overrides defaultType). */
   generics?: GenericsBinding;
-  /** Preset reference: {PresetsDocumentFQN}::{preset-id}. */
+  /**
+   * Leftover Urmodell slot. Historically documented as
+   * `{PresetsDocumentFQN}::{preset-id}`. The current parser does not populate
+   * this field; authored basePresets live on memberValues.basePresets.
+   */
   basePresets?: string;
   renderGroup?: string;
   namespace?: string;

@@ -20,7 +20,12 @@
     includeTypeDescriptions true to also receive typeDescriptions — the transitive
     hull of named types used by effective properties (enum values, struct fields
     with generics applied, constant values, primitive ground types). Default false
-    keeps the previous response. Advertised as experimental.blockml.blockModel 2.
+    keeps the previous response. includeResolvedPresets true adds resolvedPresets
+    from resolvePresets. Advertised as experimental.blockml.blockModel 3.
+
+    blockml/findTypes { baseType, typeArgument? } returns [{ fqn, uri }] of
+    concrete types in the workspace corpus whose baseType chain contains
+    baseType. Advertised as experimental.blockml.findTypes 1.
     
     Start at org.blockml.bml.lsp.documentation.Introduction.
     
