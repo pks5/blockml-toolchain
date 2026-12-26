@@ -1,0 +1,54 @@
+<!--Framework Capability — CollectTypeDescriptions
+  FQN: org.blockml.bml.framework.capability.CollectTypeDescriptions-->
+<fwcap:CollectTypeDescriptions xmlns="http://blockml.org/bml"
+  xmlns:bommember="org.blockml.bml.bom.member"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:fwcap="org.blockml.bml.framework.capability">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Transitive type descriptions for effective properties
+  </is>
+  <documentation>
+    Build the transitive hull of named types used by effective properties:
+    typeFqn and type, including generic arguments, union arms, anonymous struct
+    fields, and groupings; then recursively struct fields. Cycles stop when an
+    FQN is already described. A type-count cap marks truncated instead of
+    dropping silently. Missing TypeRegistry entries are unresolved.
+
+    The result table is keyed by FQN. JSON-serializable plain data.
+  </documentation>
+  <references>
+    <see type="fwcap:CollectNamedTypeFqns" relation="SeeAlso" />
+    <see type="fwcap:ClassifyValueTypeKind" relation="SeeAlso" />
+    <see type="fwcap:CollectEnumValues" relation="SeeAlso" />
+    <see type="fwcap:CollectStructFields" relation="SeeAlso" />
+    <see type="fwcap:CollectBaseTypeChain" relation="SeeAlso" />
+  </references>
+  <properties>
+    <members type="bommember:MemberDefinition[]">
+      <documentation>
+        Effective members; only properties seed the hull. (required)
+      </documentation>
+    </members>
+    <registry type="fwcap:TypeRegistry">
+      <documentation>
+        registry. TS type: fwcap:TypeRegistry. (required)
+      </documentation>
+    </registry>
+    <maxTypes type="type:Integer">
+      <documentation>
+        Upper bound on described types. Default 256. (optional)
+      </documentation>
+    </maxTypes>
+    <result type="type:Text">
+      <documentation>
+        TypeDescriptionResult: types (FQN table), unresolvedTypes, truncated.
+        (required)
+      </documentation>
+    </result>
+  </properties>
+</fwcap:CollectTypeDescriptions>

@@ -1,0 +1,48 @@
+<!--LSP — TypeDescriptionStructField
+  FQN: org.blockml.bml.lsp.TypeDescriptionStructField-->
+<lsp:TypeDescriptionStructField xmlns="http://blockml.org/bml"
+  xmlns:bomtype="org.blockml.bml.bom.type"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    One struct field with generics applied
+  </is>
+  <documentation>
+    BML type gap: stands for one entry of TypeDescription.fields. Fields come from
+    collectStructFields — effective StructType properties in declaration order, with
+    generic parameters substituted from the type application or defaultType.
+  </documentation>
+  <properties>
+    <name type="type:Text">
+      <documentation>
+        Property name. (required)
+      </documentation>
+    </name>
+    <typeFqn type="type:Text">
+      <documentation>
+        Named type FQN after generic substitution, when the field type is a named
+        reference. Omitted for unions, anonymous structs, and remaining generic
+        parameters. (optional)
+      </documentation>
+    </typeFqn>
+    <type type="bomtype:TypeExpression">
+      <documentation>
+        Full field TypeExpression after generic substitution. (optional)
+      </documentation>
+    </type>
+    <documentation type="type:Text">
+      <documentation>
+        First property documentation entry, truncated for tooltips. (optional)
+      </documentation>
+    </documentation>
+    <documentationTruncated type="type:Boolean">
+      <documentation>
+        True when documentation was shortened. Omitted otherwise. (optional)
+      </documentation>
+    </documentationTruncated>
+  </properties>
+</lsp:TypeDescriptionStructField>

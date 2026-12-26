@@ -23,12 +23,15 @@
     the unchanged BomDocument with provenance, resolveEffectiveMembers, and
     error-severity diagnostics in publishDiagnostics format (workspace bootstrap errors
     included). Parse errors yield status parseError with diagnostics — never an LSP error.
+    includeTypeDescriptions (default false) adds typeDescriptions from
+    collectTypeDescriptions.
   </documentation>
   <references>
     <see type="lspdocumentation:PublicApi" relation="SeeAlso" />
     <see type="lspcap:BlockInfoFor" relation="SeeAlso" />
     <see type="valcap:Validate" relation="SeeAlso" />
     <see type="fwcap:ResolveEffectiveMembers" relation="SeeAlso" />
+    <see type="fwcap:CollectTypeDescriptions" relation="SeeAlso" />
   </references>
   <properties>
     <text type="type:Text">
@@ -61,6 +64,13 @@
         Compute effectiveMembers. Default true. (optional)
       </documentation>
     </includeEffectiveMembers>
+    <includeTypeDescriptions type="type:Boolean">
+      <documentation>
+        Compute typeDescriptions for the transitive hull of effective property
+        types. Default false. When false, the result stays byte-identical to
+        blockModel without this parameter. (optional)
+      </documentation>
+    </includeTypeDescriptions>
     <result type="lsp:BlockModel">
       <documentation>
         BlockModel. (required)

@@ -60,7 +60,8 @@
     file: URIs are read from disk with version null. No workspace root, unreadable
     file, or closed non-file URI → status notABlock. Never null, never an LSP error
     for malformed BML. Advertised as capabilities.experimental.blockml
-    { blockInfo: 1, blockModel: 1 }.
+    { blockInfo: 1, blockModel: 2 }. blockModel 2 accepts includeTypeDescriptions
+    and may return typeDescriptions.
 
     Bootstrap errors (BML_LIBRARY_*) published once per workspace on each document until fixed.
   </documentation>

@@ -1,0 +1,107 @@
+<!--LSP — TypeDescription
+  FQN: org.blockml.bml.lsp.TypeDescription-->
+<lsp:TypeDescription xmlns="http://blockml.org/bml"
+  xmlns:bomcomposition="org.blockml.bml.bom.composition"
+  xmlns:bomtype="org.blockml.bml.bom.type"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    Resolved description of one named type for previews
+  </is>
+  <documentation>
+    BML type gap: stands for TypeScript TypeDescription
+    (packages/framework/src/resolve/collect-type-descriptions.ts). One entry of
+    BlockModel.typeDescriptions, keyed by type FQN.
+
+    kind follows the language ValueType branches in doc:TypeSystemOverview:
+    primitive (PrimitiveType), enum (EnumType), struct (StructType), constant
+    (ConstantType). A registered Block that is not a ValueType is block. A missing
+    TypeRegistry entry is unresolved.
+
+    Unions and anonymous StructTypes are type expressions, not named types. Their
+    arms and field types appear as TypeExpressions on properties and struct fields;
+    named constituents are separate table entries.
+
+    JSON-serializable plain data: no Maps, cycles, or class instances.
+  </documentation>
+  <properties>
+    <fqn type="type:Text">
+      <documentation>
+        Type FQN — the table key. (required)
+      </documentation>
+    </fqn>
+    <kind type="type:Text">
+      <documentation>
+        primitive | enum | struct | constant | valueType | block | unresolved.
+        valueType is a ValueType that is none of the four language branches.
+        (required)
+      </documentation>
+    </kind>
+    <baseTypeChain type="type:Text[]">
+      <documentation>
+        baseType FQNs from collectBaseTypeChain, nearest ancestor first, without
+        the type itself. Empty when unresolved. (required)
+      </documentation>
+    </baseTypeChain>
+    <primitiveType type="type:Text">
+      <documentation>
+        Nearest concrete primitive ground type on the chain (Integer, Decimal,
+        Boolean, Text, Color, FilePath, …). The most specific chain member whose
+        baseType is PrimitiveType, Number, Temporal, or Text. Omitted when the
+        type is not primitive. (optional)
+      </documentation>
+    </primitiveType>
+    <summary type="type:Text">
+      <documentation>
+        Block is — short label. (optional)
+      </documentation>
+    </summary>
+    <documentation type="type:Text">
+      <documentation>
+        First documentation entry, truncated for tooltips. (optional)
+      </documentation>
+    </documentation>
+    <documentationTruncated type="type:Boolean">
+      <documentation>
+        True when documentation was shortened. Omitted otherwise. (optional)
+      </documentation>
+    </documentationTruncated>
+    <typeArguments type="bomtype:TypeExpression[]">
+      <documentation>
+        Effective generic arguments of the application that introduced this type,
+        including defaultType fills. Omitted when the type has no genericTypes.
+        (optional)
+      </documentation>
+    </typeArguments>
+    <enumValues type="lsp:TypeDescriptionEnumValue[]">
+      <documentation>
+        EnumType values aggregation members in composition order. Omitted unless
+        kind is enum. (optional)
+      </documentation>
+    </enumValues>
+    <fields type="lsp:TypeDescriptionStructField[]">
+      <documentation>
+        StructType properties in declaration order with generics substituted.
+        Omitted unless kind is struct. (optional)
+      </documentation>
+    </fields>
+    <constantValue type="type:Text | type:Integer | type:Decimal | type:Boolean">
+      <documentation>
+        ConstantType value Property literal. BML type gap: TS unknown, matching
+        LiteralValue.value. Omitted unless kind is constant or the value is
+        absent. (optional)
+      </documentation>
+    </constantValue>
+    <constraints type="bomcomposition:BlockInstance[]">
+      <documentation>
+        Constraint Block instances declared on the type Block. Property
+        constraints stay on effectiveMembers. Omitted when the type has none.
+        (optional)
+      </documentation>
+    </constraints>
+  </properties>
+</lsp:TypeDescription>

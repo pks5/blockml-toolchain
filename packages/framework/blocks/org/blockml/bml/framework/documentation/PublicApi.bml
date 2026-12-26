@@ -35,6 +35,11 @@
     collectBaseTypeChain(block, registry) → BlockDefinition[]
     memberIdentityKey(member) → string
     findLocalMember(block, member) → MemberDefinition | undefined
+    collectNamedTypeFqns(expr, typeFqn?) → string[]
+    classifyValueTypeKind(typeFqn, registry) → primitive | enum | struct | constant | valueType | block | unresolved
+    collectEnumValues(typeFqn, registry) → { id, label?, documentation? }[] | undefined
+    collectStructFields(typeFqn, registry, typeArguments?) → struct fields with generics applied
+    collectTypeDescriptions(members, registry, options?) → { types, unresolvedTypes, truncated }
     parseExpression(source) → ParseExpressionOutcome
     parseInterpolatedText(source) → ParseExpressionOutcome
     evaluateExpression(node, scope) → value

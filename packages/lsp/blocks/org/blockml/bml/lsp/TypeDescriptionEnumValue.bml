@@ -1,0 +1,41 @@
+<!--LSP — TypeDescriptionEnumValue
+  FQN: org.blockml.bml.lsp.TypeDescriptionEnumValue-->
+<lsp:TypeDescriptionEnumValue xmlns="http://blockml.org/bml"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:lsp="org.blockml.bml.lsp">
+
+  <baseType>
+    lsp:LspType
+  </baseType>
+  <is>
+    One enum catalog member in model order
+  </is>
+  <documentation>
+    BML type gap: stands for one entry of TypeDescription.enumValues
+    (packages/framework/src/resolve/collect-type-descriptions.ts). The id is the
+    EnumType values aggregation member identity stored in BOM.
+  </documentation>
+  <properties>
+    <id type="type:Text">
+      <documentation>
+        bml:id of the values composition child. (required)
+      </documentation>
+    </id>
+    <label type="type:Text">
+      <documentation>
+        BlockInstance is, when the catalog member carries one. (optional)
+      </documentation>
+    </label>
+    <documentation type="type:Text">
+      <documentation>
+        First documentation entry of the catalog member, truncated for tooltips.
+        (optional)
+      </documentation>
+    </documentation>
+    <documentationTruncated type="type:Boolean">
+      <documentation>
+        True when documentation was shortened. Omitted otherwise. (optional)
+      </documentation>
+    </documentationTruncated>
+  </properties>
+</lsp:TypeDescriptionEnumValue>

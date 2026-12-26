@@ -45,6 +45,12 @@ export {
   type BlockStatus,
   type ModelChangedParams,
 } from "./block-model.js";
+export type {
+  TypeDescription,
+  TypeDescriptionEnumValue,
+  TypeDescriptionStructField,
+  ValueTypeKind,
+} from "@blockml/framework";
 export {
   bomLocationToRange,
   bomSeverityToLsp,

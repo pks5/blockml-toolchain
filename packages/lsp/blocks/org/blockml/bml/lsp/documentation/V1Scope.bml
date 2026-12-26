@@ -23,7 +23,7 @@
     • textDocument/definition and textDocument/references (hit-test + TypeRegistry)
     • textDocument/semanticTokens/full (position-based FrameworkRoles highlight)
     • blockml/blockInfo and blockml/blockModel custom requests (resolved Block for previews;
-      open buffer or disk), advertised as capabilities.experimental.blockml
+      open buffer or disk; blockModel includeTypeDescriptions for type hulls), advertised as capabilities.experimental.blockml
     • blockml/modelChanged notification after a workspace refresh
     • blockml-lsp stdio binary
     • analyzeDocument, analyzeWorkspace, formatDocument, hoverAt, documentSymbols, definitionAt, referencesAt, semanticTokensFor, blockInfoFor, and blockModelFor public API for tests and non-LSP hosts

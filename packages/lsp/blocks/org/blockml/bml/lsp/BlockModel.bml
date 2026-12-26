@@ -15,6 +15,7 @@
   <documentation>
     BML type gap: stands for TypeScript BlockModel (packages/lsp/src/block-model.ts).
     Result of blockml/blockModel. Heavy — parse, validate, and resolveEffectiveMembers.
+    includeTypeDescriptions adds typeDescriptions from collectTypeDescriptions.
 
     JSON-serializable plain data:
     • BomDocument and MemberDefinition are plain object trees without Maps, cycles,
@@ -54,6 +55,27 @@
         includeEffectiveMembers is false or there is no Block. (optional)
       </documentation>
     </effectiveMembers>
+    <typeDescriptions type="lsp:TypeDescription">
+      <documentation>
+        FQN-keyed table of TypeDescription for the transitive hull of types used
+        by effective properties. TS type: Record of FQN to TypeDescription.
+        Omitted unless includeTypeDescriptions is true. (optional)
+      </documentation>
+    </typeDescriptions>
+    <unresolvedTypes type="type:Text[]">
+      <documentation>
+        Named type FQNs from the hull that the TypeRegistry does not contain.
+        Analogous to info.unresolvedBaseTypes. Omitted unless
+        includeTypeDescriptions is true and at least one type is missing.
+        (optional)
+      </documentation>
+    </unresolvedTypes>
+    <typeDescriptionsTruncated type="type:Boolean">
+      <documentation>
+        True when the hull hit the type-count cap. Omitted unless
+        includeTypeDescriptions is true and the hull was cut. (optional)
+      </documentation>
+    </typeDescriptionsTruncated>
     <diagnostics type="lsp:LspDiagnostic[]">
       <documentation>
         Error-severity diagnostics only — bootstrap errors, parse, and validate — in the

@@ -357,7 +357,8 @@
         { "name": "workspace", "type": "lsp:WorkspaceState", "required": true },
         { "name": "uri", "type": "type:Text", "required": false },
         { "name": "version", "type": "type:Integer", "required": false },
-        { "name": "includeEffectiveMembers", "type": "type:Boolean", "required": false }
+        { "name": "includeEffectiveMembers", "type": "type:Boolean", "required": false },
+        { "name": "includeTypeDescriptions", "type": "type:Boolean", "required": false }
       ],
       "output": {
         "name": "result",

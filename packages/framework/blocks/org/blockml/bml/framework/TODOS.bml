@@ -24,6 +24,10 @@
   <aggregations>
     <todos override="true">
       <composition>
+        <core:Todos.Todo bml:id="inheritedGenericParamRewrite">
+          <summary><![CDATA[Rewrite inherited genericParam field types through baseType applications]]></summary>
+          <description><![CDATA[collectStructFields substitutes genericParam names declared on the described StructType. resolveEffectiveMembers copies inherited field types as declared on the ancestor. When a child binds ancestor parameters under different names (Child(U) extends Parent(T) with baseType Parent(U)), inherited fields can keep the ancestor parameter name. SizeXYZ and AxisXYZ reuse N and Z, so the current fixtures still substitute.]]></description>
+        </core:Todos.Todo>
         <core:Todos.Todo bml:id="packageConfigErrors">
           <summary><![CDATA[Return package.json configuration errors as data instead of throwing or swallowing them]]></summary>
           <description><![CDATA[Two inconsistent behaviors in packages/framework/src/registry/package-paths.ts:

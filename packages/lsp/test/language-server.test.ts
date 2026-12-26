@@ -137,7 +137,7 @@ describe("language server over JSON-RPC", () => {
       definitionProvider: true,
       referencesProvider: true,
       semanticTokensProvider: { full: true, range: false },
-      experimental: { blockml: { blockInfo: 1, blockModel: 1 } },
+      experimental: { blockml: { blockInfo: 1, blockModel: 2 } },
     });
     await session.waitFor(() =>
       session.logs.find((m) => m.includes("does not support dynamic file watchers")),

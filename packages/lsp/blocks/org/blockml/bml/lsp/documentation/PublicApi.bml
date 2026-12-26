@@ -22,7 +22,8 @@
     semanticTokensFor(text): SemanticTokensResult
     blockInfoFor(text, filePath, workspace, options?): BlockInfo
     blockModelFor(text, filePath, workspace, options?): BlockModel
-    (options: uri?, version?; blockModelFor also includeEffectiveMembers?, default true)
+    (options: uri?, version?; blockModelFor also includeEffectiveMembers?, default true,
+    and includeTypeDescriptions?, default false)
     BLOCK_INFO_REQUEST, BLOCK_MODEL_REQUEST, MODEL_CHANGED_NOTIFICATION — custom LSP method names
     createWorkspace(rootDir): WorkspaceState
     loadBomConfig(rootDir): BomConfig

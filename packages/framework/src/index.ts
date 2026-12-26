@@ -33,6 +33,23 @@ export {
   memberIdentityKey,
   findLocalMember,
 } from "./resolve/resolve-effective-members.js";
+export {
+  collectNamedTypeFqns,
+  classifyValueTypeKind,
+  collectEnumValues,
+  collectStructFields,
+  collectTypeDescriptions,
+  TYPE_DESCRIPTION_DOC_TRUNCATE,
+  DEFAULT_MAX_TYPE_DESCRIPTIONS,
+} from "./resolve/collect-type-descriptions.js";
+export type {
+  CollectTypeDescriptionsOptions,
+  TypeDescription,
+  TypeDescriptionEnumValue,
+  TypeDescriptionResult,
+  TypeDescriptionStructField,
+  ValueTypeKind,
+} from "./resolve/collect-type-descriptions.js";
 export { parseExpression } from "./expression/parse-expression.js";
 export { parseInterpolatedText } from "./expression/parse-interpolated-text.js";
 export {

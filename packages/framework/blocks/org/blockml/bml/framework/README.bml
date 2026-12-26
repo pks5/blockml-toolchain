@@ -16,8 +16,8 @@
   </is>
   <documentation>
     The @blockml/framework package provides Stage-2 utilities: TypeRegistry,
-    bootstrapTypeRegistry, forkBom, resolveEffectiveMembers, parseExpression,
-    validateTypes, and validateConstraints.
+    bootstrapTypeRegistry, forkBom, resolveEffectiveMembers, collectTypeDescriptions,
+    parseExpression, validateTypes, and validateConstraints.
     
     This library (org.blockml.bml.framework.*) is the SSOT; TypeScript in
     packages/framework/src/ implements it. Parity tests in packages/framework/test/

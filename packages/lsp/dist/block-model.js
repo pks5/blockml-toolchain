@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
-import { collectBaseTypeChain, resolveEffectiveMembers } from "@blockml/framework";
+import { collectBaseTypeChain, collectTypeDescriptions, resolveEffectiveMembers, } from "@blockml/framework";
 import { parse } from "@blockml/parser";
 import { validate } from "@blockml/validator";
 import { diagnosticToLsp } from "./positions.js";
@@ -100,8 +100,23 @@ export function blockModelFor(text, filePath, workspace, options = {}) {
     };
     if (parsed.document) {
         model.document = parsed.document;
-        if (info.fqn && options.includeEffectiveMembers !== false) {
-            model.effectiveMembers = resolveEffectiveMembers(parsed.document.block, parsed.workspace.registry);
+        const includeMembers = options.includeEffectiveMembers !== false;
+        const includeTypes = options.includeTypeDescriptions === true;
+        if (info.fqn && (includeMembers || includeTypes)) {
+            const members = resolveEffectiveMembers(parsed.document.block, parsed.workspace.registry);
+            if (includeMembers) {
+                model.effectiveMembers = members;
+            }
+            if (includeTypes) {
+                const hull = collectTypeDescriptions(members, parsed.workspace.registry);
+                model.typeDescriptions = hull.types;
+                if (hull.unresolvedTypes.length > 0) {
+                    model.unresolvedTypes = hull.unresolvedTypes;
+                }
+                if (hull.truncated) {
+                    model.typeDescriptionsTruncated = true;
+                }
+            }
         }
     }
     return model;

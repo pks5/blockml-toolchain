@@ -1,0 +1,49 @@
+<!--Framework Capability — CollectStructFields
+  FQN: org.blockml.bml.framework.capability.CollectStructFields-->
+<fwcap:CollectStructFields xmlns="http://blockml.org/bml"
+  xmlns:bomtype="org.blockml.bml.bom.type"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:fwcap="org.blockml.bml.framework.capability">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Struct fields in declaration order with generics applied
+  </is>
+  <documentation>
+    When typeFqn satisfies StructType, take effective properties from
+    resolveEffectiveMembers in declaration order. Bind genericTypes from authored
+    type arguments or defaultType via resolveGenericApplication, then substitute
+    genericParam in each field TypeExpression. Open parameters stay genericParam.
+    Returns nothing when typeFqn is not a StructType.
+  </documentation>
+  <references>
+    <see type="fwcap:ResolveEffectiveMembers" relation="SeeAlso" />
+  </references>
+  <properties>
+    <typeFqn type="type:Text">
+      <documentation>
+        Struct type FQN. (required)
+      </documentation>
+    </typeFqn>
+    <registry type="fwcap:TypeRegistry">
+      <documentation>
+        registry. TS type: fwcap:TypeRegistry. (required)
+      </documentation>
+    </registry>
+    <typeArguments type="bomtype:TypeExpression[]">
+      <documentation>
+        Authored generic arguments of this application. Omitted uses defaultType.
+        (optional)
+      </documentation>
+    </typeArguments>
+    <fields type="type:Text[]">
+      <documentation>
+        Fields in declaration order. TS type: { name, typeFqn?, type?, documentation? }[].
+        (optional)
+      </documentation>
+    </fields>
+  </properties>
+</fwcap:CollectStructFields>

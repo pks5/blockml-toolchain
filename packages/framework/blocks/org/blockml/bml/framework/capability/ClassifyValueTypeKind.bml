@@ -1,0 +1,41 @@
+<!--Framework Capability — ClassifyValueTypeKind
+  FQN: org.blockml.bml.framework.capability.ClassifyValueTypeKind-->
+<fwcap:ClassifyValueTypeKind xmlns="http://blockml.org/bml"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:fwcap="org.blockml.bml.framework.capability">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    ValueType branch of a registered type
+  </is>
+  <documentation>
+    Classify a TypeRegistry FQN by satisfiesTypeBound against ConstantType,
+    EnumType, StructType, PrimitiveType, then ValueType. Missing types are
+    unresolved. Registered non-ValueTypes are block. Order matters: ConstantType
+    is checked before PrimitiveType so Boolean.False is constant.
+  </documentation>
+  <references>
+    <see type="fwcap:CollectBaseTypeChain" relation="SeeAlso" />
+  </references>
+  <properties>
+    <typeFqn type="type:Text">
+      <documentation>
+        Type FQN. (required)
+      </documentation>
+    </typeFqn>
+    <registry type="fwcap:TypeRegistry">
+      <documentation>
+        registry. TS type: fwcap:TypeRegistry. (required)
+      </documentation>
+    </registry>
+    <kind type="type:Text">
+      <documentation>
+        primitive | enum | struct | constant | valueType | block | unresolved.
+        (required)
+      </documentation>
+    </kind>
+  </properties>
+</fwcap:ClassifyValueTypeKind>

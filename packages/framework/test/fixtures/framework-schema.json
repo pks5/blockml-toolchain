@@ -645,6 +645,78 @@
       }
     },
     {
+      "name": "CollectNamedTypeFqns",
+      "tsExport": "collectNamedTypeFqns",
+      "fqn": "org.blockml.bml.framework.capability.CollectNamedTypeFqns",
+      "inputs": [
+        { "name": "expression", "type": "bomtype:TypeExpression", "required": false },
+        { "name": "typeFqn", "type": "type:Text", "required": false }
+      ],
+      "output": {
+        "name": "fqns",
+        "type": "type:Text[]",
+        "required": true
+      }
+    },
+    {
+      "name": "ClassifyValueTypeKind",
+      "tsExport": "classifyValueTypeKind",
+      "fqn": "org.blockml.bml.framework.capability.ClassifyValueTypeKind",
+      "inputs": [
+        { "name": "typeFqn", "type": "type:Text", "required": true },
+        { "name": "registry", "type": "fwcap:TypeRegistry", "required": true }
+      ],
+      "output": {
+        "name": "kind",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
+      "name": "CollectEnumValues",
+      "tsExport": "collectEnumValues",
+      "fqn": "org.blockml.bml.framework.capability.CollectEnumValues",
+      "inputs": [
+        { "name": "typeFqn", "type": "type:Text", "required": true },
+        { "name": "registry", "type": "fwcap:TypeRegistry", "required": true }
+      ],
+      "output": {
+        "name": "values",
+        "type": "type:Text[]",
+        "required": false
+      }
+    },
+    {
+      "name": "CollectStructFields",
+      "tsExport": "collectStructFields",
+      "fqn": "org.blockml.bml.framework.capability.CollectStructFields",
+      "inputs": [
+        { "name": "typeFqn", "type": "type:Text", "required": true },
+        { "name": "registry", "type": "fwcap:TypeRegistry", "required": true },
+        { "name": "typeArguments", "type": "bomtype:TypeExpression[]", "required": false }
+      ],
+      "output": {
+        "name": "fields",
+        "type": "type:Text[]",
+        "required": false
+      }
+    },
+    {
+      "name": "CollectTypeDescriptions",
+      "tsExport": "collectTypeDescriptions",
+      "fqn": "org.blockml.bml.framework.capability.CollectTypeDescriptions",
+      "inputs": [
+        { "name": "members", "type": "bommember:MemberDefinition[]", "required": true },
+        { "name": "registry", "type": "fwcap:TypeRegistry", "required": true },
+        { "name": "maxTypes", "type": "type:Integer", "required": false }
+      ],
+      "output": {
+        "name": "result",
+        "type": "type:Text",
+        "required": true
+      }
+    },
+    {
       "name": "CollectBaseTypeChain",
       "tsExport": "collectBaseTypeChain",
       "fqn": "org.blockml.bml.framework.capability.CollectBaseTypeChain",

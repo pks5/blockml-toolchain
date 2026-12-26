@@ -219,3 +219,252 @@ describe("blockModelFor", () => {
     expect(isDeepStrictEqual(JSON.parse(JSON.stringify(model)), model)).toBe(true);
   });
 });
+
+const TYPE_NS = "com.blockml.test.typedesc";
+
+function typeBlock(
+  name: string,
+  options: {
+    baseType: string;
+    properties?: string[];
+    aggregations?: string[];
+    genericTypes?: string[];
+    extra?: string[];
+  },
+): string {
+  const lines = [
+    `<block xmlns="http://blockml.org/bml"`,
+    ` xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"`,
+    ` xmlns:core="org.blockml.bml.core"`,
+    ` xmlns:type="org.blockml.bml.type"`,
+    ` xmlns:td="${TYPE_NS}">`,
+    `  <type>td:${name}</type>`,
+    `  <baseType>${options.baseType}</baseType>`,
+    `  <is>${name} fixture</is>`,
+  ];
+  if (options.genericTypes?.length) {
+    lines.push("  <genericTypes>", ...options.genericTypes, "  </genericTypes>");
+  }
+  if (options.properties?.length) {
+    lines.push("  <properties>", ...options.properties, "  </properties>");
+  }
+  if (options.aggregations?.length) {
+    lines.push("  <aggregations>", ...options.aggregations, "  </aggregations>");
+  }
+  if (options.extra?.length) {
+    lines.push(...options.extra);
+  }
+  lines.push("</block>");
+  return lines.join("\n");
+}
+
+function typeDescWorkspace(): WorkspaceState {
+  return withBlocks(createWorkspace(ROOT), {
+    Shade: typeBlock("Shade", {
+      baseType: "type:EnumType",
+      aggregations: [
+        "    <values override=\"true\">",
+        "      <composition>",
+        "        <td:Shade bml:id=\"Red\" />",
+        "        <td:Shade bml:id=\"Blue\" />",
+        "      </composition>",
+        "    </values>",
+      ],
+    }),
+    Size: typeBlock("Size", {
+      baseType: "type:StructType",
+      properties: [
+        '    <x type="type:Decimal" />',
+        '    <y type="type:Decimal" />',
+        '    <z type="type:Decimal" />',
+      ],
+    }),
+    Box: typeBlock("Box", {
+      baseType: "type:StructType",
+      genericTypes: ['    <T baseType="core:ValueType" defaultType="type:Decimal" />'],
+      properties: ['    <value type="T" />'],
+    }),
+    Auto: typeBlock("Auto", {
+      baseType: "type:Constant(type:Text)",
+      properties: [
+        '    <value override="true" type="type:Text">',
+        "      <value>Auto</value>",
+        "    </value>",
+      ],
+    }),
+    Inner: typeBlock("Inner", {
+      baseType: "type:StructType",
+      properties: ['    <n type="type:Integer" />'],
+    }),
+    Outer: typeBlock("Outer", {
+      baseType: "type:StructType",
+      properties: ['    <inner type="td:Inner" />'],
+    }),
+    Node: typeBlock("Node", {
+      baseType: "type:StructType",
+      properties: ['    <next type="td:Node" />'],
+    }),
+  });
+}
+
+function typedSample(properties: string[]): string {
+  return [
+    '<block xmlns="http://blockml.org/bml"',
+    ' xmlns:core="org.blockml.bml.core"',
+    ' xmlns:type="org.blockml.bml.type"',
+    ` xmlns:td="${TYPE_NS}">`,
+    "  <type>td:Sample</type>",
+    "  <baseType>core:Block</baseType>",
+    "  <is>typed sample</is>",
+    "  <properties>",
+    ...properties,
+    "  </properties>",
+    "</block>",
+  ].join("\n");
+}
+
+describe("blockModelFor type descriptions", () => {
+  it("omits typeDescriptions unless includeTypeDescriptions is true", () => {
+    const source = typedSample(['    <shade type="td:Shade" />']);
+    const workspace = typeDescWorkspace();
+    const plain = blockModelFor(source, "/tmp/Sample.bml", workspace);
+    const flaggedFalse = blockModelFor(source, "/tmp/Sample.bml", workspace, {
+      includeTypeDescriptions: false,
+    });
+    expect(plain.typeDescriptions).toBeUndefined();
+    expect(plain.unresolvedTypes).toBeUndefined();
+    expect(plain.typeDescriptionsTruncated).toBeUndefined();
+    expect(JSON.stringify(flaggedFalse)).toBe(JSON.stringify(plain));
+  });
+
+  it("describes an enum with values in model order", () => {
+    const model = blockModelFor(
+      typedSample(['    <shade type="td:Shade" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    const shade = model.typeDescriptions?.[`${TYPE_NS}.Shade`];
+    expect(shade?.kind).toBe("enum");
+    expect(shade?.enumValues?.map((value) => value.id)).toEqual(["Red", "Blue"]);
+  });
+
+  it("describes a struct with fields in declaration order", () => {
+    const model = blockModelFor(
+      typedSample(['    <size type="td:Size" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    const size = model.typeDescriptions?.[`${TYPE_NS}.Size`];
+    expect(size?.kind).toBe("struct");
+    expect(size?.fields?.map((field) => field.name)).toEqual(["x", "y", "z"]);
+    expect(size?.fields?.[0]?.typeFqn).toBe("org.blockml.bml.type.Decimal");
+    expect(model.typeDescriptions?.["org.blockml.bml.type.Decimal"]?.kind).toBe("primitive");
+    expect(model.typeDescriptions?.["org.blockml.bml.type.Decimal"]?.primitiveType).toBe(
+      "org.blockml.bml.type.Decimal",
+    );
+  });
+
+  it("substitutes generic arguments on a struct application", () => {
+    const model = blockModelFor(
+      typedSample(['    <box type="td:Box(type:Integer)" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    const box = model.typeDescriptions?.[`${TYPE_NS}.Box`];
+    expect(box?.kind).toBe("struct");
+    expect(box?.typeArguments).toEqual([{ kind: "named", fqn: "org.blockml.bml.type.Integer" }]);
+    expect(box?.fields?.[0]).toMatchObject({
+      name: "value",
+      typeFqn: "org.blockml.bml.type.Integer",
+    });
+    expect(model.typeDescriptions?.["org.blockml.bml.type.Integer"]?.primitiveType).toBe(
+      "org.blockml.bml.type.Integer",
+    );
+  });
+
+  it("includes union arms Auto and Decimal", () => {
+    const model = blockModelFor(
+      typedSample(['    <depth type="td:Auto | type:Decimal" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    expect(model.typeDescriptions?.[`${TYPE_NS}.Auto`]?.kind).toBe("constant");
+    expect(model.typeDescriptions?.[`${TYPE_NS}.Auto`]?.constantValue).toBe("Auto");
+    expect(model.typeDescriptions?.["org.blockml.bml.type.Decimal"]?.kind).toBe("primitive");
+    const depth = model.effectiveMembers?.find((member) => member.name === "depth") as
+      | PropertyDefinition
+      | undefined;
+    expect(depth?.type?.kind).toBe("union");
+  });
+
+  it("walks nested structs", () => {
+    const model = blockModelFor(
+      typedSample(['    <outer type="td:Outer" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    expect(model.typeDescriptions?.[`${TYPE_NS}.Outer`]?.fields?.[0]?.typeFqn).toBe(`${TYPE_NS}.Inner`);
+    expect(model.typeDescriptions?.[`${TYPE_NS}.Inner`]?.fields?.[0]?.typeFqn).toBe(
+      "org.blockml.bml.type.Integer",
+    );
+  });
+
+  it("stops a struct type cycle", () => {
+    const model = blockModelFor(
+      typedSample(['    <node type="td:Node" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    expect(model.typeDescriptions?.[`${TYPE_NS}.Node`]?.fields?.[0]?.typeFqn).toBe(`${TYPE_NS}.Node`);
+    expect(Object.keys(model.typeDescriptions ?? {}).filter((fqn) => fqn === `${TYPE_NS}.Node`)).toHaveLength(
+      1,
+    );
+  });
+
+  it("marks an unresolved type", () => {
+    const model = blockModelFor(
+      typedSample(['    <missing type="td:NoSuchType" />']),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    expect(model.unresolvedTypes).toContain(`${TYPE_NS}.NoSuchType`);
+    expect(model.typeDescriptions?.[`${TYPE_NS}.NoSuchType`]?.kind).toBe("unresolved");
+  });
+
+  it("survives a JSON round-trip with type descriptions", () => {
+    const model = blockModelFor(
+      typedSample([
+        '    <shade type="td:Shade" />',
+        '    <size type="td:Size" />',
+        '    <depth type="td:Auto | type:Decimal" />',
+      ]),
+      "/tmp/Sample.bml",
+      typeDescWorkspace(),
+      { includeTypeDescriptions: true },
+    );
+    expect(isDeepStrictEqual(JSON.parse(JSON.stringify(model)), model)).toBe(true);
+  });
+
+  it("records blockModel runtime with and without type descriptions", () => {
+    const source = typedSample(['    <size type="td:Size" />']);
+    const workspace = typeDescWorkspace();
+    const startPlain = performance.now();
+    blockModelFor(source, "/tmp/Sample.bml", workspace);
+    const plainMs = performance.now() - startPlain;
+    const startTyped = performance.now();
+    blockModelFor(source, "/tmp/Sample.bml", workspace, { includeTypeDescriptions: true });
+    const typedMs = performance.now() - startTyped;
+    expect(plainMs).toBeGreaterThanOrEqual(0);
+    expect(typedMs).toBeGreaterThanOrEqual(0);
+    console.info(
+      `blockModel runtime ms: without typeDescriptions=${plainMs.toFixed(2)} with=${typedMs.toFixed(2)}`,
+    );
+  });
+});

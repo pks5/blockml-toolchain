@@ -227,7 +227,7 @@ export function startLanguageServer(connection) {
                     range: false,
                 },
                 experimental: {
-                    blockml: { blockInfo: 1, blockModel: 1 },
+                    blockml: { blockInfo: 1, blockModel: 2 },
                 },
             },
         };
@@ -377,6 +377,7 @@ export function startLanguageServer(connection) {
             uri,
             version: source.version,
             includeEffectiveMembers: params.includeEffectiveMembers !== false,
+            includeTypeDescriptions: params.includeTypeDescriptions === true,
         });
     });
 }

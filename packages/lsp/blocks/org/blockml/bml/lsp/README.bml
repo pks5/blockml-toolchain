@@ -15,6 +15,12 @@
     The @blockml/lsp package provides an editor-agnostic Language Server for BML (stdio).
     IDE clients (VS Code extension, etc.) connect via LSP; grammar and file associations
     stay in IDE-specific packages.
+
+    blockml/blockModel returns the resolved Block for previews. Pass
+    includeTypeDescriptions true to also receive typeDescriptions — the transitive
+    hull of named types used by effective properties (enum values, struct fields
+    with generics applied, constant values, primitive ground types). Default false
+    keeps the previous response. Advertised as experimental.blockml.blockModel 2.
     
     Start at org.blockml.bml.lsp.documentation.Introduction.
     

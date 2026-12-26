@@ -1,7 +1,12 @@
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { BlockDefinition, BomDocument, Diagnostic, MemberDefinition } from "@blockml/bom";
-import { collectBaseTypeChain, resolveEffectiveMembers } from "@blockml/framework";
+import {
+  collectBaseTypeChain,
+  collectTypeDescriptions,
+  resolveEffectiveMembers,
+  type TypeDescription,
+} from "@blockml/framework";
 import { parse } from "@blockml/parser";
 import { validate } from "@blockml/validator";
 import { diagnosticToLsp, type LspDiagnostic } from "./positions.js";
@@ -31,6 +36,9 @@ export interface BlockModel {
   info: BlockInfo;
   document?: BomDocument;
   effectiveMembers?: MemberDefinition[];
+  typeDescriptions?: Record<string, TypeDescription>;
+  unresolvedTypes?: string[];
+  typeDescriptionsTruncated?: boolean;
   diagnostics: LspDiagnostic[];
 }
 
@@ -40,6 +48,7 @@ export interface BlockInfoParams {
 
 export interface BlockModelParams extends BlockInfoParams {
   includeEffectiveMembers?: boolean;
+  includeTypeDescriptions?: boolean;
 }
 
 export interface ModelChangedParams {
@@ -53,6 +62,7 @@ export interface BlockInfoOptions {
 
 export interface BlockModelOptions extends BlockInfoOptions {
   includeEffectiveMembers?: boolean;
+  includeTypeDescriptions?: boolean;
 }
 
 interface ParsedSource {
@@ -175,8 +185,23 @@ export function blockModelFor(
   };
   if (parsed.document) {
     model.document = parsed.document;
-    if (info.fqn && options.includeEffectiveMembers !== false) {
-      model.effectiveMembers = resolveEffectiveMembers(parsed.document.block, parsed.workspace.registry);
+    const includeMembers = options.includeEffectiveMembers !== false;
+    const includeTypes = options.includeTypeDescriptions === true;
+    if (info.fqn && (includeMembers || includeTypes)) {
+      const members = resolveEffectiveMembers(parsed.document.block, parsed.workspace.registry);
+      if (includeMembers) {
+        model.effectiveMembers = members;
+      }
+      if (includeTypes) {
+        const hull = collectTypeDescriptions(members, parsed.workspace.registry);
+        model.typeDescriptions = hull.types;
+        if (hull.unresolvedTypes.length > 0) {
+          model.unresolvedTypes = hull.unresolvedTypes;
+        }
+        if (hull.truncated) {
+          model.typeDescriptionsTruncated = true;
+        }
+      }
     }
   }
   return model;

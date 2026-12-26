@@ -24,6 +24,14 @@
   <aggregations>
     <todos override="true">
       <composition>
+        <core:Todos.Todo bml:id="typeDescriptionsGenericApplications">
+          <summary><![CDATA[Key typeDescriptions so two applications of the same generic FQN can coexist]]></summary>
+          <description><![CDATA[BlockModel.typeDescriptions is keyed by type FQN, as specified. When the same generic type is used with different type arguments in one Block (for example Decimal(unit:Degree) and bare Decimal, or AxisXYZ(Decimal) and AxisXYZ(Integer)), the table keeps one entry. Conflicting applications are rewritten with defaultType fills so a later bare use is not stuck with the first unit or argument list. Substituted struct fields for each distinct application still need a stable application key.]]></description>
+        </core:Todos.Todo>
+        <core:Todos.Todo bml:id="enumCatalogMemberDocs">
+          <summary><![CDATA[Expose documentation and labels on EnumType values composition members]]></summary>
+          <description><![CDATA[TypeDescription.enumValues can carry label and documentation, but BOM BlockInstance currently stores id, typeFqn, and memberValues only. Catalog member is/documentation authored on values children are not preserved, so the language server can emit only the id.]]></description>
+        </core:Todos.Todo>
         <core:Todos.Todo bml:id="compileRequest">
           <summary><![CDATA[Add a blockml/compile request on top of compileProject]]></summary>
           <description><![CDATA[compileProject from @blockml/cli with write false already returns a CompileReport with file contents and absolute diagnostics, so a blockml/compile request can reuse it instead of rebuilding the compile pipeline.

@@ -1,0 +1,38 @@
+<!--Framework Capability — CollectNamedTypeFqns
+  FQN: org.blockml.bml.framework.capability.CollectNamedTypeFqns-->
+<fwcap:CollectNamedTypeFqns xmlns="http://blockml.org/bml"
+  xmlns:bomtype="org.blockml.bml.bom.type"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:type="org.blockml.bml.type"
+  xmlns:fwcap="org.blockml.bml.framework.capability">
+
+  <baseType>
+    core:Capability
+  </baseType>
+  <is>
+    Named FQNs in a type expression including arguments and arms
+  </is>
+  <documentation>
+    Walk a TypeExpression and collect named FQNs from named references, generic
+    type arguments, union alternatives, grouped expressions, and anonymous struct
+    field types. genericParam and self contribute nothing. Optional fallback
+    typeFqn is included first, matching inspect collectNamedFqns.
+  </documentation>
+  <properties>
+    <expression type="bomtype:TypeExpression">
+      <documentation>
+        Type expression to walk. (optional)
+      </documentation>
+    </expression>
+    <typeFqn type="type:Text">
+      <documentation>
+        Fallback named FQN when the expression is omitted. (optional)
+      </documentation>
+    </typeFqn>
+    <fqns type="type:Text[]">
+      <documentation>
+        Distinct named FQNs in walk order. (required)
+      </documentation>
+    </fqns>
+  </properties>
+</fwcap:CollectNamedTypeFqns>
