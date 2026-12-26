@@ -1,6 +1,6 @@
 {
   "name": "@blockml/transformer",
-  "version": "0.9.26",
+  "version": "0.9.27",
   "description": "BlockML transformer — sequential ModelOperations with registered executors",
   "license": "Apache-2.0",
   "repository": {
@@ -32,10 +32,10 @@
     "test": "vitest run packages/transformer/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.26",
+    "@blockml/bom": "^0.9.27",
     "@blockml/core": "^1.4.7",
-    "@blockml/framework": "^0.9.26",
-    "@blockml/serializer": "^0.9.26",
+    "@blockml/framework": "^0.9.27",
+    "@blockml/serializer": "^0.9.27",
     "proper-lockfile": "^4.1.2"
   },
   "engines": {

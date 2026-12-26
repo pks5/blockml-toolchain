@@ -14,6 +14,7 @@
     "@machineblocks/core": "^3.0.0-A3"
   },
   "devDependencies": {
+    "@blockml/block-render-engine": "workspace:*",
     "@blockml/blockdoc-target": "workspace:*",
     "@blockml/bom": "workspace:*",
     "@blockml/builder": "workspace:*",
@@ -51,6 +52,7 @@
     "test:validator-bml": "vitest run packages/validator/test/bml-ts-parity.test.ts",
     "test:constraints": "vitest run packages/framework/test/constraints.test.ts",
     "test:compiler": "vitest run packages/compiler/test",
+    "test:block-render-engine": "vitest run packages/block-render-engine/test",
     "test:blockdoc": "vitest run packages/blockdoc-target/test tests/blockdoc",
     "test:xsd": "vitest run packages/xsd-target/test tests/xsd",
     "test:fatblock": "vitest run packages/fatblock-target/test tests/fatblock",

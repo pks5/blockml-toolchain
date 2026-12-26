@@ -37,6 +37,8 @@
       → packages/transformer/blocks/org/blockml/bml/transformer/Library.bml
     • @blockml/compiler → org.blockml.bml.compiler.runtime.Library
       → packages/compiler/blocks/org/blockml/bml/compiler/runtime/Library.bml
+    • @blockml/block-render-engine → org.blockml.bml.engine.blockrender.Library
+      → packages/block-render-engine/blocks/org/blockml/bml/engine/blockrender/Library.bml
     • @blockml/cli → org.blockml.bml.cli.Library
       → packages/cli-tools/blocks/org/blockml/bml/cli/Library.bml
     • @blockml/blockdoc-target → org.blockml.bml.target.blockdoc.Library

@@ -18,6 +18,7 @@
     BML (.bml, XML) → @blockml/parser → Urmodell (canonical BOM, @blockml/bom)
     → @blockml/validator / @blockml/framework utilities
     → @blockml/compiler (runtime facade + Target Registry)
+    → @blockml/block-render-engine (optional CompilerEngine for mixed strategies)
     → render targets (blockdoc, xsd, fatblock, …)
     → emitters / on-disk output
     

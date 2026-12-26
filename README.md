@@ -2,7 +2,7 @@
 
 Domain-agnostic toolchain that turns **BML** (Block Markup Language, `.bml` / XML) into a typed **BOM** (Block Object Model), then into render-target outputs (BlockDoc HTML, XSD, FatBlock, …). The same corpus is searchable, inspectable, and graph-queryable from the `blockml` CLI. A language server (`blockml-lsp`) reports parser and validator diagnostics over stdio.
 
-This monorepo authors **`@blockml/*` only** — language/BOM, parser, serializer, validator, framework, compiler runtime, search, graph, inspect, transformer, builder, universal CLI (`blockml`), language server, and toolchain targets. Domain products (for example MachineBlocks) live in separate repositories.
+This monorepo authors **`@blockml/*` only** — language/BOM, parser, serializer, validator, framework, compiler runtime, block render engine, search, graph, inspect, transformer, builder, universal CLI (`blockml`), language server, and toolchain targets. Domain products (for example MachineBlocks) live in separate repositories.
 
 ## Documentation (SSOT)
 
@@ -31,6 +31,7 @@ CLI help is `npx blockml --help` and `npx blockml <command> --help`. Normative c
 | `@blockml/framework` | TypeRegistry, fork/resolve, expressions, type validation |
 | `@blockml/builder` | Writable authoring session (`BomBuilder`) |
 | `@blockml/compiler` | Compile facade, target registry, render pipeline |
+| `@blockml/block-render-engine` | CompilerEngine so one render target can mix compile, template, and copy strategies |
 | `@blockml/search` | Local full-text search over the project corpus |
 | `@blockml/graph` | Structural graph (inheritance, uses, paths) |
 | `@blockml/inspect` | Compact resolved projection of one Block |

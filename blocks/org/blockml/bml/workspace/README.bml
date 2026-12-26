@@ -8,6 +8,7 @@
   xmlns:serializer="org.blockml.bml.compiler.serializer"
   xmlns:validator="org.blockml.bml.compiler.validator"
   xmlns:core="org.blockml.bml.core"
+  xmlns:engine="org.blockml.bml.engine.blockrender"
   xmlns:framework="org.blockml.bml.framework"
   xmlns:blockdoc="org.blockml.bml.target.blockdoc"
   xmlns:fatblock="org.blockml.bml.target.fatblock"
@@ -41,6 +42,7 @@
     <see type="bom:README" relation="SeeAlso" />
     <see type="blockdoc:README" relation="SeeAlso" />
     <see type="cli:README" relation="SeeAlso" />
+    <see type="engine:README" relation="SeeAlso" />
     <see type="fatblock:README" relation="SeeAlso" />
     <see type="framework:README" relation="SeeAlso" />
     <see type="parser:README" relation="SeeAlso" />

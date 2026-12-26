@@ -13,6 +13,7 @@ PACKAGES=(
   "@blockml/framework"
   "@blockml/validator"
   "@blockml/compiler"
+  "@blockml/block-render-engine"
   "@blockml/blockdoc-target"
   "@blockml/xsd-target"
   "@blockml/fatblock-target"

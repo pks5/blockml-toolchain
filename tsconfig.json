@@ -12,6 +12,7 @@
     { "path": "packages/transformer" },
     { "path": "packages/validator" },
     { "path": "packages/compiler" },
+    { "path": "packages/block-render-engine" },
     { "path": "packages/blockdoc-target" },
     { "path": "packages/xsd-target" },
     { "path": "packages/fatblock-target" },

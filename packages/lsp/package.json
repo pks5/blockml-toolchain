@@ -1,6 +1,6 @@
 {
   "name": "@blockml/lsp",
-  "version": "0.9.26",
+  "version": "0.9.27",
   "description": "BlockML language server — diagnostics via parser and validator",
   "license": "Apache-2.0",
   "repository": {
@@ -35,12 +35,12 @@
     "test": "vitest run packages/lsp/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.26",
+    "@blockml/bom": "^0.9.27",
     "@blockml/core": "^1.4.7",
-    "@blockml/framework": "^0.9.26",
-    "@blockml/parser": "^0.9.26",
-    "@blockml/serializer": "^0.9.26",
-    "@blockml/validator": "^0.9.26",
+    "@blockml/framework": "^0.9.27",
+    "@blockml/parser": "^0.9.27",
+    "@blockml/serializer": "^0.9.27",
+    "@blockml/validator": "^0.9.27",
     "vscode-languageserver": "^9.0.1",
     "vscode-languageserver-textdocument": "^1.0.12"
   },
