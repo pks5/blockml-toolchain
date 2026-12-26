@@ -1,6 +1,6 @@
 {
   "name": "@blockml/search",
-  "version": "0.9.24",
+  "version": "0.9.25",
   "description": "BlockML local full-text search over the project BML corpus",
   "license": "Apache-2.0",
   "repository": {
@@ -32,9 +32,9 @@
     "test": "vitest run packages/search/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.24",
+    "@blockml/bom": "^0.9.25",
     "@blockml/core": "^1.4.7",
-    "@blockml/framework": "^0.9.24",
+    "@blockml/framework": "^0.9.25",
     "@orama/orama": "^3.1.18",
     "@orama/plugin-data-persistence": "^3.1.18"
   },

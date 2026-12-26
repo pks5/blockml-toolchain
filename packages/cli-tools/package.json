@@ -1,6 +1,6 @@
 {
   "name": "@blockml/cli",
-  "version": "0.9.24",
+  "version": "0.9.25",
   "description": "BlockML CLI — validate, compile, search, graph, inspect, transform, new, init, and update BML",
   "license": "Apache-2.0",
   "repository": {
@@ -34,17 +34,17 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.24",
-    "@blockml/compiler": "^0.9.24",
+    "@blockml/bom": "^0.9.25",
+    "@blockml/compiler": "^0.9.25",
     "@blockml/core": "^1.4.7",
-    "@blockml/builder": "^0.9.24",
-    "@blockml/framework": "^0.9.24",
-    "@blockml/parser": "^0.9.24",
-    "@blockml/serializer": "^0.9.24",
-    "@blockml/search": "^0.9.24",
-    "@blockml/graph": "^0.9.24",
-    "@blockml/inspect": "^0.9.24",
-    "@blockml/transformer": "^0.9.24",
+    "@blockml/builder": "^0.9.25",
+    "@blockml/framework": "^0.9.25",
+    "@blockml/parser": "^0.9.25",
+    "@blockml/serializer": "^0.9.25",
+    "@blockml/search": "^0.9.25",
+    "@blockml/graph": "^0.9.25",
+    "@blockml/inspect": "^0.9.25",
+    "@blockml/transformer": "^0.9.25",
     "libxmljs2": "^0.35.0"
   },
   "engines": {
