@@ -1,6 +1,6 @@
 {
   "name": "@blockml/block-render-engine",
-  "version": "0.9.27",
+  "version": "0.9.28",
   "description": "Block render engine — one CompilerEngine that lets a RenderTarget mix compile, template, and copy strategies",
   "license": "Apache-2.0",
   "repository": {
@@ -32,8 +32,8 @@
     "test": "vitest run packages/block-render-engine/test"
   },
   "dependencies": {
-    "@blockml/bom": "^0.9.27",
-    "@blockml/compiler": "^0.9.27",
+    "@blockml/bom": "^0.9.28",
+    "@blockml/compiler": "^0.9.28",
     "@blockml/core": "^1.4.7"
   },
   "engines": {
