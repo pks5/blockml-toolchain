@@ -1,7 +1,9 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { resolveLibrarySeeds } from "@blockml/framework";
+import { analyzeDocument } from "../src/language-service.js";
 import {
   createWorkspace,
   invalidateWorkspace,
@@ -9,6 +11,7 @@ import {
   loadBomConfig,
   loadPackageBlockmlLibrary,
   resolveBootstrapRoot,
+  WATCH_GLOBS,
 } from "../src/workspace.js";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
@@ -85,9 +88,11 @@ describe("createWorkspace", () => {
 });
 
 describe("isWorkspaceRefreshPath", () => {
-  it("accepts BML files and package.json", () => {
+  it("accepts BML files, package.json, and package-lock.json", () => {
     expect(isWorkspaceRefreshPath("/proj/blocks/Foo.bml")).toBe(true);
     expect(isWorkspaceRefreshPath("/proj/package.json")).toBe(true);
+    expect(isWorkspaceRefreshPath("/proj/package-lock.json")).toBe(true);
+    expect(WATCH_GLOBS).toEqual(["**/*.bml", "**/package.json", "**/package-lock.json"]);
   });
 
   it("ignores a leftover blockml.config.json", () => {
@@ -118,9 +123,111 @@ describe("loadBomConfig", () => {
 
   it("rejects unrelated files and node_modules paths", () => {
     expect(isWorkspaceRefreshPath("/proj/src/index.ts")).toBe(false);
+    expect(isWorkspaceRefreshPath("/proj/yarn.lock")).toBe(false);
+    expect(isWorkspaceRefreshPath("/proj/pnpm-lock.yaml")).toBe(false);
+    expect(isWorkspaceRefreshPath("/proj/npm-shrinkwrap.json")).toBe(false);
     expect(
       isWorkspaceRefreshPath("/proj/node_modules/@blockml/core/blocks/Foo.bml"),
     ).toBe(false);
+    expect(
+      isWorkspaceRefreshPath("/proj/node_modules/pkg/package-lock.json"),
+    ).toBe(false);
+  });
+});
+
+describe("stale TypeRegistry after npm libraries appear", () => {
+  const TMP = join(tmpdir(), "blockml-lsp-stale-registry");
+  const README = join(TMP, "blocks/com/acme/bml/README.bml");
+
+  afterEach(() => {
+    invalidateWorkspace(TMP);
+    rmSync(TMP, { recursive: true, force: true });
+  });
+
+  function scaffoldWithoutLibraries(): string {
+    rmSync(TMP, { recursive: true, force: true });
+    mkdirSync(join(TMP, "blocks/com/acme/bml"), { recursive: true });
+    writeFileSync(
+      join(TMP, "package.json"),
+      JSON.stringify({
+        name: "acme",
+        dependencies: { "@blockml/core": "^1.4.7" },
+        blockml: { library: "./blocks/com/acme/bml/Library.bml" },
+      }),
+    );
+    writeFileSync(
+      join(TMP, "blocks/com/acme/bml/Library.bml"),
+      `<acme:Library xmlns="http://blockml.org/bml"
+  xmlns:acme="com.acme.bml"
+  xmlns:blockml="org.blockml.bml"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:BlockLibrary
+  </baseType>
+  <is>
+    The com.acme.bml project library catalog
+  </is>
+  <aggregations>
+    <readMe override="true">
+      <composition>
+        <acme:README />
+      </composition>
+    </readMe>
+    <dependencies override="true">
+      <composition>
+        <blockml:Library />
+      </composition>
+    </dependencies>
+  </aggregations>
+</acme:Library>
+`,
+    );
+    const readme = `<acme:README xmlns="http://blockml.org/bml"
+  xmlns:acme="com.acme.bml"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:ReadMe
+  </baseType>
+  <is>
+    Reading entry for the com.acme.bml project library
+  </is>
+</acme:README>
+`;
+    writeFileSync(README, readme);
+    return readme;
+  }
+
+  function installCoreLibrary(): void {
+    mkdirSync(join(TMP, "node_modules/@blockml"), { recursive: true });
+    symlinkSync(CORE_PACKAGE, join(TMP, "node_modules/@blockml/core"));
+  }
+
+  function errorCodes(workspace: ReturnType<typeof createWorkspace>, text: string): string[] {
+    const result = analyzeDocument(text, README, workspace);
+    return [...workspace.bootstrapDiagnostics, ...result.diagnostics]
+      .filter((d) => d.severity === "error")
+      .map((d) => d.code);
+  }
+
+  it("stays red until invalidate rebuilds after libraries appear", () => {
+    const text = scaffoldWithoutLibraries();
+    const before = createWorkspace(TMP);
+    expect(before.registry.has("org.blockml.bml.core.ReadMe")).toBe(false);
+    expect(errorCodes(before, text)).toContain("BML_UNKNOWN_BASE_TYPE");
+
+    installCoreLibrary();
+    const cached = createWorkspace(TMP);
+    expect(cached).toBe(before);
+    expect(cached.registry.has("org.blockml.bml.core.ReadMe")).toBe(false);
+    expect(errorCodes(cached, text)).toContain("BML_UNKNOWN_BASE_TYPE");
+
+    invalidateWorkspace(TMP);
+    const rebuilt = createWorkspace(TMP);
+    expect(rebuilt).not.toBe(before);
+    expect(rebuilt.registry.has("org.blockml.bml.core.ReadMe")).toBe(true);
+    expect(errorCodes(rebuilt, text)).toEqual([]);
   });
 });
 

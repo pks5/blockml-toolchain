@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { invalidateWorkspace } from "../src/workspace.js";
 import {
   createMessageConnection,
   StreamMessageReader,
@@ -17,6 +19,8 @@ const LSPTEST_DIR = join(FIXTURE_ROOT, "blocks/org/blockml/bml/lsptest");
 const GOOD_PATH = join(LSPTEST_DIR, "Good.bml");
 const GOOD_URI = pathToFileURL(GOOD_PATH).href;
 const GOOD_TEXT = readFileSync(GOOD_PATH, "utf8");
+const CORE_PACKAGE = join(import.meta.dirname, "..", "..", "..", "node_modules/@blockml/core");
+const INIT_ROOT = join(tmpdir(), "blockml-lsp-init-before-install");
 
 interface LspDiagnostic {
   code?: string | number;
@@ -30,7 +34,7 @@ interface Session {
   logs: string[];
   registrations: unknown[];
   waitFor<T>(probe: () => T | undefined, timeoutMs?: number): Promise<T>;
-  initialize(capabilities?: object): Promise<{ capabilities: Record<string, unknown> }>;
+  initialize(capabilities?: object, root?: string): Promise<{ capabilities: Record<string, unknown> }>;
   open(uri: string, text: string): void;
 }
 
@@ -93,10 +97,10 @@ function startSession(): Session {
         await new Promise((r) => setTimeout(r, 25));
       }
     },
-    async initialize(capabilities = {}) {
+    async initialize(capabilities = {}, root = FIXTURE_ROOT) {
       const result = await client.sendRequest("initialize", {
         processId: null,
-        rootUri: pathToFileURL(FIXTURE_ROOT).href,
+        rootUri: pathToFileURL(root).href,
         capabilities,
       });
       await client.sendNotification("initialized", {});
@@ -113,12 +117,13 @@ function startSession(): Session {
 }
 
 afterEach(async () => {
-  if (!active) {
-    return;
+  if (active) {
+    await active.client.sendRequest("shutdown");
+    active.client.dispose();
+    active = undefined;
   }
-  await active.client.sendRequest("shutdown");
-  active.client.dispose();
-  active = undefined;
+  invalidateWorkspace(INIT_ROOT);
+  rmSync(INIT_ROOT, { recursive: true, force: true });
 });
 
 function codesOf(diagnostics: LspDiagnostic[] | undefined): Array<string | number | undefined> {
@@ -150,7 +155,12 @@ describe("language server over JSON-RPC", () => {
       workspace: { didChangeWatchedFiles: { dynamicRegistration: true } },
     });
     const registration = await session.waitFor(() => session.registrations[0]);
-    expect(JSON.stringify(registration)).toContain("workspace/didChangeWatchedFiles");
+    const payload = JSON.stringify(registration);
+    expect(payload).toContain("workspace/didChangeWatchedFiles");
+    expect(payload).toContain("**/*.bml");
+    expect(payload).toContain("**/package.json");
+    expect(payload).toContain("**/package-lock.json");
+    expect(payload).not.toContain("**/node_modules/**");
   });
 
   it("publishes diagnostics for project files in the idle workspace pass", async () => {
@@ -279,6 +289,97 @@ describe("language server over JSON-RPC", () => {
       changes: [{ uri: GOOD_URI, type: 2 }],
     });
     expect(await session.waitFor(() => session.diagnostics.get(GOOD_URI))).toEqual([]);
+    expect(await session.waitFor(() => session.modelChanges[0])).toEqual({ uris: null });
+  });
+
+  it("rebuilds diagnostics after package-lock.json appears following npm install", async () => {
+    rmSync(INIT_ROOT, { recursive: true, force: true });
+    mkdirSync(join(INIT_ROOT, "blocks/com/acme/bml"), { recursive: true });
+    writeFileSync(
+      join(INIT_ROOT, "package.json"),
+      JSON.stringify({
+        name: "acme",
+        dependencies: { "@blockml/core": "^1.4.7" },
+        blockml: { library: "./blocks/com/acme/bml/Library.bml" },
+      }),
+    );
+    writeFileSync(
+      join(INIT_ROOT, "blocks/com/acme/bml/Library.bml"),
+      `<acme:Library xmlns="http://blockml.org/bml"
+  xmlns:acme="com.acme.bml"
+  xmlns:blockml="org.blockml.bml"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:BlockLibrary
+  </baseType>
+  <is>
+    The com.acme.bml project library catalog
+  </is>
+  <aggregations>
+    <readMe override="true">
+      <composition>
+        <acme:README />
+      </composition>
+    </readMe>
+    <dependencies override="true">
+      <composition>
+        <blockml:Library />
+      </composition>
+    </dependencies>
+  </aggregations>
+</acme:Library>
+`,
+    );
+    const readmePath = join(INIT_ROOT, "blocks/com/acme/bml/README.bml");
+    const readmeText = `<acme:README xmlns="http://blockml.org/bml"
+  xmlns:acme="com.acme.bml"
+  xmlns:core="org.blockml.bml.core">
+
+  <baseType>
+    core:ReadMe
+  </baseType>
+  <is>
+    Reading entry for the com.acme.bml project library
+  </is>
+</acme:README>
+`;
+    writeFileSync(readmePath, readmeText);
+    const readmeUri = pathToFileURL(readmePath).href;
+
+    const session = startSession();
+    await session.initialize(
+      { workspace: { didChangeWatchedFiles: { dynamicRegistration: true } } },
+      INIT_ROOT,
+    );
+    session.open(readmeUri, readmeText);
+    const before = await session.waitFor(() => {
+      const current = session.diagnostics.get(readmeUri);
+      return current?.length ? current : undefined;
+    });
+    expect(codesOf(before)).toContain("BML_UNKNOWN_BASE_TYPE");
+
+    mkdirSync(join(INIT_ROOT, "node_modules/@blockml"), { recursive: true });
+    symlinkSync(CORE_PACKAGE, join(INIT_ROOT, "node_modules/@blockml/core"));
+    writeFileSync(join(INIT_ROOT, "package-lock.json"), "{}\n");
+    session.diagnostics.delete(readmeUri);
+
+    void session.client.sendNotification("workspace/didChangeWatchedFiles", {
+      changes: [
+        {
+          uri: pathToFileURL(join(INIT_ROOT, "node_modules/@blockml/core/package.json")).href,
+          type: 1,
+        },
+      ],
+    });
+    await new Promise((r) => setTimeout(r, 700));
+    expect(session.modelChanges).toEqual([]);
+    expect(session.diagnostics.get(readmeUri)).toBeUndefined();
+
+    void session.client.sendNotification("workspace/didChangeWatchedFiles", {
+      changes: [{ uri: pathToFileURL(join(INIT_ROOT, "package-lock.json")).href, type: 1 }],
+    });
+    expect(await session.waitFor(() => session.diagnostics.get(readmeUri))).toEqual([]);
     expect(await session.waitFor(() => session.modelChanges[0])).toEqual({ uris: null });
   });
 

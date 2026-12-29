@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { bootstrapTypeRegistry, defaultBootstrapPaths, packageExtraLibraries, packageSrcDirName, resolveLibrarySeeds, TypeRegistry, } from "@blockml/framework";
 import { parse } from "@blockml/parser";
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
-export const WATCH_GLOBS = ["**/*.bml", "**/package.json"];
+export const WATCH_GLOBS = ["**/*.bml", "**/package.json", "**/package-lock.json"];
 /** True when a disk path should invalidate the cached TypeRegistry. */
 export function isWorkspaceRefreshPath(filePath) {
     const normalized = filePath.replaceAll("\\", "/");
@@ -11,7 +11,7 @@ export function isWorkspaceRefreshPath(filePath) {
         return false;
     }
     const name = basename(normalized);
-    return name.endsWith(".bml") || name === "package.json";
+    return name.endsWith(".bml") || name === "package.json" || name === "package-lock.json";
 }
 const DEFAULT_CONFIG = {
     srcDir: "blocks",

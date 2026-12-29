@@ -34,10 +34,15 @@
     
     Workspace TypeRegistry cached per rootDir until invalidateWorkspace.
     File watchers trigger a full bootstrap rebuild from disk (not incremental).
-    Paths under node_modules are skipped. Analysis, hover, definition, and
-    references overlay the open document onto a TypeRegistry copy (same FQN).
-    The cached workspace registry stays disk-only. Same type FQN: workspace
-    sources win over node_modules.
+    Disk paths that rebuild the TypeRegistry: **/*.bml, **/package.json, and
+    **/package-lock.json. A package-lock.json change after npm install is a
+    refresh signal so the registry picks up newly installed libraries. Init
+    writes BML and package.json before npm install, so the first bootstrap
+    cannot resolve npm libraries until that lockfile appears. Paths under
+    node_modules are skipped. Do not watch **/node_modules/**. Analysis, hover,
+    definition, and references overlay the open document onto a TypeRegistry
+    copy (same FQN). The cached workspace registry stays disk-only. Same type
+    FQN: workspace sources win over node_modules.
     
     Format is full-document parse→serialize; spaces only (serializer XmlWriter).
     No edits when parse cannot produce a document. xmlDeclaration inferred from

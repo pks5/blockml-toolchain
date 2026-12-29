@@ -23,11 +23,16 @@
     
     onInitialized: schedule idle analyzeWorkspace (1500ms) for project sources.
     If the client supports dynamic file watchers, register
-    **/*.bml, **/package.json.
+    **/*.bml, **/package.json, **/package-lock.json.
     onDidChangeWatchedFiles: debounce 400ms, invalidateWorkspace, re-bootstrap,
     re-validate all open documents, send blockml/modelChanged { uris: null }, then
     schedule idle analyzeWorkspace.
-    node_modules paths are ignored. Workspace pass yields every few files and
+    Disk paths that rebuild the TypeRegistry are **/*.bml, **/package.json, and
+    **/package-lock.json. package-lock.json is the npm install signal: init
+    writes BML and package.json before libraries exist, then npm install writes
+    the lockfile. A lockfile change uses the same refresh path as a BML or
+    package.json change. node_modules paths are ignored. Do not watch
+    **/node_modules/**. Workspace pass yields every few files and
     skips URIs that have an open buffer. Refresh uses the disk snapshot —
     unsaved buffers are not overlaid into the registry.
     onShutdown: cancel pending validation, refresh and workspace-pass timers and

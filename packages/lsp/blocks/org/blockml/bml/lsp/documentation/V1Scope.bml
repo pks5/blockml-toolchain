@@ -16,7 +16,8 @@
     • textDocumentSync Full
     • publishDiagnostics (parse + validate)
     • idle workspace publishDiagnostics for project sources (closed files)
-    • workspace/didChangeWatchedFiles (TypeRegistry refresh)
+    • workspace/didChangeWatchedFiles (TypeRegistry refresh on **/*.bml,
+      **/package.json, and **/package-lock.json; node_modules ignored)
     • textDocument/formatting (parse → serialize)
     • textDocument/hover (XML-token hit-test + TypeRegistry)
     • textDocument/documentSymbol (Urmodell outline tree)

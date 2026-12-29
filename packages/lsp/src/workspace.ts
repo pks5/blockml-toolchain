@@ -12,7 +12,7 @@ import {
 import { parse } from "@blockml/parser";
 
 /** Globs registered with the client for workspace/didChangeWatchedFiles. */
-export const WATCH_GLOBS = ["**/*.bml", "**/package.json"] as const;
+export const WATCH_GLOBS = ["**/*.bml", "**/package.json", "**/package-lock.json"] as const;
 
 /** True when a disk path should invalidate the cached TypeRegistry. */
 export function isWorkspaceRefreshPath(filePath: string): boolean {
@@ -21,7 +21,7 @@ export function isWorkspaceRefreshPath(filePath: string): boolean {
     return false;
   }
   const name = basename(normalized);
-  return name.endsWith(".bml") || name === "package.json";
+  return name.endsWith(".bml") || name === "package.json" || name === "package-lock.json";
 }
 
 export interface BomConfig {
